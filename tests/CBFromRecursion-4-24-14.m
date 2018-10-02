@@ -339,12 +339,5 @@ file
 (* ::Subtitle:: *)
 (*Computation*)
 
-
-If[cmds[[1]]=="-CBFromRecursion",
- dir="/home/fas/poland/fk65/research/SDP3D/MC/tables";
- d=ToExpression[cmds[[2]]];
- nmax=ToExpression[cmds[[3]]];
- keptPoleOrder=ToExpression[cmds[[4]]];
-WriteRCTable[dir,3,d,d,21,nmax,keptPoleOrder,60];
-WriteRCTable[dir,3,d,-d,21,nmax,keptPoleOrder,60];
-]
+dir="tests/output"
+WriteRCTable[dir,3,0.8791,0.8791,21,6,6,5];
