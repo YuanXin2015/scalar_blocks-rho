@@ -195,7 +195,10 @@ restoreR\[CapitalDelta][PartialFraction[const_,poles_],derivs_,r0_]:=
                Thread[PartialFraction[pols,zip[First/@poles,#]&/@transposeSafe[Last/@#&/@poleProducts,Length[pols]]]]
         ];
 
-(* Compute a list of blocks g_0, ..., g_LMax, where each block is a vector of PartialFractions.  Uses the recursion relation for k \[LessEqual] order, so should give results accurate to within r^order *)
+(* Compute a list of blocks g_0, ..., g_LMax, where each block is a
+  vector of PartialFractions.  Uses the recursion relation for k
+  \[LessEqual] order, so should give results accurate to within r^order
+ *)
 computeBlocks[LMax_,\[Nu]_,\[CapitalDelta]12_,\[CapitalDelta]34_,nmax_,order_]:=
         restoreR\[CapitalDelta][#,
                                 mnDerivSet[nmax],
@@ -325,6 +328,27 @@ Clear[\[Alpha]Series];
                 Prepend[ConstantArray[0,order],1],
                 (\[Lambda]Series[order]^p)[[3]]
                                 ];
+
+zzbDerivExpr[a_,b_]:=
+        Module[{\[Alpha]},
+               \[Alpha][q_,p_]:=q!\[Alpha]Series[p,Max[a,b]][[q+1]];
+               Sum[
+                       rcDeriv[n,m]/(m!n!) \[Rho][half]^n/2^m Sum[
+                               Binomial[n,j]Binomial[2m,k](-1)^(n-j+k) \[Alpha][a,k-m+j]\[Alpha][b,m-k+j],
+                               {k,0,2m},
+                               {j,0,n}
+                                                              ],
+                       {n,0,a+b},
+                       {m,0,(a+b-n)/2}
+               ]
+        ];
+
+zzbToRc[nMax_]:=
+        Flatten[Table[
+                zzbDeriv[a,b]->zzbDerivExpr[a,b],
+                {a,0,2nMax},
+                {b,0,Min[a,2nMax-1-a]}
+                ],1];
 
 (* ::Subtitle:: *)
 (*Outputting Tables*)
