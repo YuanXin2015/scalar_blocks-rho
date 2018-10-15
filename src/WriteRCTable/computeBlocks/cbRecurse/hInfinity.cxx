@@ -56,7 +56,6 @@ hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
         }
       u *= pow(1 - r * r, -nu)
            / boost::math::factorial<Bigfloat>(num_eta_derivs);
-      ;
       for(int64_t num_r_derivs = 0; num_r_derivs < 2 * nmax + 1;
           ++num_r_derivs)
         {
@@ -69,11 +68,6 @@ hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
   for(size_t L = 0; L <= LMax; ++L)
     {
       std::vector<std::pair<int64_t, Bigfloat>> gegenbauer(GegenbauerC(L, nu));
-
-      for(auto &g : gegenbauer)
-        {
-          std::cout << "g: " << g.first << " " << g.second << "\n";
-        }
 
       Matrix<Bigfloat> hL(2 * nmax + 1, nmax + 1);
       for(int64_t num_r_derivs = 0; num_r_derivs < 2 * nmax + 1;
@@ -106,12 +100,6 @@ hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
               hL(num_r_derivs, num_eta_derivs) = u.coeff(num_eta_derivs);
             }
         }
-      for(size_t row = 0; row < hL.row_size; ++row)
-        for(size_t column = 0; column < hL.column_size; ++column)
-          {
-            std::cout << "hL: " << row << " " << column << " "
-                      << hL(row, column) << "\n";
-          }
 
       result.emplace_back();
       auto &result_L(result.back());
