@@ -10,9 +10,16 @@ namespace
     std::vector<std::pair<int64_t, Bigfloat>> result;
     for(size_t k = 0; k <= n / 2; ++k)
       {
+        // We compute the rising factorial by hand because the boost
+        // implementation is horrifically slow.
+        Bigfloat rising_factorial(1);
+        for(int64_t kk = 0; kk < n - k; ++kk)
+          {
+            rising_factorial *= alpha + kk;
+          }
         result.emplace_back(
           n - 2 * k, (k % 2 == 0 ? 1 : -1) * pow(Bigfloat(2), n - 2 * k)
-                       * boost::math::rising_factorial(alpha, n - k)
+                       * rising_factorial
                        / (boost::math::factorial<Bigfloat>(k)
                           * boost::math::factorial<Bigfloat>(n - 2 * k)));
       }
@@ -39,6 +46,7 @@ hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
           const Bigfloat &Delta_34, const int64_t &nmax)
 {
   Matrix<Bigfloat> h0(2 * nmax + 1, nmax + 1);
+
   for(int64_t num_eta_derivs = 0; num_eta_derivs < nmax + 1; ++num_eta_derivs)
     {
       Sacado::Tay::Taylor<Bigfloat> r(2 * nmax);
@@ -62,23 +70,30 @@ hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
           h0(num_r_derivs, num_eta_derivs) = u.coeff(num_r_derivs);
         }
     }
-
   std::vector<std::vector<Bigfloat>> result;
   std::vector<std::pair<int64_t, int64_t>> deriv_set(mnDerivSet(nmax));
+
+  Sacado::Tay::Taylor<Bigfloat> eta(nmax);
+  eta.fastAccessCoeff(0) = 1.0;
+  eta.fastAccessCoeff(1) = 1.0;
+
   for(size_t L = 0; L <= LMax; ++L)
     {
       std::vector<std::pair<int64_t, Bigfloat>> gegenbauer(GegenbauerC(L, nu));
+
+      Sacado::Tay::Taylor<Bigfloat> v;
+      for(auto &g : gegenbauer)
+        {
+          v += pow(eta, g.first) * g.second;
+        }
+      v *= boost::math::factorial<Bigfloat>(L)
+           / boost::math::rising_factorial(2 * nu, L);
 
       Matrix<Bigfloat> hL(2 * nmax + 1, nmax + 1);
       for(int64_t num_r_derivs = 0; num_r_derivs < 2 * nmax + 1;
           ++num_r_derivs)
         {
-          Sacado::Tay::Taylor<Bigfloat> eta(nmax);
-          eta.fastAccessCoeff(0) = 1.0;
-          eta.fastAccessCoeff(1) = 1.0;
           Sacado::Tay::Taylor<Bigfloat> u(nmax);
-
-          Sacado::Tay::Taylor<Bigfloat> eta_power(1.0);
 
           for(size_t num_eta_derivs = 0; num_eta_derivs < h0.column_size;
               ++num_eta_derivs)
@@ -86,13 +101,7 @@ hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
               u.fastAccessCoeff(num_eta_derivs)
                 = h0(num_r_derivs, num_eta_derivs);
             }
-          Sacado::Tay::Taylor<Bigfloat> v;
-          for(auto &g : gegenbauer)
-            {
-              v += pow(eta, g.first) * g.second;
-            }
-          u *= v * boost::math::factorial<Bigfloat>(L)
-               / boost::math::rising_factorial(2 * nu, L);
+          u *= v;
 
           for(size_t num_eta_derivs = 0; num_eta_derivs < h0.column_size;
               ++num_eta_derivs)
@@ -115,15 +124,24 @@ hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
 }
 
 // compile with
-// mpicxx src/mnDerivSet.cxx src/WriteRCTable/computeBlocks/cbRecurse/hInfinity.cxx -o hInfinity -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr -g
+// mpicxx src/mnDerivSet.cxx
+// src/WriteRCTable/computeBlocks/cbRecurse/hInfinity.cxx -o hInfinity
+// -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore
+// -ltrilinos_kokkoscore -lmpfr -g
 
 // int main()
 // {
 //   boost::multiprecision::mpfr_float::default_precision(precision);
 //   std::cout.precision(precision);
 
+//   // std::cout << (hInfinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879),
+//   //                         6)
+//   //                 .back()
+//   //                 .back())
+//   //           << "\n";
+
 //   for(auto &L :
-//       hInfinity(2, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879), 6))
+//       hInfinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879), 6))
 //     {
 //       for(auto &element : L)
 //         {
