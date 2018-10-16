@@ -37,8 +37,8 @@ T eta_signed_deriv(const T &r, const Bigfloat &Delta_12,
 }
 
 std::vector<Partial_Fraction>
-hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
-          const Bigfloat &Delta_34, const int64_t &nmax)
+h_infinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
+           const Bigfloat &Delta_34, const int64_t &nmax)
 {
   Matrix<Bigfloat> h0(2 * nmax + 1, nmax + 1);
 
@@ -118,21 +118,21 @@ hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
 }
 
 // compile with
-// mpicxx src/mn_deriv_set.cxx src/WriteRCTable/computeBlocks/cbRecurse/hInfinity.cxx -o hInfinity -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr
+// mpicxx src/mn_deriv_set.cxx src/WriteRCTable/computeBlocks/cbRecurse/h_infinity.cxx -o h_infinity -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr
 
 // int main()
 // {
 //   boost::multiprecision::mpfr_float::default_precision(precision);
 //   std::cout.precision(precision);
 
-//   std::cout << (hInfinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879),
+//   std::cout << (h_infinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879),
 //                           6)
 //                   .back().polynomial
 //                   .back())
 //             << "\n";
 
 //   // for(auto &L :
-//   //     hInfinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879), 6))
+//   //     h_infinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879), 6))
 //   //   {
 //   //     for(auto &element : L)
 //   //       {
