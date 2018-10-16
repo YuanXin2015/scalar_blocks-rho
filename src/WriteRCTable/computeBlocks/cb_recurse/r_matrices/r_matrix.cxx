@@ -24,7 +24,7 @@ r_matrix(const std::vector<std::pair<int64_t, int64_t>> &derivs,
                 + std::to_string(deriv.first - 1) + ","
                 + std::to_string(deriv.second) + ">");
             }
-          result(std::distance(derivs.begin(), column), row) = deriv.first;
+          result(row, std::distance(derivs.begin(), column)) = deriv.first;
         }
     }
   return result;
