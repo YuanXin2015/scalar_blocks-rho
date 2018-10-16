@@ -60,9 +60,9 @@ r_matrices(const std::vector<std::pair<int64_t, int64_t>> &derivs,
            const int64_t &order, const Bigfloat &r_crossing);
 
 std::vector<Partial_Fraction>
-cb_recurse(const Bigfloat &r_crossing, const int64_t &order, const double &nu,
-           const double &Delta_12, const double &Delta_34, const int64_t &nmax,
-           const int64_t &L_max)
+cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
+           const Bigfloat &nu, const Bigfloat &Delta_12,
+           const Bigfloat &Delta_34, const int64_t &nmax, const int64_t &L_max)
 {
   const int64_t L_max_recursion(L_max + order);
 
@@ -111,26 +111,29 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order, const double &nu,
   return result;
 }
 
-// // compile with
-// // mpicxx src/mn_deriv_set.cxx src/WriteRCTable/computeBlocks/cb_recurse/h_infinity.cxx src/WriteRCTable/computeBlocks/cb_recurse/cb_recurse.cxx src/WriteRCTable/computeBlocks/cb_recurse/r_matrices/r_matrices.cxx src/WriteRCTable/computeBlocks/cb_recurse/r_matrices/r_matrix.cxx -o cb_recurse -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr
+// compile with
+// mpicxx src/mn_deriv_set.cxx src/WriteRCTable/computeBlocks/cb_recurse/h_infinity.cxx src/WriteRCTable/computeBlocks/cb_recurse/cb_recurse.cxx src/WriteRCTable/computeBlocks/cb_recurse/r_matrices/r_matrices.cxx src/WriteRCTable/computeBlocks/cb_recurse/r_matrices/r_matrix.cxx -o cb_recurse -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr
 
-// int main()
-// {
-//   boost::multiprecision::mpfr_float::default_precision(precision);
-//   std::cout.precision(precision);
+int main()
+{
+  boost::multiprecision::mpfr_float::default_precision(precision);
+  std::cout.precision(precision);
 
-//   std::cout << (h_infinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879),
-//                            6)
-//                   .back()
-//                   .polynomial.back())
-//             << "\n";
+  const int64_t dim(3), order(5);
+  const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))), nu((dim - 2) / 2.0),
+    Delta_12(0.879), Delta_34(0.879);
 
-//   // for(auto &L :
-//   //     hInfinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879), 6))
-//   //   {
-//   //     for(auto &element : L)
-//   //       {
-//   //         std::cout << element << "\n";
-//   //       }
-//   //   }
-// }
+  std::cout << (cb_recurse(r_crossing, order, nu, Delta_12, Delta_34, 6, 21)
+                  .back()
+                  .polynomial.back())
+            << "\n";
+
+  // for(auto &L :
+  //     hInfinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879), 6))
+  //   {
+  //     for(auto &element : L)
+  //       {
+  //         std::cout << element << "\n";
+  //       }
+  //   }
+}
