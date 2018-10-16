@@ -2,7 +2,7 @@
 #include "Matrix.hxx"
 #include "Pochhammer.hxx"
 #include "../../../Sacado_Bigfloat.hxx"
-#include "../../../mnDerivSet.hxx"
+#include "../../../mn_deriv_set.hxx"
 
 namespace
 {
@@ -66,7 +66,7 @@ hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
         }
     }
   std::vector<Partial_Fraction> result;
-  std::vector<std::pair<int64_t, int64_t>> deriv_set(mnDerivSet(nmax));
+  std::vector<std::pair<int64_t, int64_t>> deriv_set(mn_deriv_set(nmax));
 
   Sacado::Tay::Taylor<Bigfloat> eta(nmax);
   eta.fastAccessCoeff(0) = 1.0;
@@ -118,10 +118,7 @@ hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
 }
 
 // compile with
-// mpicxx src/mnDerivSet.cxx
-// src/WriteRCTable/computeBlocks/cbRecurse/hInfinity.cxx -o hInfinity
-// -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore
-// -ltrilinos_kokkoscore -lmpfr -g
+// mpicxx src/mn_deriv_set.cxx src/WriteRCTable/computeBlocks/cbRecurse/hInfinity.cxx -o hInfinity -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr
 
 // int main()
 // {
