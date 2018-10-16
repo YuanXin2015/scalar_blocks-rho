@@ -118,7 +118,7 @@ h_infinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
 }
 
 // compile with
-// mpicxx src/mn_deriv_set.cxx src/WriteRCTable/computeBlocks/cbRecurse/h_infinity.cxx -o h_infinity -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr
+// mpicxx src/mn_deriv_set.cxx src/WriteRCTable/computeBlocks/cb_recurse/h_infinity.cxx -o h_infinity -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr
 
 // int main()
 // {
