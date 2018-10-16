@@ -15,4 +15,8 @@ template <typename T> struct Matrix
   {
     return data.at(row + row_size * column);
   }
+  T operator()(const size_t &row, const size_t &column) const
+  {
+    return data.at(row + row_size * column);
+  }
 };

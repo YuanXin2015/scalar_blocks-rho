@@ -116,27 +116,3 @@ h_infinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
     }
   return result;
 }
-
-// compile with
-// mpicxx src/mn_deriv_set.cxx src/WriteRCTable/computeBlocks/cb_recurse/h_infinity.cxx -o h_infinity -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr
-
-// int main()
-// {
-//   boost::multiprecision::mpfr_float::default_precision(precision);
-//   std::cout.precision(precision);
-
-//   std::cout << (h_infinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879),
-//                           6)
-//                   .back().polynomial
-//                   .back())
-//             << "\n";
-
-//   // for(auto &L :
-//   //     h_infinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879), 6))
-//   //   {
-//   //     for(auto &element : L)
-//   //       {
-//   //         std::cout << element << "\n";
-//   //       }
-//   //   }
-// }
