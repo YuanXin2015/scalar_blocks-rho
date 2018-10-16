@@ -13,7 +13,7 @@ namespace
       {
         result.emplace_back(
           n - 2 * k, (k % 2 == 0 ? 1 : -1) * pow(Bigfloat(2), n - 2 * k)
-          * Pochhammer(alpha,n-k)
+                       * Pochhammer(alpha, n - k)
                        / (boost::math::factorial<Bigfloat>(k)
                           * boost::math::factorial<Bigfloat>(n - 2 * k)));
       }
@@ -80,8 +80,7 @@ hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
         {
           v += pow(eta, g.first) * g.second;
         }
-      v *= boost::math::factorial<Bigfloat>(L)
-           / boost::math::rising_factorial(2 * nu, L);
+      v *= boost::math::factorial<Bigfloat>(L) / Pochhammer(2 * nu, L);
 
       Matrix<Bigfloat> hL(2 * nmax + 1, nmax + 1);
       for(int64_t num_r_derivs = 0; num_r_derivs < 2 * nmax + 1;
