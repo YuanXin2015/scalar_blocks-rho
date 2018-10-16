@@ -1,3 +1,4 @@
+#include "Partial_Fraction.hxx"
 #include "Matrix.hxx"
 #include "Pochhammer.hxx"
 #include "../../../Sacado_Bigfloat.hxx"
@@ -35,7 +36,7 @@ T eta_signed_deriv(const T &r, const Bigfloat &Delta_12,
   return result;
 }
 
-std::vector<std::vector<Bigfloat>>
+std::vector<Partial_Fraction>
 hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
           const Bigfloat &Delta_34, const int64_t &nmax)
 {
@@ -64,7 +65,7 @@ hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
           h0(num_r_derivs, num_eta_derivs) = u.coeff(num_r_derivs);
         }
     }
-  std::vector<std::vector<Bigfloat>> result;
+  std::vector<Partial_Fraction> result;
   std::vector<std::pair<int64_t, int64_t>> deriv_set(mnDerivSet(nmax));
 
   Sacado::Tay::Taylor<Bigfloat> eta(nmax);
@@ -104,13 +105,13 @@ hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
         }
 
       result.emplace_back();
-      auto &result_L(result.back());
+      auto &polynomial(result.back().polynomial);
       for(auto &deriv : deriv_set)
         {
           int64_t num_r_derivs(deriv.first), num_eta_derivs(deriv.second);
-          result_L.push_back(boost::math::factorial<Bigfloat>(num_r_derivs)
-                             * boost::math::factorial<Bigfloat>(num_eta_derivs)
-                             * hL(num_r_derivs, num_eta_derivs));
+          polynomial.push_back(boost::math::factorial<Bigfloat>(num_r_derivs)
+                               * boost::math::factorial<Bigfloat>(num_eta_derivs)
+                               * hL(num_r_derivs, num_eta_derivs));
         }
     }
   return result;
@@ -127,18 +128,18 @@ hInfinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
 //   boost::multiprecision::mpfr_float::default_precision(precision);
 //   std::cout.precision(precision);
 
-//   // std::cout << (hInfinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879),
-//   //                         6)
-//   //                 .back()
-//   //                 .back())
-//   //           << "\n";
+//   std::cout << (hInfinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879),
+//                           6)
+//                   .back().polynomial
+//                   .back())
+//             << "\n";
 
-//   for(auto &L :
-//       hInfinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879), 6))
-//     {
-//       for(auto &element : L)
-//         {
-//           std::cout << element << "\n";
-//         }
-//     }
+//   // for(auto &L :
+//   //     hInfinity(26, Bigfloat(0.5), Bigfloat(0.879), Bigfloat(0.879), 6))
+//   //   {
+//   //     for(auto &element : L)
+//   //       {
+//   //         std::cout << element << "\n";
+//   //       }
+//   //   }
 // }
