@@ -1,4 +1,5 @@
 #include "Matrix.hxx"
+#include "Pochhammer.hxx"
 #include "../../../Sacado_Bigfloat.hxx"
 #include "../../../mnDerivSet.hxx"
 
@@ -10,16 +11,9 @@ namespace
     std::vector<std::pair<int64_t, Bigfloat>> result;
     for(size_t k = 0; k <= n / 2; ++k)
       {
-        // We compute the rising factorial by hand because the boost
-        // implementation is horrifically slow.
-        Bigfloat rising_factorial(1);
-        for(int64_t kk = 0; kk < n - k; ++kk)
-          {
-            rising_factorial *= alpha + kk;
-          }
         result.emplace_back(
           n - 2 * k, (k % 2 == 0 ? 1 : -1) * pow(Bigfloat(2), n - 2 * k)
-                       * rising_factorial
+          * Pochhammer(alpha,n-k)
                        / (boost::math::factorial<Bigfloat>(k)
                           * boost::math::factorial<Bigfloat>(n - 2 * k)));
       }
