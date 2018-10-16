@@ -7,8 +7,8 @@
 Bigfloat alpha(const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                const Bigfloat &nu, const int64_t &n, const int64_t &L)
 {
-  return -(pow(Bigfloat(4), n) * n)
-         / (pow(boost::math::factorial<Bigfloat>(n), 2))
+  return -((pow(Bigfloat(4), n) * n)
+           / pow(boost::math::factorial<Bigfloat>(n), 2))
          * Pochhammer(0.5 * (1 - n + Delta_12), n)
          * Pochhammer(0.5 * (1 - n + Delta_34), n) * Pochhammer(2 * nu + L, n)
          / Pochhammer(nu + L, n);
@@ -68,33 +68,25 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
 {
   const int64_t L_max_recursion(L_max + order);
 
-  // Matrix<Bigfloat> matrix(r_matrix(mn_deriv_set(nmax),r_crossing));
-  // std::cout << matrix << "\n";
-  
   std::vector<Matrix<Bigfloat>> matrices(
     r_matrices(mn_deriv_set(nmax), order, r_crossing));
 
-  for(auto &m: matrices)
-    std::cout << m << "\n";
-  // for(auto &m: mn_deriv_set(nmax))
-  //   std::cout << "(" << m.first << "," << m.second << ")\n";
-  
   std::vector<Partial_Fraction> blocks(
     h_infinity(L_max_recursion, nu, Delta_12, Delta_34, nmax));
 
-  std::cout << "Out of " << order << ":";
+  // std::cout << "Out of " << order << ":";
   // for(int64_t recursion_level = 0; recursion_level < order; ++recursion_level)
   int64_t recursion_level(0);
   {
-    std::cout << " " << recursion_level;
+    // std::cout << " " << recursion_level;
     // for(int64_t L = 0; L <= L_max_recursion; ++l)
     int64_t L(0);
     {
       std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>> elements;
-      for(size_t n = 1; n <= maxPoleOrder(L, order, L_max_recursion); ++n)
+      for(int64_t n = 1; n <= maxPoleOrder(L, order, L_max_recursion); ++n)
         {
           std::vector<Bigfloat> dot_product(
-            dot(matrices.at(n - 1), h(blocks, 1 - L, L + n)));
+            dot(matrices.at(n), h(blocks, 1 - L, L + n)));
           const Bigfloat alpha_constant(alpha(Delta_12, Delta_34, nu, n, L));
           for(auto &dot_product_element : dot_product)
             {
@@ -102,10 +94,22 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
             }
           elements.emplace_back(-(n + L - 1), dot_product);
         }
+      // std::cout << "{";
+      // for(auto &element: elements)
+      //   {
+      //     std::cout << "{" << element.first << ",[";
+      //     for(auto &v: element.second)
+      //       {
+      //         std::cout << v << " ";
+      //       }
+      //     std::cout << "]},\n";
+      //   }
+      // std::cout << "}\n";
+      
       for(size_t k = 1; k <= maxPoleOrder(L, order, L_max_recursion) / 2; ++k)
         {
           std::vector<Bigfloat> dot_product(
-            dot(matrices.at(2 * k - 1), h(blocks, 1 + nu + k, L)));
+            dot(matrices.at(2 * k), h(blocks, 1 + nu + k, L)));
           const Bigfloat beta_constant(beta(Delta_12, Delta_34, nu, k, L));
           for(auto &dot_product_element : dot_product)
             {
@@ -117,7 +121,7 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
           n <= std::min(maxPoleOrder(L, order, L_max_recursion), L); ++n)
         {
           std::vector<Bigfloat> dot_product(
-            dot(matrices.at(n - 1), h(blocks, L + 2 * nu + 1, L - n)));
+            dot(matrices.at(n), h(blocks, L + 2 * nu + 1, L - n)));
           const Bigfloat gamma_constant(beta(Delta_12, Delta_34, nu, n, L));
           for(auto &dot_product_element : dot_product)
             {
@@ -151,7 +155,7 @@ int main()
 
   const int64_t dim(3), order(5);
   const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))), nu((dim - 2) / 2.0),
-    Delta_12(0.879), Delta_34(0.879);
+    Delta_12(0.8791), Delta_34(0.8791);
 
   std::cout << (cb_recurse(r_crossing, order, nu, Delta_12, Delta_34, 6, 21)
                   .back()
