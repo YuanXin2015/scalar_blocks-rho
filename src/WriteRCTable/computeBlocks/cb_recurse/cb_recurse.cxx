@@ -41,9 +41,14 @@ std::vector<Bigfloat> h(const std::vector<Partial_Fraction> &blocks,
                         const Bigfloat &Delta0, const int64_t &l)
 {
   std::vector<Bigfloat> result(blocks.at(l).polynomial);
-  // if(!block.residues.empty())
-  //   {
-  //   + (1/(Delta0 - block.residues.front());
+  for(auto &residues: blocks.at(l).residues)
+    {
+      Bigfloat residue_constant(1/(Delta0 - residues.first));
+      for(size_t row=0; row<result.size(); ++row)
+        {
+          result[row]+=residue_constant*residues.second.at(row);
+        }
+    }
   return result;
 }
 
@@ -74,12 +79,11 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
   std::vector<Partial_Fraction> blocks(
     h_infinity(L_max_recursion, nu, Delta_12, Delta_34, nmax));
 
-  // std::cout << "Out of " << order << ":";
-  // for(int64_t recursion_level = 0; recursion_level < order; ++recursion_level)
-  int64_t recursion_level(0);
+  std::cout << "Out of " << order << ":";
+  for(int64_t recursion_level = 0; recursion_level < order; ++recursion_level)
   {
     std::vector<Partial_Fraction> new_blocks;
-    // std::cout << " " << recursion_level;
+    std::cout << " " << recursion_level;
     for(int64_t L = 0; L <= L_max_recursion; ++L)
     {
       new_blocks.emplace_back();
@@ -118,18 +122,6 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
             {
               dot_product_element *= gamma_constant;
             }
-          // std::cout << "gamma: " << L << " "
-          //           << n << " "
-          //           << gamma_constant << " "
-          //           << -((pow(4, n) * n) / pow(boost::math::factorial<Bigfloat>(n), 2)) << " "
-          //           << Pochhammer(0.5 * (1 - n + Delta_12), n) << " "
-          //           << Pochhammer(0.5 * (1 - n + Delta_34), n) << " "
-          //           << Pochhammer(1 + L - n, n) << " "
-          //           << Pochhammer(1 + nu + L - n, n) << " "
-          //           << dot_product.at(0) << " "
-          //           << "\n";
-
-          
           residues.emplace_back(-(-L - 2 * nu + n - 1), dot_product);
         }
     }
@@ -155,11 +147,11 @@ int main()
   boost::multiprecision::mpfr_float::default_precision(precision);
   std::cout.precision(precision);
 
-  const int64_t dim(3), order(5);
+  const int64_t dim(3), order(5), nmax(6);
   const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))), nu((dim - 2) / 2.0),
     Delta_12(0.8791), Delta_34(0.8791);
 
-  auto cb(cb_recurse(r_crossing, order, nu, Delta_12, Delta_34, 6, 21));
+  auto cb(cb_recurse(r_crossing, order, nu, Delta_12, Delta_34, nmax, 21));
   
   std::cout << cb.size() << " "
             << cb.back().polynomial.back() << " "
