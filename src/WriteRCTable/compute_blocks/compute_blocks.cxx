@@ -4,7 +4,8 @@
 std::vector<Partial_Fraction>
 cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
            const Bigfloat &nu, const Bigfloat &Delta_12,
-           const Bigfloat &Delta_34, const int64_t &n_max, const int64_t &L_max);
+           const Bigfloat &Delta_34, const int64_t &n_max, const int64_t &L_max,
+           const std::vector<std::pair<int64_t, int64_t>> &derivs);
 
 void compute_blocks(const int64_t &Lmax, const Bigfloat &nu,
                     const Bigfloat &Delta_12, const Bigfloat &Delta_34,
@@ -12,10 +13,10 @@ void compute_blocks(const int64_t &Lmax, const Bigfloat &nu,
 {
   const Bigfloat rCrossing(3 - 2 * sqrt(Bigfloat(2)));
 
-  std::vector<std::pair<int64_t, int64_t>> mn_derivs(mn_deriv_set(n_max));
+  std::vector<std::pair<int64_t, int64_t>> derivs(mn_deriv_set(n_max));
 
   for(auto &block :
-      cb_recurse(rCrossing, order, nu, Delta_12, Delta_34, n_max, Lmax))
+        cb_recurse(rCrossing, order, nu, Delta_12, Delta_34, n_max, Lmax, derivs))
     {
       // result.push_back(restoreR_Delta(block, mn_deriv_set, rCrossing));
     }

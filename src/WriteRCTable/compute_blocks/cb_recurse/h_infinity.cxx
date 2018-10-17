@@ -2,7 +2,6 @@
 #include "Pochhammer.hxx"
 #include "../Partial_Fraction.hxx"
 #include "../../../Sacado_Bigfloat.hxx"
-#include "../../../mn_deriv_set.hxx"
 
 namespace
 {
@@ -39,7 +38,8 @@ T eta_signed_deriv(const T &r, const Bigfloat &Delta_12,
 std::vector<Partial_Fraction>
 h_infinity(const int64_t &L_max_recursion, const Bigfloat &nu,
            const Bigfloat &Delta_12, const Bigfloat &Delta_34,
-           const int64_t &n_max)
+           const int64_t &n_max,
+           const std::vector<std::pair<int64_t, int64_t>> &derivs)
 {
   Matrix<Bigfloat> h0(2 * n_max + 1, n_max + 1);
 
@@ -67,7 +67,6 @@ h_infinity(const int64_t &L_max_recursion, const Bigfloat &nu,
         }
     }
   std::vector<Partial_Fraction> result;
-  std::vector<std::pair<int64_t, int64_t>> deriv_set(mn_deriv_set(n_max));
 
   Sacado::Tay::Taylor<Bigfloat> eta(n_max);
   eta.fastAccessCoeff(0) = 1.0;
@@ -107,7 +106,7 @@ h_infinity(const int64_t &L_max_recursion, const Bigfloat &nu,
 
       result.emplace_back();
       auto &polynomial(result.back().polynomial);
-      for(auto &deriv : deriv_set)
+      for(auto &deriv : derivs)
         {
           int64_t num_r_derivs(deriv.first), num_eta_derivs(deriv.second);
           polynomial.push_back(
