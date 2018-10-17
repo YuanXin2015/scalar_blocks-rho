@@ -41,12 +41,12 @@ std::vector<Bigfloat> h(const std::vector<Partial_Fraction> &blocks,
                         const Bigfloat &Delta0, const int64_t &l)
 {
   std::vector<Bigfloat> result(blocks.at(l).polynomial);
-  for(auto &residues: blocks.at(l).residues)
+  for(auto &residues : blocks.at(l).residues)
     {
-      Bigfloat residue_constant(1/(Delta0 - residues.first));
-      for(size_t row=0; row<result.size(); ++row)
+      Bigfloat residue_constant(1 / (Delta0 - residues.first));
+      for(size_t row = 0; row < result.size(); ++row)
         {
-          result[row]+=residue_constant*residues.second.at(row);
+          result[row] += residue_constant * residues.second.at(row);
         }
     }
   return result;
@@ -81,52 +81,55 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
 
   std::cout << "Out of " << order << ":";
   for(int64_t recursion_level = 0; recursion_level < order; ++recursion_level)
-  {
-    std::vector<Partial_Fraction> new_blocks;
-    std::cout << " " << recursion_level;
-    for(int64_t L = 0; L <= L_max_recursion; ++L)
     {
-      new_blocks.emplace_back();
-      new_blocks.back().polynomial=blocks.at(L).polynomial;
-      auto &residues(new_blocks.back().residues);
-      for(int64_t n = 1; n <= maxPoleOrder(L, order, L_max_recursion); ++n)
+      std::vector<Partial_Fraction> new_blocks;
+      std::cout << " " << recursion_level;
+      for(int64_t L = 0; L <= L_max_recursion; ++L)
         {
-          std::vector<Bigfloat> dot_product(
-            dot(matrices.at(n), h(blocks, 1 - L, L + n)));
-          const Bigfloat alpha_constant(alpha(Delta_12, Delta_34, nu, n, L));
-          for(auto &dot_product_element : dot_product)
+          new_blocks.emplace_back();
+          new_blocks.back().polynomial = blocks.at(L).polynomial;
+          auto &residues(new_blocks.back().residues);
+          for(int64_t n = 1; n <= maxPoleOrder(L, order, L_max_recursion); ++n)
             {
-              dot_product_element *= alpha_constant;
+              std::vector<Bigfloat> dot_product(
+                dot(matrices.at(n), h(blocks, 1 - L, L + n)));
+              const Bigfloat alpha_constant(
+                alpha(Delta_12, Delta_34, nu, n, L));
+              for(auto &dot_product_element : dot_product)
+                {
+                  dot_product_element *= alpha_constant;
+                }
+              residues.emplace_back(-(n + L - 1), dot_product);
             }
-          residues.emplace_back(-(n + L - 1), dot_product);
-        }
-      for(size_t k = 1; k <= maxPoleOrder(L, order, L_max_recursion) / 2; ++k)
-        {
-          std::vector<Bigfloat> dot_product(
-            dot(matrices.at(2 * k), h(blocks, 1 + nu + k, L)));
-          const Bigfloat beta_constant(beta(Delta_12, Delta_34, nu, k, L));
-          for(auto &dot_product_element : dot_product)
+          for(size_t k = 1; k <= maxPoleOrder(L, order, L_max_recursion) / 2;
+              ++k)
             {
-              dot_product_element *= beta_constant;
+              std::vector<Bigfloat> dot_product(
+                dot(matrices.at(2 * k), h(blocks, 1 + nu + k, L)));
+              const Bigfloat beta_constant(beta(Delta_12, Delta_34, nu, k, L));
+              for(auto &dot_product_element : dot_product)
+                {
+                  dot_product_element *= beta_constant;
+                }
+              residues.emplace_back(-(-nu + k - 1), dot_product);
             }
-          residues.emplace_back(-(-nu + k - 1), dot_product);
-        }
-      for(size_t n = 1;
-          n <= std::min(maxPoleOrder(L, order, L_max_recursion), L); ++n)
-        {
-          std::vector<Bigfloat> dot_product(
-            dot(matrices.at(n), h(blocks, L + 2 * nu + 1, L - n)));
-          const Bigfloat gamma_constant(gamma(Delta_12, Delta_34, nu, n, L));
+          for(size_t n = 1;
+              n <= std::min(maxPoleOrder(L, order, L_max_recursion), L); ++n)
+            {
+              std::vector<Bigfloat> dot_product(
+                dot(matrices.at(n), h(blocks, L + 2 * nu + 1, L - n)));
+              const Bigfloat gamma_constant(
+                gamma(Delta_12, Delta_34, nu, n, L));
 
-          for(auto &dot_product_element : dot_product)
-            {
-              dot_product_element *= gamma_constant;
+              for(auto &dot_product_element : dot_product)
+                {
+                  dot_product_element *= gamma_constant;
+                }
+              residues.emplace_back(-(-L - 2 * nu + n - 1), dot_product);
             }
-          residues.emplace_back(-(-L - 2 * nu + n - 1), dot_product);
         }
+      std::swap(blocks, new_blocks);
     }
-    std::swap(blocks,new_blocks);
-  }
   std::cout << "\n";
 
   blocks.resize(L_max + 1);
@@ -134,13 +137,7 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
 }
 
 // compile with
-// mpicxx src/mn_deriv_set.cxx
-// src/WriteRCTable/computeBlocks/cb_recurse/h_infinity.cxx
-// src/WriteRCTable/computeBlocks/cb_recurse/cb_recurse.cxx
-// src/WriteRCTable/computeBlocks/cb_recurse/r_matrices/r_matrices.cxx
-// src/WriteRCTable/computeBlocks/cb_recurse/r_matrices/r_matrix.cxx -o
-// cb_recurse -I/usr/include/trilinos -ltrilinos_teuchoscomm
-// -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr
+// mpicxx src/mn_deriv_set.cxx src/WriteRCTable/computeBlocks/cb_recurse/h_infinity.cxx src/WriteRCTable/computeBlocks/cb_recurse/cb_recurse.cxx src/WriteRCTable/computeBlocks/cb_recurse/r_matrices/r_matrices.cxx src/WriteRCTable/computeBlocks/cb_recurse/r_matrices/r_matrix.cxx -o cb_recurse -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr
 
 int main()
 {
@@ -152,9 +149,8 @@ int main()
     Delta_12(0.8791), Delta_34(0.8791);
 
   auto cb(cb_recurse(r_crossing, order, nu, Delta_12, Delta_34, nmax, 21));
-  
-  std::cout << cb.size() << " "
-            << cb.back().polynomial.back() << " "
+
+  std::cout << cb.size() << " " << cb.back().polynomial.back() << " "
             << cb.back().residues.size() << " "
             << cb.back().residues.at(10).first << " "
             << cb.back().residues.at(10).second.at(12) << " "
