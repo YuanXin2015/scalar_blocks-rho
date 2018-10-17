@@ -78,11 +78,13 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
   // for(int64_t recursion_level = 0; recursion_level < order; ++recursion_level)
   int64_t recursion_level(0);
   {
+    std::vector<Partial_Fraction> new_blocks;
     // std::cout << " " << recursion_level;
-    // for(int64_t L = 0; L <= L_max_recursion; ++l)
-    int64_t L(0);
+    for(int64_t L = 0; L <= L_max_recursion; ++L)
     {
-      std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>> elements;
+      new_blocks.emplace_back();
+      new_blocks.back().polynomial=blocks.at(L).polynomial;
+      auto &residues(new_blocks.back().residues);
       for(int64_t n = 1; n <= maxPoleOrder(L, order, L_max_recursion); ++n)
         {
           std::vector<Bigfloat> dot_product(
@@ -92,20 +94,8 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
             {
               dot_product_element *= alpha_constant;
             }
-          elements.emplace_back(-(n + L - 1), dot_product);
+          residues.emplace_back(-(n + L - 1), dot_product);
         }
-      // std::cout << "{";
-      // for(auto &element: elements)
-      //   {
-      //     std::cout << "{" << element.first << ",[";
-      //     for(auto &v: element.second)
-      //       {
-      //         std::cout << v << " ";
-      //       }
-      //     std::cout << "]},\n";
-      //   }
-      // std::cout << "}\n";
-      
       for(size_t k = 1; k <= maxPoleOrder(L, order, L_max_recursion) / 2; ++k)
         {
           std::vector<Bigfloat> dot_product(
@@ -115,23 +105,35 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
             {
               dot_product_element *= beta_constant;
             }
-          elements.emplace_back(-(-nu + k - 1), dot_product);
+          residues.emplace_back(-(-nu + k - 1), dot_product);
         }
       for(size_t n = 1;
           n <= std::min(maxPoleOrder(L, order, L_max_recursion), L); ++n)
         {
           std::vector<Bigfloat> dot_product(
             dot(matrices.at(n), h(blocks, L + 2 * nu + 1, L - n)));
-          const Bigfloat gamma_constant(beta(Delta_12, Delta_34, nu, n, L));
+          const Bigfloat gamma_constant(gamma(Delta_12, Delta_34, nu, n, L));
+
           for(auto &dot_product_element : dot_product)
             {
               dot_product_element *= gamma_constant;
             }
-          elements.emplace_back(-(-L - 2 * nu + n - 1), dot_product);
-        }
+          // std::cout << "gamma: " << L << " "
+          //           << n << " "
+          //           << gamma_constant << " "
+          //           << -((pow(4, n) * n) / pow(boost::math::factorial<Bigfloat>(n), 2)) << " "
+          //           << Pochhammer(0.5 * (1 - n + Delta_12), n) << " "
+          //           << Pochhammer(0.5 * (1 - n + Delta_34), n) << " "
+          //           << Pochhammer(1 + L - n, n) << " "
+          //           << Pochhammer(1 + nu + L - n, n) << " "
+          //           << dot_product.at(0) << " "
+          //           << "\n";
 
-      // PartialFraction p(result.at(L + 1).first, elements);
+          
+          residues.emplace_back(-(-L - 2 * nu + n - 1), dot_product);
+        }
     }
+    std::swap(blocks,new_blocks);
   }
   std::cout << "\n";
 
@@ -157,8 +159,12 @@ int main()
   const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))), nu((dim - 2) / 2.0),
     Delta_12(0.8791), Delta_34(0.8791);
 
-  std::cout << (cb_recurse(r_crossing, order, nu, Delta_12, Delta_34, 6, 21)
-                  .back()
-                  .polynomial.back())
+  auto cb(cb_recurse(r_crossing, order, nu, Delta_12, Delta_34, 6, 21));
+  
+  std::cout << cb.size() << " "
+            << cb.back().polynomial.back() << " "
+            << cb.back().residues.size() << " "
+            << cb.back().residues.at(10).first << " "
+            << cb.back().residues.at(10).second.at(12) << " "
             << "\n";
 }
