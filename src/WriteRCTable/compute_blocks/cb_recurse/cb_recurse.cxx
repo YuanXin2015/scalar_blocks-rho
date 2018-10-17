@@ -1,7 +1,7 @@
-#include "Partial_Fraction.hxx"
 #include "Matrix.hxx"
 #include "dot.hxx"
 #include "Pochhammer.hxx"
+#include "../Partial_Fraction.hxx"
 #include "../../../mn_deriv_set.hxx"
 
 Bigfloat alpha(const Bigfloat &Delta_12, const Bigfloat &Delta_34,
@@ -59,8 +59,8 @@ int64_t maxPoleOrder(const int64_t &L, const int64_t &order,
 }
 
 std::vector<Partial_Fraction>
-h_infinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
-           const Bigfloat &Delta_34, const int64_t &nmax);
+h_infinity(const int64_t &L_max_recursion, const Bigfloat &nu, const Bigfloat &Delta_12,
+           const Bigfloat &Delta_34, const int64_t &n_max);
 
 std::vector<Matrix<Bigfloat>>
 r_matrices(const std::vector<std::pair<int64_t, int64_t>> &derivs,
@@ -69,15 +69,15 @@ r_matrices(const std::vector<std::pair<int64_t, int64_t>> &derivs,
 std::vector<Partial_Fraction>
 cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
            const Bigfloat &nu, const Bigfloat &Delta_12,
-           const Bigfloat &Delta_34, const int64_t &nmax, const int64_t &L_max)
+           const Bigfloat &Delta_34, const int64_t &n_max, const int64_t &L_max)
 {
   const int64_t L_max_recursion(L_max + order);
 
   std::vector<Matrix<Bigfloat>> matrices(
-    r_matrices(mn_deriv_set(nmax), order, r_crossing));
+    r_matrices(mn_deriv_set(n_max), order, r_crossing));
 
   std::vector<Partial_Fraction> blocks(
-    h_infinity(L_max_recursion, nu, Delta_12, Delta_34, nmax));
+    h_infinity(L_max_recursion, nu, Delta_12, Delta_34, n_max));
 
   std::cout << "Out of " << order << ":";
   for(int64_t recursion_level = 0; recursion_level < order; ++recursion_level)
@@ -134,25 +134,4 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
 
   blocks.resize(L_max + 1);
   return blocks;
-}
-
-// compile with
-// mpicxx src/mn_deriv_set.cxx src/WriteRCTable/compute_blocks/cb_recurse/h_infinity.cxx src/WriteRCTable/compute_blocks/cb_recurse/cb_recurse.cxx src/WriteRCTable/compute_blocks/cb_recurse/r_matrices/r_matrices.cxx src/WriteRCTable/compute_blocks/cb_recurse/r_matrices/r_matrix.cxx -o cb_recurse -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr
-
-int main()
-{
-  boost::multiprecision::mpfr_float::default_precision(precision);
-  std::cout.precision(precision);
-
-  const int64_t dim(3), order(5), nmax(6);
-  const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))), nu((dim - 2) / 2.0),
-    Delta_12(0.8791), Delta_34(0.8791);
-
-  auto cb(cb_recurse(r_crossing, order, nu, Delta_12, Delta_34, nmax, 21));
-
-  std::cout << cb.size() << " " << cb.back().polynomial.back() << " "
-            << cb.back().residues.size() << " "
-            << cb.back().residues.at(10).first << " "
-            << cb.back().residues.at(10).second.at(12) << " "
-            << "\n";
 }

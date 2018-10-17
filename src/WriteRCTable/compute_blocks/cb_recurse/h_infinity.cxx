@@ -1,6 +1,6 @@
-#include "Partial_Fraction.hxx"
 #include "Matrix.hxx"
 #include "Pochhammer.hxx"
+#include "../Partial_Fraction.hxx"
 #include "../../../Sacado_Bigfloat.hxx"
 #include "../../../mn_deriv_set.hxx"
 
@@ -37,14 +37,15 @@ T eta_signed_deriv(const T &r, const Bigfloat &Delta_12,
 }
 
 std::vector<Partial_Fraction>
-h_infinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
-           const Bigfloat &Delta_34, const int64_t &nmax)
+h_infinity(const int64_t &L_max_recursion, const Bigfloat &nu,
+           const Bigfloat &Delta_12, const Bigfloat &Delta_34,
+           const int64_t &n_max)
 {
-  Matrix<Bigfloat> h0(2 * nmax + 1, nmax + 1);
+  Matrix<Bigfloat> h0(2 * n_max + 1, n_max + 1);
 
-  for(int64_t num_eta_derivs = 0; num_eta_derivs < nmax + 1; ++num_eta_derivs)
+  for(int64_t num_eta_derivs = 0; num_eta_derivs < n_max + 1; ++num_eta_derivs)
     {
-      Sacado::Tay::Taylor<Bigfloat> r(2 * nmax);
+      Sacado::Tay::Taylor<Bigfloat> r(2 * n_max);
       r.fastAccessCoeff(0) = 3 - 2 * sqrt(Bigfloat(2.0));
       r.fastAccessCoeff(1) = 1.0;
       Sacado::Tay::Taylor<Bigfloat> u = Bigfloat(0.0);
@@ -59,20 +60,20 @@ h_infinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
         }
       u *= pow(1 - r * r, -nu)
            / boost::math::factorial<Bigfloat>(num_eta_derivs);
-      for(int64_t num_r_derivs = 0; num_r_derivs < 2 * nmax + 1;
+      for(int64_t num_r_derivs = 0; num_r_derivs < 2 * n_max + 1;
           ++num_r_derivs)
         {
           h0(num_r_derivs, num_eta_derivs) = u.coeff(num_r_derivs);
         }
     }
   std::vector<Partial_Fraction> result;
-  std::vector<std::pair<int64_t, int64_t>> deriv_set(mn_deriv_set(nmax));
+  std::vector<std::pair<int64_t, int64_t>> deriv_set(mn_deriv_set(n_max));
 
-  Sacado::Tay::Taylor<Bigfloat> eta(nmax);
+  Sacado::Tay::Taylor<Bigfloat> eta(n_max);
   eta.fastAccessCoeff(0) = 1.0;
   eta.fastAccessCoeff(1) = 1.0;
 
-  for(size_t L = 0; L <= LMax; ++L)
+  for(size_t L = 0; L <= L_max_recursion; ++L)
     {
       std::vector<std::pair<int64_t, Bigfloat>> gegenbauer(GegenbauerC(L, nu));
 
@@ -83,11 +84,11 @@ h_infinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
         }
       v *= boost::math::factorial<Bigfloat>(L) / Pochhammer(2 * nu, L);
 
-      Matrix<Bigfloat> hL(2 * nmax + 1, nmax + 1);
-      for(int64_t num_r_derivs = 0; num_r_derivs < 2 * nmax + 1;
+      Matrix<Bigfloat> hL(2 * n_max + 1, n_max + 1);
+      for(int64_t num_r_derivs = 0; num_r_derivs < 2 * n_max + 1;
           ++num_r_derivs)
         {
-          Sacado::Tay::Taylor<Bigfloat> u(nmax);
+          Sacado::Tay::Taylor<Bigfloat> u(n_max);
 
           for(size_t num_eta_derivs = 0; num_eta_derivs < h0.column_size;
               ++num_eta_derivs)
@@ -109,9 +110,10 @@ h_infinity(const int64_t &LMax, const Bigfloat &nu, const Bigfloat &Delta_12,
       for(auto &deriv : deriv_set)
         {
           int64_t num_r_derivs(deriv.first), num_eta_derivs(deriv.second);
-          polynomial.push_back(boost::math::factorial<Bigfloat>(num_r_derivs)
-                               * boost::math::factorial<Bigfloat>(num_eta_derivs)
-                               * hL(num_r_derivs, num_eta_derivs));
+          polynomial.push_back(
+            boost::math::factorial<Bigfloat>(num_r_derivs)
+            * boost::math::factorial<Bigfloat>(num_eta_derivs)
+            * hL(num_r_derivs, num_eta_derivs));
         }
     }
   return result;

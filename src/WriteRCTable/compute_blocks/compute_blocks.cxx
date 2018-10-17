@@ -1,0 +1,45 @@
+#include "Partial_Fraction.hxx"
+#include "../../mn_deriv_set.hxx"
+
+std::vector<Partial_Fraction>
+cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
+           const Bigfloat &nu, const Bigfloat &Delta_12,
+           const Bigfloat &Delta_34, const int64_t &n_max, const int64_t &L_max);
+
+void compute_blocks(const int64_t &Lmax, const Bigfloat &nu,
+                    const Bigfloat &Delta_12, const Bigfloat &Delta_34,
+                    const int64_t &n_max, const int64_t &order)
+{
+  const Bigfloat rCrossing(3 - 2 * sqrt(Bigfloat(2)));
+
+  std::vector<std::pair<int64_t, int64_t>> mn_derivs(mn_deriv_set(n_max));
+
+  for(auto &block :
+      cb_recurse(rCrossing, order, nu, Delta_12, Delta_34, n_max, Lmax))
+    {
+      // result.push_back(restoreR_Delta(block, mn_deriv_set, rCrossing));
+    }
+  // return result;
+}
+
+// compile with
+// mpicxx src/WriteRCTable/compute_blocks/compute_blocks.cxx src/mn_deriv_set.cxx src/WriteRCTable/compute_blocks/cb_recurse/h_infinity.cxx src/WriteRCTable/compute_blocks/cb_recurse/cb_recurse.cxx src/WriteRCTable/compute_blocks/cb_recurse/r_matrices/r_matrices.cxx src/WriteRCTable/compute_blocks/cb_recurse/r_matrices/r_matrix.cxx -o compute_blocks -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr
+
+int main()
+{
+  boost::multiprecision::mpfr_float::default_precision(precision);
+  std::cout.precision(precision);
+
+  const int64_t dim(3), order(5), n_max(6), L_max(21);
+  const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))), nu((dim - 2) / 2.0),
+    Delta_12(0.8791), Delta_34(0.8791);
+
+  compute_blocks(L_max, nu, Delta_12, Delta_34, n_max, order);
+  // auto cb(cb_recurse(r_crossing, order, nu, Delta_12, Delta_34, n_max, 21));
+
+  // std::cout << cb.size() << " " << cb.back().polynomial.back() << " "
+  //           << cb.back().residues.size() << " "
+  //           << cb.back().residues.at(10).first << " "
+  //           << cb.back().residues.at(10).second.at(12) << " "
+  //           << "\n";
+}
