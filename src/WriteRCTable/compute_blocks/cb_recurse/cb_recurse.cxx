@@ -137,7 +137,7 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
 }
 
 // compile with
-// mpicxx src/mn_deriv_set.cxx src/WriteRCTable/computeBlocks/cb_recurse/h_infinity.cxx src/WriteRCTable/computeBlocks/cb_recurse/cb_recurse.cxx src/WriteRCTable/computeBlocks/cb_recurse/r_matrices/r_matrices.cxx src/WriteRCTable/computeBlocks/cb_recurse/r_matrices/r_matrix.cxx -o cb_recurse -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr
+// mpicxx src/mn_deriv_set.cxx src/WriteRCTable/compute_blocks/cb_recurse/h_infinity.cxx src/WriteRCTable/compute_blocks/cb_recurse/cb_recurse.cxx src/WriteRCTable/compute_blocks/cb_recurse/r_matrices/r_matrices.cxx src/WriteRCTable/compute_blocks/cb_recurse/r_matrices/r_matrix.cxx -o cb_recurse -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr
 
 int main()
 {
