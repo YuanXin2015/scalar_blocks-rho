@@ -35,7 +35,7 @@ void compute_blocks(const int64_t &L_max, const Bigfloat &nu,
 }
 
 // compile with
-// mpicxx src/WriteRCTable/compute_blocks/restore_r_delta/restore_r_delta.cxx src/WriteRCTable/compute_blocks/restore_r_delta/r_delta_matrix.cxx src/WriteRCTable/compute_blocks/compute_blocks.cxx src/mn_deriv_set.cxx src/WriteRCTable/compute_blocks/cb_recurse/h_infinity.cxx src/WriteRCTable/compute_blocks/cb_recurse/cb_recurse.cxx src/WriteRCTable/compute_blocks/cb_recurse/r_matrices/r_matrices.cxx src/WriteRCTable/compute_blocks/cb_recurse/r_matrices/r_matrix.cxx -o compute_blocks -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lgmp
+// mpicxx src/WriteRCTable/compute_blocks/restore_r_delta/restore_r_delta.cxx src/WriteRCTable/compute_blocks/restore_r_delta/r_delta_matrices.cxx src/WriteRCTable/compute_blocks/compute_blocks.cxx src/mn_deriv_set.cxx src/WriteRCTable/compute_blocks/cb_recurse/h_infinity.cxx src/WriteRCTable/compute_blocks/cb_recurse/cb_recurse.cxx src/WriteRCTable/compute_blocks/cb_recurse/r_matrices/r_matrices.cxx src/WriteRCTable/compute_blocks/cb_recurse/r_matrices/r_matrix.cxx -o compute_blocks -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lgmp
 
 int main()
 {

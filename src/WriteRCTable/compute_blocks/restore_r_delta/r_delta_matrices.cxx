@@ -7,8 +7,8 @@
 #include <utility>
 
 std::vector<Matrix<boost::math::tools::polynomial<Bigfloat>>>
-r_delta_matrix(const std::vector<std::pair<int64_t, int64_t>> &derivs,
-               const Bigfloat &r_crossing, const int64_t &n_max)
+r_delta_matrices(const std::vector<std::pair<int64_t, int64_t>> &derivs,
+                 const Bigfloat &r_crossing, const int64_t &n_max)
 {
   std::vector<Matrix<boost::math::tools::polynomial<Bigfloat>>> result;
   const Bigfloat r_crossing_inverse(1 / r_crossing);
