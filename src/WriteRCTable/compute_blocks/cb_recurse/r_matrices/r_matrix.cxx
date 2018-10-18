@@ -1,4 +1,4 @@
-#include "../Matrix.hxx"
+#include "../../Matrix.hxx"
 #include "../../../../Bigfloat.hxx"
 
 Matrix<Bigfloat>

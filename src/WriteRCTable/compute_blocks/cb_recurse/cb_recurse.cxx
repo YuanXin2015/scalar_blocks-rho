@@ -1,4 +1,3 @@
-#include "Matrix.hxx"
 #include "dot.hxx"
 #include "Pochhammer.hxx"
 #include "../Partial_Fraction.hxx"

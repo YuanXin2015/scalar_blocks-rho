@@ -1,4 +1,3 @@
-#include "../Matrix.hxx"
 #include "../dot.hxx"
 #include "../../../../Bigfloat.hxx"
 

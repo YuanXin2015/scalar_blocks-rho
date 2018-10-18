@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Matrix.hxx"
+#include "../Matrix.hxx"
 
 #include <stdexcept>
 #include <string>
