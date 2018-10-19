@@ -14,11 +14,11 @@ template <typename T> struct Matrix
   {}
   T &operator()(const size_t &row, const size_t &column)
   {
-    return data.at(row + row_size * column);
+    return data.at(column_size*row + column);
   }
   T operator()(const size_t &row, const size_t &column) const
   {
-    return data.at(row + row_size * column);
+    return data.at(column_size*row + column);
   }
 };
 
