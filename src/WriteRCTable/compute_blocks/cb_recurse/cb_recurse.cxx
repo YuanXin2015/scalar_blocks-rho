@@ -1,5 +1,5 @@
-#include "dot.hxx"
 #include "Pochhammer.hxx"
+#include "../dot.hxx"
 #include "../Partial_Fraction.hxx"
 
 Bigfloat alpha(const Bigfloat &Delta_12, const Bigfloat &Delta_34,
@@ -86,9 +86,11 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
     {
       std::vector<Partial_Fraction> new_blocks;
       std::cout << " " << recursion_level;
+      // FIXME: Parallelize over this loop?
       for(int64_t L = 0; L <= L_max_recursion; ++L)
         {
           new_blocks.emplace_back();
+          // FIXME: Do not need to copy this each time
           new_blocks.back().polynomial = blocks.at(L).polynomial;
           auto &residues(new_blocks.back().residues);
           for(int64_t n = 1; n <= maxPoleOrder(L, order, L_max_recursion); ++n)

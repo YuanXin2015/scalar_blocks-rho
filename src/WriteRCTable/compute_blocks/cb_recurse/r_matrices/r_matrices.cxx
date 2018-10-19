@@ -1,4 +1,4 @@
-#include "../dot.hxx"
+#include "../../dot.hxx"
 #include "../../../../Bigfloat.hxx"
 
 Matrix<Bigfloat>

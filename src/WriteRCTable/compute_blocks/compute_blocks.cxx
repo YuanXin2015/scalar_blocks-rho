@@ -39,7 +39,7 @@ void compute_blocks(const int64_t &L_max, const Bigfloat &nu,
 
 int main()
 {
-  std::cout.precision(precision);
+  // std::cout.precision(precision);
 
   const int64_t dim(3), order(5), n_max(6), L_max(21);
   const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))), nu((dim - 2) / 2.0),
