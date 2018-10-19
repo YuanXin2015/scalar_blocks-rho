@@ -35,7 +35,7 @@ Bigfloat gamma(const Bigfloat &Delta_12, const Bigfloat &Delta_34,
          / Pochhammer(1 + nu + L - n, n);
 }
 
-std::vector<Bigfloat> h(const std::vector<Partial_Fraction<Bigfloat>> &blocks,
+std::vector<Bigfloat> h(const std::vector<Partial_Fraction> &blocks,
                         const Bigfloat &Delta0, const int64_t &l)
 {
   std::vector<Bigfloat> result(blocks.at(l).polynomial);
@@ -56,7 +56,7 @@ int64_t maxPoleOrder(const int64_t &L, const int64_t &order,
   return std::min(order, L_max_recursion - L);
 }
 
-std::vector<Partial_Fraction<Bigfloat>>
+std::vector<Partial_Fraction>
 h_infinity(const int64_t &L_max_recursion, const Bigfloat &nu,
            const Bigfloat &Delta_12, const Bigfloat &Delta_34,
            const int64_t &n_max,
@@ -66,7 +66,7 @@ std::vector<Matrix<Bigfloat>>
 r_matrices(const std::vector<std::pair<int64_t, int64_t>> &derivs,
            const int64_t &order, const Bigfloat &r_crossing);
 
-std::vector<Partial_Fraction<Bigfloat>>
+std::vector<Partial_Fraction>
 cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
            const Bigfloat &nu, const Bigfloat &Delta_12,
            const Bigfloat &Delta_34, const int64_t &n_max,
@@ -78,13 +78,13 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
   std::vector<Matrix<Bigfloat>> matrices(
     r_matrices(derivs, order, r_crossing));
 
-  std::vector<Partial_Fraction<Bigfloat>> blocks(
+  std::vector<Partial_Fraction> blocks(
     h_infinity(L_max_recursion, nu, Delta_12, Delta_34, n_max, derivs));
 
   std::cout << "Out of " << order << ":";
   for(int64_t recursion_level = 0; recursion_level < order; ++recursion_level)
     {
-      std::vector<Partial_Fraction<Bigfloat>> new_blocks;
+      std::vector<Partial_Fraction> new_blocks;
       std::cout << " " << recursion_level;
       // FIXME: Parallelize over this loop?
       for(int64_t L = 0; L <= L_max_recursion; ++L)

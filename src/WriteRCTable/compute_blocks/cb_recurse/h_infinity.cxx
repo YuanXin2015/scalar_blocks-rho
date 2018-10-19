@@ -35,7 +35,7 @@ T eta_signed_deriv(const T &r, const Bigfloat &Delta_12,
   return result;
 }
 
-std::vector<Partial_Fraction<Bigfloat>>
+std::vector<Partial_Fraction>
 h_infinity(const int64_t &L_max_recursion, const Bigfloat &nu,
            const Bigfloat &Delta_12, const Bigfloat &Delta_34,
            const int64_t &n_max,
@@ -67,7 +67,7 @@ h_infinity(const int64_t &L_max_recursion, const Bigfloat &nu,
         }
     }
 
-  std::vector<Partial_Fraction<Bigfloat>> result;
+  std::vector<Partial_Fraction> result;
 
   Sacado::Tay::Taylor<Bigfloat> eta(n_max);
   eta.fastAccessCoeff(0) = 1.0;
