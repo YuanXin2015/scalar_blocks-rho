@@ -12,7 +12,7 @@ std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
 r_delta_matrices(const std::vector<std::pair<int64_t, int64_t>> &derivs,
                  const Bigfloat &r_crossing, const int64_t &n_max);
 
-void restore_r_delta(const Partial_Fraction &partial_fraction,
+void restore_r_delta(const Partial_Fraction<Bigfloat> &partial_fraction,
                      const std::vector<std::pair<int64_t, int64_t>> &derivs,
                      const Bigfloat &r_crossing, const int64_t &n_max)
 {
@@ -44,22 +44,21 @@ void restore_r_delta(const Partial_Fraction &partial_fraction,
         }
     }
 
-  std::vector<boost::math::tools::polynomial<Bigfloat>> pols;
+  std::vector<boost::math::tools::polynomial<Bigfloat>> polynomial;
   for(size_t deriv_element(0); deriv_element < derivs.size(); ++deriv_element)
     {
-      boost::math::tools::polynomial<Bigfloat> pol;
+      boost::math::tools::polynomial<Bigfloat> poly;
       for(size_t deriv_of_derivs(0); deriv_of_derivs < derivs.size();
           ++deriv_of_derivs)
         {
-          pol += r_delta[deriv_element][deriv_of_derivs]
-                 * partial_fraction.polynomial[deriv_of_derivs];
+          poly += r_delta[deriv_element][deriv_of_derivs]
+                  * partial_fraction.polynomial[deriv_of_derivs];
         }
       for(auto &pole_product : pole_products)
         {
-          pol += pole_product[deriv_element].first;
+          poly += pole_product[deriv_element].first;
         }
-      std::cout << "pol: " << pol << "\n";
-      pols.push_back(pol);
+      polynomial.push_back(poly);
     }
 
   // for(size_t residue_element(0); residue_element < partial_fraction.size();

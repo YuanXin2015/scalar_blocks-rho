@@ -7,13 +7,13 @@
 #include <vector>
 #include <utility>
 
-std::vector<Partial_Fraction>
+std::vector<Partial_Fraction<Bigfloat>>
 cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
            const Bigfloat &nu, const Bigfloat &Delta_12,
            const Bigfloat &Delta_34, const int64_t &n_max, const int64_t &L_max,
            const std::vector<std::pair<int64_t, int64_t>> &derivs);
 
-void restore_r_delta(const Partial_Fraction &partial_fraction,
+void restore_r_delta(const Partial_Fraction<Bigfloat> &partial_fraction,
                      const std::vector<std::pair<int64_t, int64_t>> &derivs,
                      const Bigfloat &r_crossing, const int64_t &n_max);
 

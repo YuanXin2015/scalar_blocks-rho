@@ -4,9 +4,10 @@
 #include <utility>
 #include <vector>
 
+template <typename T>
 struct Partial_Fraction
 {
-  std::vector<Bigfloat> polynomial;
-  std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>> residues;
+  std::vector<T> polynomial;
+  std::vector<std::pair<T, std::vector<T>>> residues;
 };
 
