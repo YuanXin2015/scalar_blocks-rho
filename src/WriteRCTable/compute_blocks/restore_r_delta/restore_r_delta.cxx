@@ -1,9 +1,7 @@
 #include "../dot.hxx"
 #include "../Partial_Fraction.hxx"
+#include "../Delta_Fraction.hxx"
 #include "../Matrix.hxx"
-#include "../../../Bigfloat.hxx"
-
-#include <boost/math/tools/polynomial.hpp>
 
 #include <vector>
 #include <utility>
@@ -44,24 +42,56 @@ void restore_r_delta(const Partial_Fraction &partial_fraction,
         }
     }
 
-  std::vector<boost::math::tools::polynomial<Bigfloat>> pols;
+  std::vector<Delta_Fraction> result;
   for(size_t deriv_element(0); deriv_element < derivs.size(); ++deriv_element)
     {
-      boost::math::tools::polynomial<Bigfloat> pol;
+      result.emplace_back();
+      auto &polynomial(result.back().polynomial);
       for(size_t deriv_of_derivs(0); deriv_of_derivs < derivs.size();
           ++deriv_of_derivs)
         {
-          pol += r_delta[deriv_element][deriv_of_derivs]
-                 * partial_fraction.polynomial[deriv_of_derivs];
+          polynomial += r_delta[deriv_element][deriv_of_derivs]
+                        * partial_fraction.polynomial[deriv_of_derivs];
         }
       for(auto &pole_product : pole_products)
         {
-          pol += pole_product[deriv_element].first;
+          polynomial += pole_product[deriv_element].first;
         }
-      std::cout << "pol: " << pol << "\n";
-      pols.push_back(pol);
+
+      auto &residues(result.back().residues);
+      for(size_t pole(0); pole < pole_products.size(); ++pole)
+        {
+          residues.emplace_back(
+            partial_fraction.residues[pole].first,
+            pole_products[pole][deriv_element].second);
+        }
+
+      // std::cout << "resid: " << result.size()
+      //           // << "\n\t"
+      //           // << result.front().polynomial << "\n\t"
+      //           // << result.front().residues.size() << "\n\t"
+      //           << "\n"
+      //           << std::flush;
     }
 
+
+  // for(auto &pole_product: pole_products)
+  //   {
+  //     std::cout << "product\n";
+  //     for(auto &pole: pole_product)
+  //       {
+  //         std::cout << "\t" << pole.second << "\n";
+  //       }
+  //   }
+  
+  // for(size_t rr=30; rr<42; ++rr)
+  //   {
+  // std::cout << "resid: " << rr << "\n\t"
+  //           << result[rr].polynomial << "\n\t["
+  //           << result[rr].residues[1].first << ", "
+  //           << result[rr].residues[1].second << "]\n\t"
+  //           << "\n";
+  //   }
   // for(size_t residue_element(0); residue_element < partial_fraction.size();
   //     ++residue_element)
   //   {
