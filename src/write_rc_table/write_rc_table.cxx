@@ -44,8 +44,8 @@ int main()
     Delta_12(0.8791), Delta_34(0.8791);
 
   boost::filesystem::path directory;
-  std::vector<int64_t> kept_pole_orders;
-  
+  std::vector<int64_t> kept_pole_orders({6});
+
   write_rc_table(directory, dim,
                  Delta_12, Delta_34,
                  L_max, n_max,
