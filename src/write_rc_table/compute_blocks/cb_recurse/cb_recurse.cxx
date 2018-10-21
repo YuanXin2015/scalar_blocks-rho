@@ -81,11 +81,11 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
   std::vector<Partial_Fraction> blocks(
     h_infinity(L_max_recursion, nu, Delta_12, Delta_34, n_max, derivs));
 
-  std::cout << "Out of " << order << ":";
+  std::cout << "Out of " << order << ":" << std::flush;
   for(int64_t recursion_level = 0; recursion_level < order; ++recursion_level)
     {
       std::vector<Partial_Fraction> new_blocks;
-      std::cout << " " << recursion_level;
+      std::cout << " " << recursion_level << std::flush;
       // FIXME: Parallelize over this loop?
       for(int64_t L = 0; L <= L_max_recursion; ++L)
         {
