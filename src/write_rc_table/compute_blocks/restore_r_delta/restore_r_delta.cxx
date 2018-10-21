@@ -1,7 +1,7 @@
 #include "../dot.hxx"
 #include "../Partial_Fraction.hxx"
-#include "../Delta_Fraction.hxx"
 #include "../Matrix.hxx"
+#include "../../Delta_Fraction.hxx"
 
 #include <vector>
 #include <utility>

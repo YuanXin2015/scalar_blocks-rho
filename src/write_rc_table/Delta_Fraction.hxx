@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../Bigfloat.hxx"
+#include "../Bigfloat.hxx"
 
 #include <boost/math/tools/polynomial.hpp>
 
