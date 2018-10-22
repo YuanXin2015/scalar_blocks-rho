@@ -8,27 +8,37 @@ compute_blocks(const int64_t &L_max, const Bigfloat &nu,
                const int64_t &n_max, const int64_t &order);
 
 void write_rc_table(const boost::filesystem::path &directory, const int64_t &dim,
-                    const Bigfloat &Delta_12, const Bigfloat &Delta_34,
+                    const std::string &Delta_12, const std::string &Delta_34,
                     const int64_t &L_max, const int64_t &n_max,
                     const std::vector<int64_t> &kept_pole_orders,
                     const int64_t &order)
 {
+  const Bigfloat nu((dim - 2) / 2.0);
   auto blocks(
-    compute_blocks(L_max, (dim - 2) / 2.0, Delta_12, Delta_34, n_max, order));
-  // auto shiftedblocksPols(blockTablePolynomialsShifted, (dim - 2) / 2.0,
-  //                        keptPoleOrder);
-  // std::vector<Deriv_Map> blockderivmap;
-  // for(int64_t L = 0; L <= Lmax; ++L)
-  //   {
-  //     blockderivmap.push_back(
-  //       vectorToRules(shiftedblocksPols.at(L + 1), nmax));
-  //   }
-  // std::stringstream ss;
-  // ss << "rcDerivTable-d" << dim << "-delta12-" << Delta_12 << "-delta34-"
-  //    << Delta_34 << "-Lmax" << Lmax << "-nmax" << nmax << "-keptPoleOrder"
-  //    << keptPoleOrder << "-order" << order << ".m";
+              compute_blocks(L_max, nu, Bigfloat(Delta_12), Bigfloat(Delta_34), n_max, order));
+  for(auto &kept_pole_order: kept_pole_orders)
+    {
+      // std::vector<std::vector<Delta_Fraction>>
+      //   shifted_block_polynomials(shift_blocks(blocks,nu,kept_pole_order));
 
-  // auto filename(directory / ss.str());
+      std::stringstream ss;
+      ss << "rcDerivTable-d"
+         << dim
+         << "-delta12-"
+         << Delta_12
+         << "-delta34-"
+         << Delta_34
+         << "-Lmax"
+         << L_max
+         << "-nmax"
+         << n_max
+         << "-keptPoleOrder"
+         << kept_pole_order
+         << "-order"
+         << order
+         << ".m";
+      boost::filesystem::path filename(directory / ss.str());
+    }
 }
 
 
@@ -40,9 +50,10 @@ int main()
   // std::cout.precision(precision);
 
   const int64_t dim(3), order(5), n_max(6), L_max(21);
-  const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))), nu((dim - 2) / 2.0),
-    Delta_12(0.8791), Delta_34(0.8791);
+  const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))), nu((dim - 2) / 2.0);
+    
 
+  const std::string Delta_12("0.8791"), Delta_34("0.8791");
   boost::filesystem::path directory;
   std::vector<int64_t> kept_pole_orders({6});
 
