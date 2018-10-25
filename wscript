@@ -25,6 +25,7 @@ def build(bld):
                         'src/write_rc_table/compute_blocks/cb_recurse/cb_recurse.cxx',
                         'src/write_rc_table/compute_blocks/cb_recurse/r_matrices/r_matrices.cxx',
                         'src/write_rc_table/compute_blocks/cb_recurse/r_matrices/r_matrix.cxx',
+                        'src/write_rc_table/shift_blocks/cb_poles.cxx',
                         'src/write_rc_table/shift_blocks/shift_fraction.cxx'],
                 target='scalar_blocks',
                 cxxflags=default_flags,
