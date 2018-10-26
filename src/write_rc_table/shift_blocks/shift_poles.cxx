@@ -8,12 +8,6 @@ std::vector<std::pair<Bigfloat, Bigfloat>>
 shift_poles(const std::vector<std::pair<Bigfloat, Bigfloat>> &unprotected_poles,
             const std::vector<Bigfloat> &keep)
 {
-  // // Eigen only supports MPFR, not GMP
-  // mpfr::mpreal::set_default_prec(precision);
-  // using Eigen_Matrix
-  //   = Eigen::Matrix<mpfr::mpreal, Eigen::Dynamic, Eigen::Dynamic>;
-  // using Eigen_Vector = Eigen::Matrix<mpfr::mpreal, Eigen::Dynamic, 1>;
-
   using Eigen_Matrix
     = Eigen::Matrix<Bigfloat, Eigen::Dynamic, Eigen::Dynamic>;
   using Eigen_Vector = Eigen::Matrix<Bigfloat, Eigen::Dynamic, 1>;

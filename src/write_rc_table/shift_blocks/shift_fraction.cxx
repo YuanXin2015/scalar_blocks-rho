@@ -1,16 +1,14 @@
 #include "../Delta_Fraction.hxx"
 
 Delta_Fraction
-shift_fraction(const Delta_Fraction &fraction,
-               const Bigfloat &offset)
+shift_fraction(const Delta_Fraction &fraction, const Bigfloat &offset)
 {
   Delta_Fraction result;
   boost::math::tools::polynomial<Bigfloat> offset_atom({offset, 1});
   boost::math::tools::polynomial<Bigfloat> offset_power({1});
   for(size_t power(0); power < fraction.polynomial.size(); ++power)
     {
-      result.polynomial
-        += fraction.polynomial[power] * offset_power;
+      result.polynomial += fraction.polynomial[power] * offset_power;
       offset_power *= offset_atom;
     }
 
