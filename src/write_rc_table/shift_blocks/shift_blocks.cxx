@@ -1,0 +1,65 @@
+#include "../Delta_Fraction.hxx"
+
+inline bool
+is_protected(const Bigfloat &p, const int64_t &L, const Bigfloat &nu)
+{
+  return p == (L == 0 ? -nu : Bigfloat(0));
+}
+
+std::vector<Bigfloat>
+cb_poles(const Bigfloat &nu, const int64_t &L, const int64_t &order);
+
+Delta_Fraction
+shift_fraction(const Delta_Fraction &fraction, const Bigfloat &offset);
+
+std::vector<std::pair<Bigfloat, Bigfloat>>
+shift_poles(const std::vector<std::pair<Bigfloat, Bigfloat>> &unprotected_poles,
+            const std::vector<Bigfloat> &keep);
+
+boost::math::tools::polynomial<Bigfloat> together_with_factors(
+  const std::vector<std::pair<Bigfloat, Bigfloat>> &all_kept_poles,
+  const boost::math::tools::polynomial<Bigfloat> &polynomial);
+
+std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
+shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
+             const Bigfloat &nu, const int64_t &kept_pole_order)
+{
+  std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>> result;
+  for(size_t L = 0; L < blocks.size(); ++L)
+    {
+      result.emplace_back();
+      auto &back(result.back());
+      std::vector<Bigfloat> keep;
+      for(auto &pole : cb_poles(nu, L, kept_pole_order))
+        {
+          if(!is_protected(pole, L, nu))
+            {
+              keep.push_back(pole);
+            }
+        }
+      for(auto &fraction : blocks[L])
+        {
+          const Delta_Fraction shifted(shift_fraction(fraction, L + 2 * nu));
+          std::vector<std::pair<Bigfloat, Bigfloat>> all_kept_poles,
+            unprotected_poles;
+          for(auto &residue : fraction.residues)
+            {
+              if(is_protected(residue.first, L, nu))
+                {
+                  all_kept_poles.push_back(residue);
+                }
+              else
+                {
+                  unprotected_poles.push_back(residue);
+                }
+            }
+          for(auto &pole : shift_poles(unprotected_poles, keep))
+            {
+              all_kept_poles.push_back(pole);
+            }
+          back.push_back(
+            together_with_factors(all_kept_poles, fraction.polynomial));
+        }
+    }
+  return result;
+}
