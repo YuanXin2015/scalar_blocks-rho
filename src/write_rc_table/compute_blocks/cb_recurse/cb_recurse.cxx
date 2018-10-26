@@ -105,7 +105,7 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
                 }
               residues.emplace_back(-(n + L - 1), dot_product);
             }
-          for(size_t k = 1; k <= maxPoleOrder(L, order, L_max_recursion) / 2;
+          for(int64_t k = 1; k <= maxPoleOrder(L, order, L_max_recursion) / 2;
               ++k)
             {
               std::vector<Bigfloat> dot_product(
@@ -117,7 +117,7 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
                 }
               residues.emplace_back(-(-nu + k - 1), dot_product);
             }
-          for(size_t n = 1;
+          for(int64_t n = 1;
               n <= std::min(maxPoleOrder(L, order, L_max_recursion), L); ++n)
             {
               std::vector<Bigfloat> dot_product(

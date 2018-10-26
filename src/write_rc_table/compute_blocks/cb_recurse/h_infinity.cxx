@@ -73,7 +73,7 @@ h_infinity(const int64_t &L_max_recursion, const Bigfloat &nu,
   eta.fastAccessCoeff(0) = 1.0;
   eta.fastAccessCoeff(1) = 1.0;
 
-  for(size_t L = 0; L <= L_max_recursion; ++L)
+  for(int64_t L = 0; L <= L_max_recursion; ++L)
     {
       std::vector<std::pair<int64_t, Bigfloat>> gegenbauer(GegenbauerC(L, nu));
 
