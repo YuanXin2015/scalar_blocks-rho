@@ -26,10 +26,10 @@ def configure(conf):
     if conf.options.eigen_incdir:
         eigen_incdir=conf.options.eigen_incdir.split()
     else:
-        eigen_incdir=['/usr/include/eigen3','/usr/include/eigen3/unsupported']
+        eigen_incdir=['/usr/include/eigen3']
 
     conf.check_cxx(msg="Checking for Eigen",
-                   header_name=['Eigen/LU','Eigen/MPRealSupport'],
+                   header_name=['Eigen/LU'],
                    includes=eigen_incdir,
                    uselib_store='eigen')
 
