@@ -1,19 +1,19 @@
 import os
 
 def options(opt):
-    opt.load(['compiler_cxx','gnu_dirs','boost','gmp','cxx14','trilinos'])
+    opt.load(['compiler_cxx','gnu_dirs','boost','gmp','cxx14','trilinos','eigen'])
 
 def configure(conf):
-    if not 'CXX' in os.environ or os.environ['CXX']=='g++' or os.environ['CXX']=='icpc':
-        conf.environ['CXX']='mpicxx'
+    if not conf.env.CXX:
+        conf.env.CXX='mpicxx'
 
-    conf.load(['compiler_cxx','gnu_dirs','boost','gmp','cxx14','trilinos'])
+    conf.load(['compiler_cxx','gnu_dirs','boost','gmp','cxx14','trilinos','eigen'])
     conf.check_boost(lib='system filesystem')
 
 def build(bld):
     default_flags=['-Wall', '-Wextra', '-O3', '-Wno-deprecated']
     # default_flags=['-Wall', '-Wextra', '-g', '-Wno-deprecated']
-    use_packages=['BOOST','gmp','cxx14','trilinos']
+    use_packages=['BOOST','gmp','cxx14','trilinos','eigen']
     
     # Main executable
     bld.program(source=['src/mn_deriv_set.cxx',
