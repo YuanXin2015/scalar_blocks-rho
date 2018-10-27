@@ -7,6 +7,10 @@ compute_blocks(const int64_t &L_max, const Bigfloat &nu,
                const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                const int64_t &n_max, const int64_t &order);
 
+std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
+shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
+             const Bigfloat &nu, const int64_t &kept_pole_order);
+
 void write_rc_table(const boost::filesystem::path &directory,
                     const int64_t &dim, const std::string &Delta_12,
                     const std::string &Delta_34, const int64_t &L_max,
@@ -19,8 +23,14 @@ void write_rc_table(const boost::filesystem::path &directory,
     L_max, nu, Bigfloat(Delta_12), Bigfloat(Delta_34), n_max, order));
   for(auto &kept_pole_order : kept_pole_orders)
     {
-      // std::vector<std::vector<Delta_Fraction>>
-      //   shifted_blocks(shift_blocks(blocks,nu,kept_pole_order));
+      std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
+        shifted_blocks(shift_blocks(blocks,nu,kept_pole_order));
+
+      std::cout << "shifted: "
+                << kept_pole_order << " "
+                << shifted_blocks[0][0]
+                << "\n";
+      exit(0);
 
       std::stringstream ss;
       ss << "rcDerivTable-d" << dim << "-delta12-" << Delta_12 << "-delta34-"
