@@ -13,7 +13,7 @@ std::vector<Bigfloat> cb_poles(const Bigfloat &nu,
     }
   for(int64_t k=1; k<=order/2; ++k)
     {
-      result.push_back(-(nu+k-1));
+      result.push_back(-(-nu+k-1));
     }
   for(int64_t n=1; n<=std::min(order,L); ++n)
     {
