@@ -75,26 +75,3 @@ void write_rc_table(const boost::filesystem::path &directory,
       outfile << "}";
     }
 }
-
-int main()
-{
-  // std::cout.precision(precision);
-
-  const int64_t dim(3), order(5), n_max(6), L_max(21);
-  const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))), nu((dim - 2) / 2.0);
-
-  const std::string Delta_12("0.8791"), Delta_34("0.8791");
-  boost::filesystem::path directory("tests/output_new");
-  std::vector<int64_t> kept_pole_orders({6});
-
-  write_rc_table(directory, dim, Delta_12, Delta_34, L_max, n_max,
-                 kept_pole_orders, order);
-
-  // for(auto &block :
-  //     compute_blocks(L_max, nu, Delta_12, Delta_34, n_max, order))
-  //   {
-  //     std::cout << block[21].polynomial << " " << block[21].residues[3].first
-  //               << " " << block[21].residues[3].second << " "
-  //               << "\n";
-  //   }
-}

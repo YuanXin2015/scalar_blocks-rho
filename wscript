@@ -16,7 +16,8 @@ def build(bld):
     use_packages=['BOOST','gmp','cxx14','trilinos','eigen']
     
     # Main executable
-    bld.program(source=['src/mn_deriv_set.cxx',
+    bld.program(source=['src/main.cxx',
+                        'src/mn_deriv_set.cxx',
                         'src/write_rc_table/write_rc_table.cxx',
                         'src/write_rc_table/compute_blocks/compute_blocks.cxx',
                         'src/write_rc_table/compute_blocks/restore_r_delta/restore_r_delta.cxx',
