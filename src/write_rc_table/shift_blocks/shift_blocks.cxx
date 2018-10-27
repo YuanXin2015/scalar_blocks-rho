@@ -32,9 +32,10 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
       std::vector<Bigfloat> keep;
       for(auto &pole : cb_poles(nu, L, kept_pole_order))
         {
-          if(!is_protected(pole, L, nu))
+          Bigfloat pole_to_keep(pole - (L + 2 * nu));
+          if(!is_protected(pole_to_keep, L, nu))
             {
-              keep.push_back(pole);
+              keep.push_back(pole_to_keep);
             }
         }
       for(auto &fraction : blocks[L])
@@ -42,7 +43,8 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
           const Delta_Fraction shifted(shift_fraction(fraction, L + 2 * nu));
           std::vector<std::pair<Bigfloat, Bigfloat>> all_kept_poles,
             unprotected_poles;
-          for(auto &residue : fraction.residues)
+
+          for(auto &residue : shifted.residues)
             {
               if(is_protected(residue.first, L, nu))
                 {
