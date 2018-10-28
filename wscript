@@ -1,21 +1,19 @@
 import os
 
 def options(opt):
-    opt.load(['compiler_cxx','gnu_dirs','boost','gmp','cxx14','trilinos','eigen',
-              'openmp'])
+    opt.load(['compiler_cxx','gnu_dirs','boost','gmp','cxx14','trilinos','eigen'])
 
 def configure(conf):
     if not conf.env.CXX:
         conf.env.CXX='mpicxx'
 
-    conf.load(['compiler_cxx','gnu_dirs','boost','gmp','cxx14','trilinos','eigen',
-               'openmp'])
+    conf.load(['compiler_cxx','gnu_dirs','boost','gmp','cxx14','trilinos','eigen'])
     conf.check_boost(lib='system filesystem')
 
 def build(bld):
     default_flags=['-Wall', '-Wextra', '-O3', '-Wno-deprecated']
     # default_flags=['-Wall', '-Wextra', '-g', '-Wno-deprecated']
-    use_packages=['BOOST','gmp','cxx14','trilinos','eigen','openmp']
+    use_packages=['BOOST','gmp','cxx14','trilinos','eigen']
     
     # Main executable
     bld.program(source=['src/main.cxx',
