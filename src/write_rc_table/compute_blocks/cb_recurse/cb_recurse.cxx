@@ -36,7 +36,6 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
   std::vector<Partial_Fraction> blocks(
     h_infinity(L_max_recursion, nu, Delta_12, Delta_34, n_max, derivs));
 
-  std::cout << "Out of " << order << ":" << std::flush;
   std::vector<Partial_Fraction> new_blocks(L_max_recursion + 1);
   for(int64_t L = 0; L <= L_max_recursion; ++L)
     {
@@ -44,7 +43,9 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
     }
   for(int64_t recursion_level = 0; recursion_level < order; ++recursion_level)
     {
-      std::cout << " " << recursion_level << std::flush;
+      std::cout << "Recursion level: " << recursion_level << "/" << order - 1
+                << "\n"
+                << std::flush;
       const size_t num_threads(4);
       std::vector<std::thread> threads;
       for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
