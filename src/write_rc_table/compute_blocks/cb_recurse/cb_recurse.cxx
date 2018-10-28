@@ -84,15 +84,14 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
   std::cout << "Out of " << order << ":" << std::flush;
   for(int64_t recursion_level = 0; recursion_level < order; ++recursion_level)
     {
-      std::vector<Partial_Fraction> new_blocks;
+      std::vector<Partial_Fraction> new_blocks(L_max_recursion+1);
       std::cout << " " << recursion_level << std::flush;
-      // FIXME: Parallelize over this loop?
+      #pragma omp parallel for
       for(int64_t L = 0; L <= L_max_recursion; ++L)
         {
-          new_blocks.emplace_back();
           // FIXME: Do not need to copy this each time
-          new_blocks.back().polynomial = blocks.at(L).polynomial;
-          auto &residues(new_blocks.back().residues);
+          new_blocks[L].polynomial = blocks.at(L).polynomial;
+          auto &residues(new_blocks[L].residues);
           for(int64_t n = 1; n <= maxPoleOrder(L, order, L_max_recursion); ++n)
             {
               std::vector<Bigfloat> dot_product(
