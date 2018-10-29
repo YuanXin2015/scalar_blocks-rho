@@ -26,7 +26,8 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
            const Bigfloat &nu, const Bigfloat &Delta_12,
            const Bigfloat &Delta_34, const int64_t &n_max,
            const int64_t &L_max,
-           const std::vector<std::pair<int64_t, int64_t>> &derivs)
+           const std::vector<std::pair<int64_t, int64_t>> &derivs,
+           const size_t &num_threads)
 {
   const int64_t L_max_recursion(L_max + order);
 
@@ -43,10 +44,9 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
     }
   for(int64_t recursion_level = 0; recursion_level < order; ++recursion_level)
     {
-      std::cout << "Recursion level: " << recursion_level << "/" << order - 1
+      std::cout << "Recursion level: " << recursion_level + 1 << "/" << order
                 << "\n"
                 << std::flush;
-      const size_t num_threads(4);
       std::vector<std::thread> threads;
       for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
         {
@@ -60,7 +60,6 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
         }
       std::swap(blocks, new_blocks);
     }
-  std::cout << "\n";
   blocks.resize(L_max + 1);
   return blocks;
 }

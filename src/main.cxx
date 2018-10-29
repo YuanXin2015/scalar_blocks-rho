@@ -1,25 +1,70 @@
 #include "Bigfloat.hxx"
 
 #include <boost/filesystem.hpp>
+#include <boost/program_options.hpp>
 
 #include <vector>
+
+namespace po = boost::program_options;
 
 void write_rc_table(const boost::filesystem::path &directory,
                     const int64_t &dim, const std::string &Delta_12,
                     const std::string &Delta_34, const int64_t &L_max,
                     const int64_t &n_max,
                     const std::vector<int64_t> &kept_pole_orders,
-                    const int64_t &order);
+                    const int64_t &order,
+                    const size_t &num_threads);
 
-int main()
+int main(int argc, char *argv[])
 {
-  const int64_t dim(3), order(5), n_max(6), L_max(21);
-  const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))), nu((dim - 2) / 2.0);
+  try
+    {
+      po::options_description options("Scalar Blocks options");
 
-  const std::string Delta_12("0.8791"), Delta_34("0.8791");
-  boost::filesystem::path directory("tests/output_new");
-  std::vector<int64_t> kept_pole_orders({6});
+      int64_t dim, order, n_max, L_max;
+      size_t num_threads;
+      std::string Delta_12, Delta_34;
+      boost::filesystem::path output_directory;
+      std::vector<int64_t> kept_pole_orders;
 
-  write_rc_table(directory, dim, Delta_12, Delta_34, L_max, n_max,
-                 kept_pole_orders, order);
+      options.add_options()("help,h", "Show this helpful message.")(
+        "dim", po::value<int64_t>(&dim)->required(),
+        "Dimension")("order", po::value<int64_t>(&order)->required(), "Order")(
+        "derivs", po::value<int64_t>(&n_max)->required(),
+        "Max number of derivs")("spin", po::value<int64_t>(&L_max)->required(),
+                                "Max number of spins")(
+        "kept-pole-orders",
+        po::value<std::vector<int64_t>>(&kept_pole_orders)->required(),
+        "List of pole orders to keep")(
+        "delta-12", po::value<std::string>(&Delta_12)->required(), "Δ 12")(
+        "delta-34", po::value<std::string>(&Delta_34)->required(), "Δ 34")(
+        "num-threads", po::value<size_t>(&num_threads)->required(), "Number of threads")(
+        ",o", po::value<boost::filesystem::path>(&output_directory)->required(),
+        "Output directory");
+
+      const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))),
+        nu((dim - 2) / 2.0);
+
+      po::variables_map variables_map;
+
+      po::store(po::parse_command_line(argc, argv, options), variables_map);
+      if(variables_map.count("help"))
+        {
+          std::cout << options << '\n';
+          return 0;
+        }
+      po::notify(variables_map);
+      write_rc_table(output_directory, dim, Delta_12, Delta_34, L_max, n_max,
+                     kept_pole_orders, order,num_threads);
+    }
+  catch(std::exception &e)
+    {
+      std::cout << "Error: " << e.what() << "\n";
+      exit(1);
+    }
+  catch(...)
+    {
+      std::cout << "Unknown error\n";
+      exit(1);
+    }
 }

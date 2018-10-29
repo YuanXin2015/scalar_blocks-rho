@@ -4,11 +4,8 @@ def options(opt):
     opt.load(['compiler_cxx','gnu_dirs','boost','gmp','cxx14','trilinos','eigen'])
 
 def configure(conf):
-    if not conf.env.CXX:
-        conf.env.CXX='mpicxx'
-
     conf.load(['compiler_cxx','gnu_dirs','boost','gmp','cxx14','trilinos','eigen'])
-    conf.check_boost(lib='system filesystem')
+    conf.check_boost(lib='program_options system filesystem')
 
 def build(bld):
     default_flags=['-Wall', '-Wextra', '-O3']

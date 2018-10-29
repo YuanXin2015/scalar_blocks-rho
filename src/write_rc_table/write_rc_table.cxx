@@ -7,7 +7,8 @@ std::vector<std::vector<Delta_Fraction>>
 compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
                const int64_t &L_max, const Bigfloat &nu,
                const Bigfloat &Delta_12, const Bigfloat &Delta_34,
-               const int64_t &n_max, const int64_t &order);
+               const int64_t &n_max, const int64_t &order,
+               const size_t &num_threads);
 
 std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
 shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
@@ -18,17 +19,20 @@ void write_rc_table(const boost::filesystem::path &directory,
                     const std::string &Delta_34, const int64_t &L_max,
                     const int64_t &n_max,
                     const std::vector<int64_t> &kept_pole_orders,
-                    const int64_t &order)
+                    const int64_t &order, const size_t &num_threads)
 {
   const Bigfloat nu((dim - 2) / 2.0);
   std::vector<std::pair<int64_t, int64_t>> derivs(mn_deriv_set(n_max));
-  std::vector<std::vector<Delta_Fraction>> blocks(compute_blocks(
-    derivs, L_max, nu, Bigfloat(Delta_12), Bigfloat(Delta_34), n_max, order));
+  std::vector<std::vector<Delta_Fraction>> blocks(
+    compute_blocks(derivs, L_max, nu, Bigfloat(Delta_12), Bigfloat(Delta_34),
+                   n_max, order, num_threads));
   for(auto &kept_pole_order : kept_pole_orders)
     {
+      std::cout << "kept: " << kept_pole_order << "\n" << std::flush;
       std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
         shifted_blocks(shift_blocks(blocks, nu, kept_pole_order));
 
+      create_directory(directory);
       std::stringstream ss;
       ss << "rcDerivTable-d" << dim << "-delta12-" << Delta_12 << "-delta34-"
          << Delta_34 << "-Lmax" << L_max << "-nmax" << n_max

@@ -6,19 +6,12 @@
 #include <vector>
 #include <utility>
 
-std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
-r_delta_matrices(const std::vector<std::pair<int64_t, int64_t>> &derivs,
-                 const Bigfloat &r_crossing, const int64_t &n_max);
-
-std::vector<Delta_Fraction>
-restore_r_delta(const Partial_Fraction &partial_fraction,
-                const std::vector<std::pair<int64_t, int64_t>> &derivs,
-                const Bigfloat &r_crossing, const int64_t &n_max)
+std::vector<Delta_Fraction> restore_r_delta(
+  const Partial_Fraction &partial_fraction,
+  const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
+    &r_delta,
+  const std::vector<std::pair<int64_t, int64_t>> &derivs)
 {
-  // FIXME: Do this once outside of this function
-  std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>> r_delta(
-    r_delta_matrices(derivs, r_crossing, n_max));
-
   std::vector<std::vector<std::pair<boost::math::tools::polynomial<Bigfloat>,
                                     boost::math::tools::polynomial<Bigfloat>>>>
     pole_products;
