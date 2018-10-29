@@ -11,8 +11,8 @@ def configure(conf):
     conf.check_boost(lib='system filesystem')
 
 def build(bld):
-    default_flags=['-Wall', '-Wextra', '-O3', '-Wno-deprecated']
-    # default_flags=['-Wall', '-Wextra', '-g', '-Wno-deprecated']
+    default_flags=['-Wall', '-Wextra', '-O3']
+    # default_flags=['-Wall', '-Wextra', '-g']
     use_packages=['BOOST','gmp','cxx14','trilinos','eigen']
     
     # Main executable
