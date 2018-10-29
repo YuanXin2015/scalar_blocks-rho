@@ -22,24 +22,6 @@ std::vector<Delta_Fraction> restore_r_delta(
     &r_delta,
   const std::vector<std::pair<int64_t, int64_t>> &derivs);
 
-namespace
-{
-  void restore_r_delta_threads(
-    const std::vector<Partial_Fraction> &blocks,
-    const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
-      &r_delta,
-    const std::vector<std::pair<int64_t, int64_t>> &derivs,
-    const size_t &thread_rank, const size_t &num_threads,
-    std::vector<std::vector<Delta_Fraction>> &result)
-  {
-    for(size_t index = thread_rank; index < blocks.size();
-        index += num_threads)
-      {
-        result[index] = restore_r_delta(blocks[index], r_delta, derivs);
-      }
-  }
-}
-
 std::vector<std::vector<Delta_Fraction>>
 compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
                const int64_t &L_max, const Bigfloat &nu,
@@ -60,8 +42,13 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
   std::vector<std::thread> threads;
   for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
     {
-      threads.emplace_back(restore_r_delta_threads, blocks, r_delta, derivs,
-                           thread_rank, num_threads, std::ref(result));
+      threads.emplace_back([&](const size_t &thread_rank){
+          for(size_t index = thread_rank; index < blocks.size();
+              index += num_threads)
+            {
+              result[index] = restore_r_delta(blocks[index], r_delta, derivs);
+            }
+        },thread_rank);
     }
   for(auto &thread : threads)
     {
