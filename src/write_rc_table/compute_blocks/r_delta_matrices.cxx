@@ -1,5 +1,5 @@
-#include "../Matrix.hxx"
-#include "../../../Bigfloat.hxx"
+#include "Matrix.hxx"
+#include "../../Bigfloat.hxx"
 
 #include <boost/math/tools/polynomial.hpp>
 
