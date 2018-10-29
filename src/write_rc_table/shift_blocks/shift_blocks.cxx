@@ -1,5 +1,7 @@
 #include "../Delta_Fraction.hxx"
 
+#include <thread>
+
 inline bool
 is_protected(const Bigfloat &p, const int64_t &L, const Bigfloat &nu)
 {
@@ -22,46 +24,64 @@ boost::math::tools::polynomial<Bigfloat> together_with_factors(
 
 std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
 shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
-             const Bigfloat &nu, const int64_t &kept_pole_order)
+             const Bigfloat &nu, const int64_t &kept_pole_order,
+             const size_t &num_threads)
 {
-  std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>> result;
-  for(size_t L = 0; L < blocks.size(); ++L)
-    {
-      result.emplace_back();
-      auto &back(result.back());
-      std::vector<Bigfloat> keep;
-      for(auto &pole : cb_poles(nu, L, kept_pole_order))
-        {
-          Bigfloat pole_to_keep(pole - (L + 2 * nu));
-          if(!is_protected(pole_to_keep, L, nu))
-            {
-              keep.push_back(pole_to_keep);
-            }
-        }
-      for(auto &fraction : blocks[L])
-        {
-          const Delta_Fraction shifted(shift_fraction(fraction, L + 2 * nu));
-          std::vector<std::pair<Bigfloat, Bigfloat>> all_kept_poles,
-            unprotected_poles;
+  std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>> result(
+    blocks.size());
 
-          for(auto &residue : shifted.residues)
+  std::vector<std::thread> threads;
+  for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
+    {
+      threads.emplace_back(
+        [&](const size_t &thread_rank) {
+          for(size_t L = thread_rank; L < blocks.size(); L += num_threads)
             {
-              if(is_protected(residue.first, L, nu))
+              std::cout << "shift: " << thread_rank << " " << L + 1 << "/"
+                        << blocks.size() << "\n"
+                        << std::flush;
+              std::vector<Bigfloat> keep;
+              for(auto &pole : cb_poles(nu, L, kept_pole_order))
                 {
-                  all_kept_poles.push_back(residue);
+                  Bigfloat pole_to_keep(pole - (L + 2 * nu));
+                  if(!is_protected(pole_to_keep, L, nu))
+                    {
+                      keep.push_back(pole_to_keep);
+                    }
                 }
-              else
+              for(auto &fraction : blocks[L])
                 {
-                  unprotected_poles.push_back(residue);
+                  const Delta_Fraction shifted(
+                    shift_fraction(fraction, L + 2 * nu));
+                  std::vector<std::pair<Bigfloat, Bigfloat>> all_kept_poles,
+                    unprotected_poles;
+
+                  for(auto &residue : shifted.residues)
+                    {
+                      if(is_protected(residue.first, L, nu))
+                        {
+                          all_kept_poles.push_back(residue);
+                        }
+                      else
+                        {
+                          unprotected_poles.push_back(residue);
+                        }
+                    }
+                  for(auto &pole : shift_poles(unprotected_poles, keep))
+                    {
+                      all_kept_poles.push_back(pole);
+                    }
+                  result[L].push_back(together_with_factors(
+                    all_kept_poles, fraction.polynomial));
                 }
             }
-          for(auto &pole : shift_poles(unprotected_poles, keep))
-            {
-              all_kept_poles.push_back(pole);
-            }
-          back.push_back(
-            together_with_factors(all_kept_poles, fraction.polynomial));
-        }
+        },
+        thread_rank);
     }
+  for(auto &thread : threads)
+    {
+      thread.join();
+    }
+
   return result;
 }
