@@ -42,13 +42,15 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
   std::vector<std::thread> threads;
   for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
     {
-      threads.emplace_back([&](const size_t &thread_rank){
+      threads.emplace_back(
+        [&](const size_t &thread_rank) {
           for(size_t index = thread_rank; index < blocks.size();
               index += num_threads)
             {
               result[index] = restore_r_delta(blocks[index], r_delta, derivs);
             }
-        },thread_rank);
+        },
+        thread_rank);
     }
   for(auto &thread : threads)
     {
