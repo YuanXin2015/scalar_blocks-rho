@@ -72,7 +72,7 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
                       all_kept_poles.push_back(pole);
                     }
                   result[L].push_back(together_with_factors(
-                    all_kept_poles, fraction.polynomial));
+                    all_kept_poles, shifted.polynomial));
                 }
             }
         },
