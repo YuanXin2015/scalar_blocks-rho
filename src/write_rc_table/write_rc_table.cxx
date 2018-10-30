@@ -29,10 +29,8 @@ void write_rc_table(const boost::filesystem::path &directory,
                    n_max, order, num_threads));
   for(auto &kept_pole_order : kept_pole_orders)
     {
-      std::cout << "kept: " << kept_pole_order << "\n" << std::flush;
       std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
         shifted_blocks(shift_blocks(blocks, nu, kept_pole_order, num_threads));
-
       create_directory(directory);
       std::stringstream ss;
       ss << "rcDerivTable-d" << dim << "-delta12-" << Delta_12 << "-delta34-"

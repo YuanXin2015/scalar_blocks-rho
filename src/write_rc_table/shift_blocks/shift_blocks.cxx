@@ -37,9 +37,6 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
         [&](const size_t &thread_rank) {
           for(size_t L = thread_rank; L < blocks.size(); L += num_threads)
             {
-              std::cout << "shift: " << thread_rank << " " << L + 1 << "/"
-                        << blocks.size() << "\n"
-                        << std::flush;
               std::vector<Bigfloat> keep;
               for(auto &pole : cb_poles(nu, L, kept_pole_order))
                 {
