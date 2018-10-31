@@ -27,10 +27,10 @@ T eta_signed_deriv(const T &r, const Bigfloat &Delta_12,
                    const int64_t &num_derivs)
 {
   T result(pow(1 + r * r + sign * 2 * r,
-               0.5 * (-1 + Delta_12 - Delta_34) - num_derivs));
+               0.5 * (-1 - sign*(Delta_12 - Delta_34)) - num_derivs));
   for(int64_t deriv = 0; deriv < num_derivs; ++deriv)
     {
-      result *= sign * 2 * r * (0.5 * (-1 + Delta_12 - Delta_34) - deriv);
+      result *= sign * 2 * r * (0.5 * (-1 - sign*(Delta_12 - Delta_34)) - deriv);
     }
   return result;
 }
