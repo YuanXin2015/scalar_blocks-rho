@@ -1,16 +1,16 @@
 import os
 
 def options(opt):
-    opt.load(['compiler_cxx','gnu_dirs','boost','gmp','cxx14','trilinos','eigen'])
+    opt.load(['compiler_cxx','gnu_dirs','boost','gmp','cxx14','trilinos','eigen','thread'])
 
 def configure(conf):
-    conf.load(['compiler_cxx','gnu_dirs','boost','gmp','cxx14','trilinos','eigen'])
+    conf.load(['compiler_cxx','gnu_dirs','boost','gmp','cxx14','trilinos','eigen','thread'])
     conf.check_boost(lib='program_options system filesystem')
 
 def build(bld):
     default_flags=['-Wall', '-Wextra', '-O3']
     # default_flags=['-Wall', '-Wextra', '-g']
-    use_packages=['BOOST','gmp','cxx14','trilinos','eigen']
+    use_packages=['BOOST','gmp','cxx14','trilinos','eigen','thread']
     
     # Main executable
     bld.program(source=['src/main.cxx',
