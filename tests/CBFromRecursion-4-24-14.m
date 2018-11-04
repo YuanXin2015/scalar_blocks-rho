@@ -434,4 +434,4 @@ WriteRCTable[dir_,
         ]
 
 dir="tests/output";
-WriteRCTable[dir,3,0.8791,0.8791,21,6,6,5];
+WriteRCTable[dir,3,SetPrecision[8791,prec]/10000,SetPrecision[-8791,prec]/10000,21,6,6,5];
