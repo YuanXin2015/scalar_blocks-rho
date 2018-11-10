@@ -28,7 +28,7 @@ int main(int argc, char *argv[])
       boost::filesystem::path output_directory;
       std::vector<int64_t> kept_pole_orders;
       bool debug(false);
-      
+
       options.add_options()("help,h", "Show this helpful message.")(
         "dim", po::value<int64_t>(&dim)->required(),
         "Dimension")("order", po::value<int64_t>(&order)->required(), "Order")(
@@ -39,12 +39,14 @@ int main(int argc, char *argv[])
         po::value<std::vector<int64_t>>(&kept_pole_orders)->required(),
         "List of pole orders to keep")(
         "delta-12", po::value<std::string>(&Delta_12)->required(), "Δ 12")(
-        "delta-34", po::value<std::string>(&Delta_34)->required(), "Δ 34")(
-        "num-threads", po::value<size_t>(&num_threads)->required(), "Number of threads")(
-        ",o", po::value<boost::filesystem::path>(&output_directory)->required(),
-        "Output directory")(
-        "debug", po::value<bool>(&debug)->default_value(false),
-        "Write out debugging output.");
+        "delta-34", po::value<std::string>(&Delta_34)->required(),
+        "Δ 34")("num-threads", po::value<size_t>(&num_threads)->required(),
+                "Number of threads")(
+        ",o",
+        po::value<boost::filesystem::path>(&output_directory)->required(),
+        "Output directory")("debug",
+                            po::value<bool>(&debug)->default_value(false),
+                            "Write out debugging output.");
 
       const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))),
         nu((dim - 2) / 2.0);
@@ -61,7 +63,7 @@ int main(int argc, char *argv[])
       Timers timers;
       Timer &total_timer(timers.add_and_start("Total"));
       write_rc_table(output_directory, dim, Delta_12, Delta_34, L_max, n_max,
-                     kept_pole_orders, order,num_threads, timers);
+                     kept_pole_orders, order, num_threads, timers);
       total_timer.stop();
       if(debug)
         {
