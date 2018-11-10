@@ -14,7 +14,8 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
 std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
 shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
              const Bigfloat &nu, const int64_t &kept_pole_order,
-             const size_t &num_threads);
+             const size_t &num_threads, const std::string &timer_prefix,
+             Timers &timers);
 
 void write_rc_table(const boost::filesystem::path &directory,
                     const int64_t &dim, const std::string &Delta_12,
@@ -37,10 +38,11 @@ void write_rc_table(const boost::filesystem::path &directory,
         "kept_pole_" + std::to_string(kept_pole_order));
       Timer &kept_pole_timer(timers.add_and_start(kept_pole_timer_name));
 
-      Timer &shift_timer(
-        timers.add_and_start(kept_pole_timer_name + ".shift"));
+      const std::string shift_timer_name(kept_pole_timer_name + ".shift");
+      Timer &shift_timer(timers.add_and_start(shift_timer_name));
       std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
-        shifted_blocks(shift_blocks(blocks, nu, kept_pole_order, num_threads));
+        shifted_blocks(shift_blocks(blocks, nu, kept_pole_order, num_threads,
+                                    shift_timer_name + ".", timers));
       shift_timer.stop();
       create_directory(directory);
       std::stringstream ss;

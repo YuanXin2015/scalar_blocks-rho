@@ -1,4 +1,5 @@
 #include "../Delta_Fraction.hxx"
+#include "../../Timers.hxx"
 
 #include <thread>
 
@@ -25,7 +26,8 @@ boost::math::tools::polynomial<Bigfloat> together_with_factors(
 std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
 shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
              const Bigfloat &nu, const int64_t &kept_pole_order,
-             const size_t &num_threads)
+             const size_t &num_threads, const std::string &timer_prefix,
+             Timers &timers)
 {
   std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>> result(
     blocks.size());
@@ -33,8 +35,10 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
   std::vector<std::thread> threads;
   for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
     {
+      Timer &thread_timer(timers.add_and_start(timer_prefix + "thread_"
+                                               + std::to_string(thread_rank)));
       threads.emplace_back(
-        [&](const size_t &thread_rank) {
+        [&](const size_t &thread_rank, Timer &timer) {
           for(size_t L = thread_rank; L < blocks.size(); L += num_threads)
             {
               std::vector<Bigfloat> keep;
@@ -68,12 +72,13 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
                     {
                       all_kept_poles.push_back(pole);
                     }
-                  result[L].push_back(together_with_factors(
-                    all_kept_poles, shifted.polynomial));
+                  result[L].push_back(
+                    together_with_factors(all_kept_poles, shifted.polynomial));
                 }
+              thread_timer.stop();
             }
         },
-        thread_rank);
+        thread_rank, std::ref(thread_timer));
     }
   for(auto &thread : threads)
     {
