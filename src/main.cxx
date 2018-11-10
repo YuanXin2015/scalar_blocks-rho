@@ -13,8 +13,7 @@ void write_rc_table(const boost::filesystem::path &directory,
                     const std::string &Delta_34, const int64_t &L_max,
                     const int64_t &n_max,
                     const std::vector<int64_t> &kept_pole_orders,
-                    const int64_t &order,
-                    const size_t &num_threads,
+                    const int64_t &order, const size_t &num_threads,
                     Timers &timers);
 
 int main(int argc, char *argv[])

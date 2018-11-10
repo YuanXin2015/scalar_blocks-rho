@@ -9,7 +9,8 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
                const int64_t &L_max, const Bigfloat &nu,
                const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                const int64_t &n_max, const int64_t &order,
-               const size_t &num_threads);
+               const size_t &num_threads, const std::string &timer_prefix,
+               Timers &timers);
 
 std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
 shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
@@ -30,7 +31,7 @@ void write_rc_table(const boost::filesystem::path &directory,
   Timer &compute_blocks_timer(timers.add_and_start("compute_blocks"));
   std::vector<std::vector<Delta_Fraction>> blocks(
     compute_blocks(derivs, L_max, nu, Bigfloat(Delta_12), Bigfloat(Delta_34),
-                   n_max, order, num_threads));
+                   n_max, order, num_threads, "compute_blocks.", timers));
   compute_blocks_timer.stop();
   for(auto &kept_pole_order : kept_pole_orders)
     {
