@@ -59,12 +59,15 @@ int main(int argc, char *argv[])
           return 0;
         }
       po::notify(variables_map);
-      Timers timers(debug);
+      Timers timers;
       Timer &total_timer(timers.add_and_start("Total"));
       write_rc_table(output_directory, dim, Delta_12, Delta_34, L_max, n_max,
                      kept_pole_orders, order,num_threads, timers);
       total_timer.stop();
-      timers.write_profile(output_directory/"profile");
+      if(debug)
+        {
+          timers.write_profile(output_directory / "profile");
+        }
     }
   catch(std::exception &e)
     {
