@@ -1,3 +1,4 @@
+#include "Timers.hxx"
 #include "Bigfloat.hxx"
 
 #include <boost/filesystem.hpp>
@@ -13,7 +14,8 @@ void write_rc_table(const boost::filesystem::path &directory,
                     const int64_t &n_max,
                     const std::vector<int64_t> &kept_pole_orders,
                     const int64_t &order,
-                    const size_t &num_threads);
+                    const size_t &num_threads,
+                    Timers &timers);
 
 int main(int argc, char *argv[])
 {
@@ -26,7 +28,8 @@ int main(int argc, char *argv[])
       std::string Delta_12, Delta_34;
       boost::filesystem::path output_directory;
       std::vector<int64_t> kept_pole_orders;
-
+      bool debug(false);
+      
       options.add_options()("help,h", "Show this helpful message.")(
         "dim", po::value<int64_t>(&dim)->required(),
         "Dimension")("order", po::value<int64_t>(&order)->required(), "Order")(
@@ -40,7 +43,9 @@ int main(int argc, char *argv[])
         "delta-34", po::value<std::string>(&Delta_34)->required(), "Δ 34")(
         "num-threads", po::value<size_t>(&num_threads)->required(), "Number of threads")(
         ",o", po::value<boost::filesystem::path>(&output_directory)->required(),
-        "Output directory");
+        "Output directory")(
+        "debug", po::value<bool>(&debug)->default_value(false),
+        "Write out debugging output.");
 
       const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))),
         nu((dim - 2) / 2.0);
@@ -54,8 +59,12 @@ int main(int argc, char *argv[])
           return 0;
         }
       po::notify(variables_map);
+      Timers timers(debug);
+      Timer &total_timer(timers.add_and_start("Total"));
       write_rc_table(output_directory, dim, Delta_12, Delta_34, L_max, n_max,
-                     kept_pole_orders, order,num_threads);
+                     kept_pole_orders, order,num_threads, timers);
+      total_timer.stop();
+      timers.write_profile(output_directory/"profile");
     }
   catch(std::exception &e)
     {

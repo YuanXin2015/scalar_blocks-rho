@@ -1,5 +1,6 @@
 #include "Delta_Fraction.hxx"
 #include "../mn_deriv_set.hxx"
+#include "../Timers.hxx"
 
 #include <boost/filesystem.hpp>
 
@@ -20,17 +21,27 @@ void write_rc_table(const boost::filesystem::path &directory,
                     const std::string &Delta_34, const int64_t &L_max,
                     const int64_t &n_max,
                     const std::vector<int64_t> &kept_pole_orders,
-                    const int64_t &order, const size_t &num_threads)
+                    const int64_t &order, const size_t &num_threads,
+                    Timers &timers)
 {
   const Bigfloat nu((dim - 2) / 2.0);
   std::vector<std::pair<int64_t, int64_t>> derivs(mn_deriv_set(n_max));
+  Timer &compute_blocks_timer(timers.add_and_start("compute_blocks"));
   std::vector<std::vector<Delta_Fraction>> blocks(
     compute_blocks(derivs, L_max, nu, Bigfloat(Delta_12), Bigfloat(Delta_34),
                    n_max, order, num_threads));
+  compute_blocks_timer.stop();
   for(auto &kept_pole_order : kept_pole_orders)
     {
+      const std::string kept_pole_timer_name(
+        "kept_pole_" + std::to_string(kept_pole_order));
+      Timer &kept_pole_timer(timers.add_and_start(kept_pole_timer_name));
+
+      Timer &shift_timer(
+        timers.add_and_start(kept_pole_timer_name + ".shift"));
       std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
         shifted_blocks(shift_blocks(blocks, nu, kept_pole_order, num_threads));
+      shift_timer.stop();
       create_directory(directory);
       std::stringstream ss;
       ss << "rcDerivTable-d" << dim << "-delta12-" << Delta_12 << "-delta34-"
@@ -40,6 +51,8 @@ void write_rc_table(const boost::filesystem::path &directory,
       outfile.precision(precision);
       outfile << "{";
 
+      Timer &blocks_timer(
+        timers.add_and_start(kept_pole_timer_name + ".blocks"));
       size_t index(0);
       for(auto &block : shifted_blocks)
         {
@@ -75,6 +88,8 @@ void write_rc_table(const boost::filesystem::path &directory,
               outfile << ",\n  ";
             }
         }
+      blocks_timer.stop();
       outfile << "}";
+      kept_pole_timer.stop();
     }
 }
