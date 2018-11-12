@@ -2,6 +2,7 @@
 #include "../Matrix.hxx"
 #include "../../../Timers.hxx"
 
+#include <list>
 #include <thread>
 
 std::vector<Partial_Fraction>
@@ -46,17 +47,18 @@ std::vector<Partial_Fraction> cb_recurse(
       std::cout << "Recursion level: " << recursion_level + 1 << "/" << order
                 << "\n"
                 << std::flush;
-      std::vector<std::thread> threads;
+      std::list<std::thread> threads;
       std::string recursion_timer_prefix(
         timer_prefix + std::to_string(recursion_level) + ".");
       for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
         {
           Timer &thread_timer(timers.add_and_start(
             recursion_timer_prefix + "thread_" + std::to_string(thread_rank)));
-          threads.emplace_back(update_residues, matrices, blocks, order, nu,
-                               Delta_12, Delta_34, L_max_recursion,
-                               thread_rank, num_threads, std::ref(new_blocks),
-                               std::ref(thread_timer));
+          threads.emplace_back(update_residues, std::cref(matrices),
+                               std::cref(blocks), order, std::cref(nu),
+                               std::cref(Delta_12), std::cref(Delta_34),
+                               L_max_recursion, thread_rank, num_threads,
+                               std::ref(new_blocks), std::ref(thread_timer));
         }
       for(auto &thread : threads)
         {
