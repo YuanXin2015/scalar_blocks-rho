@@ -68,7 +68,7 @@ void update_residues(const std::vector<Matrix<Bigfloat>> &matrices,
   const int64_t thread_block_size(
     std::max(int64_t(1), L_max_recursion / num_threads));
   for(int64_t L = thread_rank * thread_block_size;
-      L <= L_max_recursion && L < thread_rank * (thread_block_size + 1); ++L)
+      L <= L_max_recursion && L < (thread_rank + 1) * thread_block_size; ++L)
     {
       auto &residues(new_blocks[L].residues);
       residues.clear();
