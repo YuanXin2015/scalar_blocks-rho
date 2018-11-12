@@ -1,5 +1,6 @@
 #include "../Partial_Fraction.hxx"
 #include "../Matrix.hxx"
+#include "../../../Timers.hxx"
 
 #include <thread>
 
@@ -19,15 +20,13 @@ void update_residues(const std::vector<Matrix<Bigfloat>> &matrices,
                      const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                      const int64_t &L_max_recursion,
                      const int64_t &thread_rank, const int64_t &num_threads,
-                     std::vector<Partial_Fraction> &new_blocks);
+                     std::vector<Partial_Fraction> &new_blocks, Timer &timer);
 
-std::vector<Partial_Fraction>
-cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
-           const Bigfloat &nu, const Bigfloat &Delta_12,
-           const Bigfloat &Delta_34, const int64_t &n_max,
-           const int64_t &L_max,
-           const std::vector<std::pair<int64_t, int64_t>> &derivs,
-           const size_t &num_threads)
+std::vector<Partial_Fraction> cb_recurse(
+  const Bigfloat &r_crossing, const int64_t &order, const Bigfloat &nu,
+  const Bigfloat &Delta_12, const Bigfloat &Delta_34, const int64_t &n_max,
+  const int64_t &L_max, const std::vector<std::pair<int64_t, int64_t>> &derivs,
+  const size_t &num_threads, const std::string &timer_prefix, Timers &timers)
 {
   const int64_t L_max_recursion(L_max + order);
 
@@ -48,11 +47,16 @@ cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
                 << "\n"
                 << std::flush;
       std::vector<std::thread> threads;
+      std::string recursion_timer_prefix(
+        timer_prefix + std::to_string(recursion_level) + ".");
       for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
         {
+          Timer &thread_timer(timers.add_and_start(
+            recursion_timer_prefix + "thread_" + std::to_string(thread_rank)));
           threads.emplace_back(update_residues, matrices, blocks, order, nu,
                                Delta_12, Delta_34, L_max_recursion,
-                               thread_rank, num_threads, std::ref(new_blocks));
+                               thread_rank, num_threads, std::ref(new_blocks),
+                               std::ref(thread_timer));
         }
       for(auto &thread : threads)
         {

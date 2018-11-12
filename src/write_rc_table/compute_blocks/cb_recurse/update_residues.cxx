@@ -1,6 +1,7 @@
 #include "Pochhammer.hxx"
 #include "../Partial_Fraction.hxx"
 #include "../dot.hxx"
+#include "../../../Timer.hxx"
 
 Bigfloat alpha(const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                const Bigfloat &nu, const int64_t &n, const int64_t &L)
@@ -61,11 +62,10 @@ void update_residues(const std::vector<Matrix<Bigfloat>> &matrices,
                      const int64_t &order, const Bigfloat &nu,
                      const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                      const int64_t &L_max_recursion,
-                     const int64_t &thread_rank,
-                     const int64_t &num_threads,
-                     std::vector<Partial_Fraction> &new_blocks)
+                     const int64_t &thread_rank, const int64_t &num_threads,
+                     std::vector<Partial_Fraction> &new_blocks, Timer &timer)
 {
-  for(int64_t L = thread_rank; L <= L_max_recursion; L+=num_threads)
+  for(int64_t L = thread_rank; L <= L_max_recursion; L += num_threads)
     {
       auto &residues(new_blocks[L].residues);
       residues.clear();
@@ -105,4 +105,5 @@ void update_residues(const std::vector<Matrix<Bigfloat>> &matrices,
           residues.emplace_back(-(-L - 2 * nu + n - 1), dot_product);
         }
     }
+  timer.stop();
 }

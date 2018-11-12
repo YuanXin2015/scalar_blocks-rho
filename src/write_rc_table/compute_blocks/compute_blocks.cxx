@@ -5,13 +5,11 @@
 
 #include <thread>
 
-std::vector<Partial_Fraction>
-cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
-           const Bigfloat &nu, const Bigfloat &Delta_12,
-           const Bigfloat &Delta_34, const int64_t &n_max,
-           const int64_t &L_max,
-           const std::vector<std::pair<int64_t, int64_t>> &derivs,
-           const size_t &num_threads);
+std::vector<Partial_Fraction> cb_recurse(
+  const Bigfloat &r_crossing, const int64_t &order, const Bigfloat &nu,
+  const Bigfloat &Delta_12, const Bigfloat &Delta_34, const int64_t &n_max,
+  const int64_t &L_max, const std::vector<std::pair<int64_t, int64_t>> &derivs,
+  const size_t &num_threads, const std::string &timer_prefix, Timers &timers);
 
 std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
 r_delta_matrices(const std::vector<std::pair<int64_t, int64_t>> &derivs,
@@ -36,14 +34,16 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
   Timer &cb_recurse_timer(timers.add_and_start(timer_prefix + "cb_recurse"));
   std::vector<Partial_Fraction> blocks(cb_recurse(r_crossing, order, nu,
                                                   Delta_12, Delta_34, n_max,
-                                                  L_max, derivs, num_threads));
+                                                  L_max, derivs, num_threads,
+                                                  timer_prefix + "cb_recurse.",
+                                                  timers));
   cb_recurse_timer.stop();
 
   Timer &r_delta_timer(timers.add_and_start(timer_prefix + "r_delta"));
   std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>> r_delta(
     r_delta_matrices(derivs, r_crossing, n_max));
   r_delta_timer.stop();
-  
+
   std::vector<std::vector<Delta_Fraction>> result(blocks.size());
   std::vector<std::thread> threads;
   for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
@@ -59,7 +59,7 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
             }
           timer.stop();
         },
-        thread_rank,std::ref(thread_timer));
+        thread_rank, std::ref(thread_timer));
     }
   for(auto &thread : threads)
     {
