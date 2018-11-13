@@ -51,12 +51,6 @@ std::vector<Bigfloat> h(const std::vector<Partial_Fraction> &blocks,
   return result;
 }
 
-int64_t maxPoleOrder(const int64_t &L, const int64_t &order,
-                     const int64_t &L_max_recursion)
-{
-  return std::min(order, L_max_recursion - L);
-}
-
 void update_residues(const std::vector<Matrix<Bigfloat>> &matrices,
                      const std::vector<Partial_Fraction> &blocks,
                      const int64_t &order, const Bigfloat &nu,
@@ -77,7 +71,8 @@ void update_residues(const std::vector<Matrix<Bigfloat>> &matrices,
     {
       auto &residues(new_blocks[L].residues);
       residues.clear();
-      for(int64_t n = 1; n <= maxPoleOrder(L, order, L_max_recursion); ++n)
+      const int64_t max_pole_order(std::min(order, L_max_recursion - L));
+      for(int64_t n = 1; n <= max_pole_order; ++n)
         {
           std::vector<Bigfloat> dot_product(
             dot(matrices.at(n), h(blocks, 1 - L, L + n)));
@@ -88,7 +83,7 @@ void update_residues(const std::vector<Matrix<Bigfloat>> &matrices,
             }
           residues.emplace_back(-(n + L - 1), dot_product);
         }
-      for(int64_t k = 1; k <= maxPoleOrder(L, order, L_max_recursion) / 2; ++k)
+      for(int64_t k = 1; k <= max_pole_order / 2; ++k)
         {
           std::vector<Bigfloat> dot_product(
             dot(matrices.at(2 * k), h(blocks, 1 + nu + k, L)));
@@ -99,8 +94,7 @@ void update_residues(const std::vector<Matrix<Bigfloat>> &matrices,
             }
           residues.emplace_back(-(-nu + k - 1), dot_product);
         }
-      for(int64_t n = 1;
-          n <= std::min(maxPoleOrder(L, order, L_max_recursion), L); ++n)
+      for(int64_t n = 1; n <= std::min(max_pole_order, L); ++n)
         {
           std::vector<Bigfloat> dot_product(
             dot(matrices.at(n), h(blocks, L + 2 * nu + 1, L - n)));
