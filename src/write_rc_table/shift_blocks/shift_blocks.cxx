@@ -1,6 +1,7 @@
 #include "../Delta_Fraction.hxx"
 #include "../../Timers.hxx"
 
+#include <list>
 #include <thread>
 
 inline bool
@@ -32,7 +33,7 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
   std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>> result(
     blocks.size());
 
-  std::vector<std::thread> threads;
+  std::list<std::thread> threads;
   for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
     {
       Timer &thread_timer(timers.add_and_start(timer_prefix + "thread_"

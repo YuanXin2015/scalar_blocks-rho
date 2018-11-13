@@ -3,6 +3,7 @@
 #include "../Delta_Fraction.hxx"
 #include "../../Timers.hxx"
 
+#include <list>
 #include <thread>
 
 std::vector<Partial_Fraction> cb_recurse(
@@ -45,7 +46,7 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
   r_delta_timer.stop();
 
   std::vector<std::vector<Delta_Fraction>> result(blocks.size());
-  std::vector<std::thread> threads;
+  std::list<std::thread> threads;
   for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
     {
       Timer &thread_timer(timers.add_and_start(timer_prefix + "thread_"
