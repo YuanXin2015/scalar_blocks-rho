@@ -65,8 +65,12 @@ void update_residues(const std::vector<Matrix<Bigfloat>> &matrices,
                      const int64_t &thread_rank, const int64_t &num_threads,
                      std::vector<Partial_Fraction> &new_blocks, Timer &timer)
 {
+  /// There are L_max_recursion + 1 total blocks.  The block size is
+  /// the number of blocks divided by num_threads, rounding up.
+  /// Equivalently, add (num_threads - 1) before dividing and
+  /// round down.
   const int64_t thread_block_size(
-    std::max(int64_t(1), (L_max_recursion + num_threads - 1) / num_threads));
+    std::max(int64_t(1), (L_max_recursion + num_threads) / num_threads));
 
   for(int64_t L = thread_rank * thread_block_size;
       L <= L_max_recursion && L < (thread_rank + 1) * thread_block_size; ++L)
