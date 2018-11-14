@@ -8,7 +8,7 @@ prec=200;
 cmds=Drop[$CommandLine,3];
 Print[cmds];
 half=SetPrecision[1/2,prec];
-<<"Util.m";
+<<"tests/Util.m";
 
 (* The value of r at the crossing symmetric point *)
 rCrossing=SetPrecision[3-2Sqrt[2],prec];
@@ -271,3 +271,6 @@ WriteZZbDerivTable[tableDir_, dim_, delta12LowPrecision_, delta34LowPrecision_, 
             {L,spins}];,
         {keptPoleOrder,keptPoleOrders}];
 ];
+
+dir="tests/output";
+WriteZZbDerivTable[dir,3,SetPrecision[8791,prec]/10000,SetPrecision[-8791,prec]/10000,21,6,6,5];
