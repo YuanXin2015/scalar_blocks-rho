@@ -21,7 +21,9 @@ void update_residues(const std::vector<Matrix<Bigfloat>> &matrices,
                      const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                      const int64_t &L_max_recursion,
                      const int64_t &thread_rank, const int64_t &num_threads,
-                     std::vector<Partial_Fraction> &new_blocks, Timer &timer);
+                     const std::vector<int64_t> &timings,
+                     std::vector<Partial_Fraction> &new_blocks,
+                     std::vector<int64_t> &new_timings, Timer &timer);
 
 std::vector<Partial_Fraction> cb_recurse(
   const Bigfloat &r_crossing, const int64_t &order, const Bigfloat &nu,
@@ -42,6 +44,7 @@ std::vector<Partial_Fraction> cb_recurse(
     {
       new_blocks[L].polynomial = blocks.at(L).polynomial;
     }
+  std::vector<int64_t> timings(new_blocks.size(),1), new_timings(new_blocks.size());
   for(int64_t recursion_level = 0; recursion_level < order; ++recursion_level)
     {
       std::cout << "Recursion level: " << recursion_level + 1 << "/" << order
@@ -58,13 +61,15 @@ std::vector<Partial_Fraction> cb_recurse(
                                std::cref(blocks), order, std::cref(nu),
                                std::cref(Delta_12), std::cref(Delta_34),
                                L_max_recursion, thread_rank, num_threads,
-                               std::ref(new_blocks), std::ref(thread_timer));
+                               std::cref(timings), std::ref(new_blocks),
+                               std::ref(new_timings), std::ref(thread_timer));
         }
       for(auto &thread : threads)
         {
           thread.join();
         }
       std::swap(blocks, new_blocks);
+      std::swap(timings, new_timings);
     }
   blocks.resize(L_max + 1);
   return blocks;

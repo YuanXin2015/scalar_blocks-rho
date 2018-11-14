@@ -3,6 +3,8 @@
 #include "../dot.hxx"
 #include "../../../Timer.hxx"
 
+#include <numeric>
+
 Bigfloat alpha(const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                const Bigfloat &nu, const int64_t &n, const int64_t &L)
 {
@@ -57,13 +59,34 @@ void update_residues(const std::vector<Matrix<Bigfloat>> &matrices,
                      const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                      const int64_t &L_max_recursion,
                      const int64_t &thread_rank, const int64_t &num_threads,
-                     std::vector<Partial_Fraction> &new_blocks, Timer &timer)
+                     const std::vector<int64_t> &timings,
+                     std::vector<Partial_Fraction> &new_blocks,
+                     std::vector<int64_t> &new_timings, Timer &timer)
 {
-  for(int64_t L = (thread_rank * (L_max_recursion + 1)) / num_threads;
-      L <= L_max_recursion
-      && L < ((thread_rank + 1) * (L_max_recursion + 1)) / num_threads;
-      ++L)
+  const uint64_t total_time(
+    std::accumulate(timings.begin(), timings.end(), int64_t(0)));
+  uint64_t start_time(thread_rank * total_time),
+    end_time((thread_rank + 1) * total_time);
+
+  uint64_t current_time(0);
+  size_t L_begin(timings.size()), L_end(timings.size());
+  for(size_t L = 0; L < timings.size(); ++L)
     {
+      current_time += timings[L] * num_threads;
+      if(L_begin == timings.size() && current_time > start_time)
+        {
+          L_begin = L;
+        }
+      if(L_end == timings.size() && current_time > end_time)
+        {
+          L_end = L;
+        }
+    }
+
+  for(int64_t L = L_begin; L < int64_t(L_end); ++L)
+    {
+      Timer block_timer;
+
       auto &residues(new_blocks[L].residues);
       residues.clear();
       const int64_t max_pole_order(std::min(order, L_max_recursion - L));
@@ -101,6 +124,8 @@ void update_residues(const std::vector<Matrix<Bigfloat>> &matrices,
             }
           residues.emplace_back(-(-L - 2 * nu + n - 1), dot_product);
         }
+      block_timer.stop();
+      new_timings.at(L) = block_timer.elapsed_milliseconds();
     }
   timer.stop();
 }
