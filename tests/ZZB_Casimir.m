@@ -25,8 +25,6 @@ mnDerivSet[nmax_]:=Table[{m,0},{m,0,2 nmax - 1}];
 
 (* Turn a vector of derivatives into a set of rules of the form rcDeriv[m,n]\[Rule]x *)
 vectorToRules[v_,nmax_]:=Rule@@#&/@zip[rcDeriv@@#&/@mnDerivSet[nmax],v];
-(* Transform back from a set of rules to a vector *)
-rulesToVector[rules_,nmax_]:=(rcDeriv@@#&/@mnDerivSet[nmax])/.rules;
 
 (* Evaluate a partial fraction at Delta=a *)
 (*evalPartialFraction[PartialFraction[pol_,rs_],Delta_,a_]:=(pol/.Delta->a)+Sum[r[[2]]/(a-r[[1]]),{r,rs}]*)
@@ -34,13 +32,6 @@ rulesToVector[rules_,nmax_]:=(rcDeriv@@#&/@mnDerivSet[nmax])/.rules;
 evalPartialFraction[PartialFraction[pol_,rs_],Delta_,a_]:=(pol/.Delta->a)+(1/(a-(First/@rs))).(Last/@rs);
 (* Do the replacement Delta\[Rule]Delta+a in a partial fraction *)
 shiftPartialFraction[PartialFraction[pol_,rs_],Delta_,a_]:=PartialFraction[pol/.Delta->Delta+a,Table[{r[[1]]-a,r[[2]]},{r,rs}]];
-
-(* Computes the coefficient of x^m in a series obtained by Series[f[x],{x,0,k}] *)
-seriesCoefficient[HoldPattern[SeriesData[_,_,coeffs_,nmin_,nmax_,_]],m_]:=
-        Module[
-                {i=m-nmin+1},
-                If[i<=0,0,coeffs[[m-nmin+1]]]
-        ];
 
 (* ::Subtitle:: *)
 (*Recursion*)
@@ -200,7 +191,15 @@ casimirRecursionTable[d_,Delta12_,Delta34_,nmax_]:=
                CR[m_/;m<0,n_]:=0;
                CR[m_,0]:=aDeriv[m];
                CR[m_,n_]:=CR[m,n]=Expand[
-                       m (2-3 m+m^2) CR[-3+m,n]+(-1+m) m CR[-2+m,n]+(1/(2 (-3+d+2 n)))m (20+m^2+d (1+m-2 n)-30 n+12 n^2+5 Delta12-4 n Delta12-5 Delta34+4 n Delta34-Delta12 Delta34+m (-15+12 n-Delta12+Delta34)) CR[-1+m,-1+n]-m CR[-1+m,n]+(1/(2 (-3+d+2 n)))(2+m^2-6 n+4 n^2+2 d (-1+m+n)+4 Delta12-4 n Delta12-4 Delta34+4 n Delta34-Delta12 Delta34+m (-9+8 n-2 Delta12+2 Delta34)+2 lambda) CR[m,-1+n]+((-1+n) (-4-d+3 m+4 n-Delta12+Delta34) CR[1+m,-2+n])/(2 (-3+d+2 n))+((4+d-m-4 n-Delta12+Delta34) CR[1+m,-1+n])/(2 (-3+d+2 n))+((-1+n) CR[2+m,-2+n])/(2 (-3+d+2 n))+CR[2+m,-1+n]/(6-2 d-4 n)
+                       m (2-3 m+m^2) CR[-3+m,n]
+                       + (-1+m) m CR[-2+m,n]
+                       + (1/(2 (-3+d+2 n)))m (20+m^2+d (1+m-2 n)-30 n+12 n^2+5 Delta12-4 n Delta12-5 Delta34+4 n Delta34-Delta12 Delta34+m (-15+12 n-Delta12+Delta34)) CR[-1+m,-1+n]
+                       - m CR[-1+m,n]
+                       + (1/(2 (-3+d+2 n)))(2+m^2-6 n+4 n^2+2 d (-1+m+n)+4 Delta12-4 n Delta12-4 Delta34+4 n Delta34-Delta12 Delta34+m (-9+8 n-2 Delta12+2 Delta34)+2 lambda) CR[m,-1+n]
+                       + ((-1+n) (-4-d+3 m+4 n-Delta12+Delta34) CR[1+m,-2+n])
+                         / (2 (-3+d+2 n))+((4+d-m-4 n-Delta12+Delta34) CR[1+m,-1+n])
+                                          / (2 (-3+d+2 n))+((-1+n) CR[2+m,-2+n])
+                                                           / (2 (-3+d+2 n))+CR[2+m,-1+n]/(6-2 d-4 n)
                                   ];
                Flatten[Table[abDeriv[m,n]->CR[m,n],{n,0,2nmax-1},{m,0,2nmax-1-n}],1]
         ];
@@ -287,5 +286,5 @@ WriteZZbDerivTable[tableDir_, dim_, delta12LowPrecision_, delta34LowPrecision_, 
         {keptPoleOrder,keptPoleOrders}];
 ];
 
-dir="tests/output";
+dir="tests/output_casimir";
 WriteZZbDerivTable[dir,3,SetPrecision[8791,prec]/10000,SetPrecision[-8791,prec]/10000,21,6,6,5];
