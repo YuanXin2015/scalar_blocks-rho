@@ -8,13 +8,13 @@
 
 namespace po = boost::program_options;
 
-void write_rc_table(const boost::filesystem::path &directory,
-                    const int64_t &dim, const std::string &Delta_12,
-                    const std::string &Delta_34, const int64_t &L_max,
-                    const int64_t &n_max,
-                    const std::vector<int64_t> &kept_pole_orders,
-                    const int64_t &order, const size_t &num_threads,
-                    Timers &timers);
+void write_zzb(const boost::filesystem::path &directory,
+               const int64_t &dim, const std::string &Delta_12,
+               const std::string &Delta_34, const int64_t &L_max,
+               const int64_t &n_max,
+               const std::vector<int64_t> &kept_pole_orders,
+               const int64_t &order, const size_t &num_threads,
+               Timers &timers);
 
 int main(int argc, char *argv[])
 {
@@ -62,8 +62,8 @@ int main(int argc, char *argv[])
       po::notify(variables_map);
       Timers timers;
       Timer &total_timer(timers.add_and_start("Total"));
-      write_rc_table(output_directory, dim, Delta_12, Delta_34, L_max, n_max,
-                     kept_pole_orders, order, num_threads, timers);
+      write_zzb(output_directory, dim, Delta_12, Delta_34, L_max, n_max,
+                kept_pole_orders, order, num_threads, timers);
       total_timer.stop();
       if(debug)
         {
