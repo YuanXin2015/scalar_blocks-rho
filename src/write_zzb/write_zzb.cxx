@@ -18,7 +18,7 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
              const size_t &num_threads, const std::string &timer_prefix,
              Timers &timers);
 
-std::vector<Bigfloat> alpha_series(const int64_t &p, const int64_t &order);
+std::vector<Bigfloat> a_deriv(const int64_t &n);
 
 
 void write_zzb(const boost::filesystem::path &directory,
@@ -37,7 +37,7 @@ void write_zzb(const boost::filesystem::path &directory,
                    n_max, order, num_threads, "compute_blocks.", timers));
   compute_blocks_timer.stop();
 
-  std::vector<Bigfloat> alpha(alpha_series(3,3));
+  std::vector<Bigfloat> alpha(a_deriv(6));
   std::cout.precision(precision);
   for(auto &a: alpha)
     std::cout << a << "\n";

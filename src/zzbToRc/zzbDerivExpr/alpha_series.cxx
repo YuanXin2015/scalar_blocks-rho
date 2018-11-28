@@ -1,10 +1,5 @@
+#include "rho.hxx"
 #include "../../Sacado_Bigfloat.hxx"
-
-template <typename T>
-T rho(const T& z)
-{
-  return z*pow(1+sqrt(1-z),-2);
-}
 
 template <typename T>
 T lambda(const T& z)
@@ -30,16 +25,3 @@ std::vector<Bigfloat> alpha_series(const int64_t &p, const int64_t &order)
     }
   return result;
 }
-
-// compile with
-// mpicxx src/zzbToRc/zzbDerivExpr/alpha_series.cxx -o alpha_series -I/usr/include/trilinos -ltrilinos_teuchoscomm -ltrilinos_teuchoscore -ltrilinos_kokkoscore -lmpfr -g
-
-// int main()
-// {
-//   boost::multiprecision::mpfr_float::default_precision(precision);
-//   std::cout.precision(precision);
-//   for(auto &term: alpha_series(6,6))
-//     {
-//       std::cout << term << "\n";
-//     }
-// }

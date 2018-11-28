@@ -15,6 +15,7 @@ def build(bld):
     # Main executable
     bld.program(source=['src/main.cxx',
                         'src/mn_deriv_set.cxx',
+                        'src/zzbToRc/zzbDerivExpr/a_deriv.cxx',
                         'src/zzbToRc/zzbDerivExpr/alpha_series.cxx',
                         'src/write_zzb/write_zzb.cxx',
                         'src/write_zzb/compute_blocks/compute_blocks.cxx',
