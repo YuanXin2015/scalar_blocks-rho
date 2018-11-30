@@ -39,6 +39,17 @@ std::vector<Partial_Fraction> cb_recurse(
   std::vector<Partial_Fraction> blocks(
     h_infinity(L_max_recursion, nu, Delta_12, Delta_34, n_max, derivs));
 
+  for(auto &block:blocks)
+    {
+      std::cout << "block: "
+                << blocks.size() << " "
+                << L_max_recursion << " "
+                << block.polynomial[0] << " "
+                << block.polynomial[1] << " "
+                << block.residues.size() << " "
+                << "\n";
+    }
+  
   std::vector<Partial_Fraction> new_blocks(L_max_recursion + 1);
   for(int64_t L = 0; L <= L_max_recursion; ++L)
     {

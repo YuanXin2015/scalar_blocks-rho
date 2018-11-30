@@ -18,7 +18,7 @@ void write_zzb(const boost::filesystem::path &directory,
 
 int main(int argc, char *argv[])
 {
-  try
+  // try
     {
       po::options_description options("Scalar Blocks options");
 
@@ -70,14 +70,14 @@ int main(int argc, char *argv[])
           timers.write_profile(output_directory / "profile");
         }
     }
-  catch(std::exception &e)
-    {
-      std::cout << "Error: " << e.what() << "\n";
-      exit(1);
-    }
-  catch(...)
-    {
-      std::cout << "Unknown error\n";
-      exit(1);
-    }
+  // catch(std::exception &e)
+  //   {
+  //     std::cout << "Error: " << e.what() << "\n";
+  //     exit(1);
+  //   }
+  // catch(...)
+  //   {
+  //     std::cout << "Unknown error\n";
+  //     exit(1);
+  //   }
 }

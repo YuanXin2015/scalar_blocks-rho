@@ -12,7 +12,7 @@ namespace
   }
 }
 
-std::vector<Bigfloat> a_deriv(const int64_t &n)
+std::vector<Bigfloat> a_deriv_coefficients(const int64_t &n)
 {
   std::vector<Bigfloat> result;
   result.reserve(n + 1);
