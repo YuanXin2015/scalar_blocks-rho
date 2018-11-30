@@ -5,6 +5,11 @@
 #include <list>
 #include <thread>
 
+std::vector<Bigfloat> 
+h_infinity(const Bigfloat &nu,
+           const Bigfloat &Delta_12, const Bigfloat &Delta_34,
+           const int64_t &order);
+
 std::vector<Partial_Fraction>
 h_infinity(const int64_t &L_max_recursion, const Bigfloat &nu,
            const Bigfloat &Delta_12, const Bigfloat &Delta_34,
@@ -36,6 +41,11 @@ std::vector<Partial_Fraction> cb_recurse(
   std::vector<Matrix<Bigfloat>> matrices(
     r_matrices(derivs, order, r_crossing));
 
+  {
+    for(auto &coefficient: h_infinity(nu, Delta_12, Delta_34, order))
+      std::cout << "coefficient: " << coefficient << "\n";
+  }
+  
   std::vector<Partial_Fraction> blocks(
     h_infinity(L_max_recursion, nu, Delta_12, Delta_34, n_max, derivs));
 
