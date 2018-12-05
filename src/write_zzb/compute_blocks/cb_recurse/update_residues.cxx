@@ -1,10 +1,12 @@
 #include "Pochhammer.hxx"
 #include "../Partial_Fraction.hxx"
-#include "../dot.hxx"
+#include "../Residues.hxx"
 #include "../../../Timer.hxx"
 
 #include <numeric>
 
+// namespace
+// {
 Bigfloat alpha(const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                const Bigfloat &nu, const int64_t &n, const int64_t &L)
 {
@@ -38,94 +40,150 @@ Bigfloat gamma(const Bigfloat &Delta_12, const Bigfloat &Delta_34,
          / Pochhammer(1 + nu + L - n, n);
 }
 
-std::vector<Bigfloat> h(const std::vector<Partial_Fraction> &blocks,
-                        const Bigfloat &Delta0, const int64_t &l)
+// std::vector<Bigfloat> h(const std::vector<Partial_Fraction> &blocks,
+//                         const Bigfloat &rDelta, const int64_t &l)
+// {
+//   std::vector<Bigfloat> result(h_infinity.size());
+//   result.at(n)=h_infinity.at(recursion_level - n);
+
+//   Bigfloat rDelta(1 / (rDelta - residues.first));
+//       for(size_t row = 0; row < result.size(); ++row)
+//         {
+//           result[row] += residue_constant * residues.second.at(row);
+//         }
+//     }
+//   return result;
+// }
+
+Bigfloat dot(const std::vector<Bigfloat> &a, const std::vector<Bigfloat> &b)
 {
-  std::vector<Bigfloat> result(blocks.at(l).polynomial);
-  for(auto &residues : blocks.at(l).residues)
+  Bigfloat result(0);
+  if(a.size() != b.size())
     {
-      Bigfloat residue_constant(1 / (Delta0 - residues.first));
-      for(size_t row = 0; row < result.size(); ++row)
-        {
-          result[row] += residue_constant * residues.second.at(row);
-        }
+      throw std::runtime_error(
+        "INTERNAL ERROR: In dot(), different sizes for a and b: "
+        + std::to_string(a.size()) + " != " + std::to_string(b.size()));
+    }
+  for(size_t index = 0; index < a.size(); ++index)
+    {
+      result += a[index] * b[index];
     }
   return result;
 }
+// }
 
-void update_residues(const std::vector<Matrix<Bigfloat>> &matrices,
-                     const std::vector<Partial_Fraction> &blocks,
+Bigfloat h_dot(const std::vector<Bigfloat> &h_infinity,
+               const Residues &residues, const Bigfloat &nu, const int64_t &L,
+               const int64_t &max_pole_order, const int64_t &recursion_level,
+               const int64_t &rL, const Bigfloat &rDelta, const int64_t &rShift)
+{
+  std::vector<Bigfloat> alpha_delta(
+    residues.alpha.at(rL).at(recursion_level - rShift).size()),
+    beta_delta(residues.beta.at(rL).at(recursion_level - rShift)),
+    gamma_delta(residues.gamma.at(rL).at(recursion_level - rShift));
+
+  for(int64_t n = 0; n < alpha_delta.size(); ++n)
+    {
+      alpha_delta[n] = 1 / (rDelta - (1 - rL - (n + 1)));
+    }
+  for(int64_t k = 0; k < beta_delta.size(); ++k)
+    {
+      beta_delta[k] = 1 / (rDelta - (1 + nu - k));
+    }
+  for(int64_t n = 0; n < gamma_delta.size(); ++n)
+    {
+      gamma_delta[n] = 1 / (rDelta - (rL + 2 * nu + 1 - (n + 1)));
+    }
+  return h_infinity.at(recursion_level - rShift)
+         + dot(residues.alpha.at(rL).at(recursion_level - rShift), alpha_delta)
+         + dot(residues.beta.at(rL).at(recursion_level - rShift), beta_delta)
+         + dot(residues.gamma.at(rL).at(recursion_level - rShift),
+               gamma_delta);
+}
+
+void update_residues(const std::vector<Bigfloat> &h_infinity,
                      const int64_t &order, const Bigfloat &nu,
                      const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                      const int64_t &L_max_recursion,
-                     const int64_t &thread_rank, const int64_t &num_threads,
-                     const std::vector<int64_t> &timings,
-                     std::vector<Partial_Fraction> &new_blocks,
-                     std::vector<int64_t> &new_timings, Timer &timer)
+                     const int64_t &recursion_level, Residues &residues)
 {
-  const uint64_t total_time(
-    std::accumulate(timings.begin(), timings.end(), int64_t(0)));
-  uint64_t start_time(thread_rank * total_time),
-    end_time((thread_rank + 1) * total_time);
-
-  uint64_t current_time(0);
-  size_t L_begin(timings.size()), L_end(timings.size());
-  for(size_t L = 0; L < timings.size(); ++L)
+  for(int64_t L = 0; L <= L_max_recursion - recursion_level + 1; ++L)
     {
-      current_time += timings[L] * num_threads;
-      if(L_begin == timings.size() && current_time > start_time)
-        {
-          L_begin = L;
-        }
-      if(L_end == timings.size() && current_time > end_time)
-        {
-          L_end = L;
-        }
-    }
-
-  for(int64_t L = L_begin; L < int64_t(L_end); ++L)
-    {
-      Timer block_timer;
-
-      auto &residues(new_blocks[L].residues);
-      residues.clear();
       const int64_t max_pole_order(std::min(order, L_max_recursion - L));
       for(int64_t n = 1; n <= max_pole_order; ++n)
         {
-          std::vector<Bigfloat> dot_product(
-            dot(matrices.at(n), h(blocks, 1 - L, L + n)));
-          const Bigfloat alpha_constant(alpha(Delta_12, Delta_34, nu, n, L));
-          for(auto &dot_product_element : dot_product)
+          if(n <= recursion_level)
             {
-              dot_product_element *= alpha_constant;
+              const int64_t rShift(n), rL(L + n);
+              Bigfloat rDelta((1 - L - n) + rShift),
+                ralpha(alpha(Delta_12, Delta_34, nu, n, L));
+
+              residues.alpha.at(L)
+                .at(recursion_level)
+                .emplace_back(ralpha
+                              * h_dot(h_infinity, residues, nu, L,
+                                      max_pole_order, recursion_level, rL,
+                                      rDelta, rShift));
             }
-          residues.emplace_back(-(n + L - 1), dot_product);
+          else
+            {
+              residues.alpha.at(L).at(recursion_level).emplace_back(0);
+            }
         }
+
       for(int64_t k = 1; k <= max_pole_order / 2; ++k)
         {
-          std::vector<Bigfloat> dot_product(
-            dot(matrices.at(2 * k), h(blocks, 1 + nu + k, L)));
-          const Bigfloat beta_constant(beta(Delta_12, Delta_34, nu, k, L));
-          for(auto &dot_product_element : dot_product)
+          const int64_t n(2 * k);
+          if(n <= recursion_level)
             {
-              dot_product_element *= beta_constant;
+              const int64_t rShift(n), rL(L);
+              Bigfloat rDelta((1 + nu - k) + rShift),
+                rbeta(beta(Delta_12, Delta_34, nu, k, L));
+
+              residues.beta.at(L)
+                .at(recursion_level)
+                .emplace_back(rbeta
+                              * h_dot(h_infinity, residues, nu, L,
+                                      max_pole_order, recursion_level, rL,
+                                      rDelta, rShift));
             }
-          residues.emplace_back(-(-nu + k - 1), dot_product);
+          else
+            {
+              residues.beta.at(L).at(recursion_level).emplace_back(0);
+            }
         }
+
       for(int64_t n = 1; n <= std::min(max_pole_order, L); ++n)
         {
-          std::vector<Bigfloat> dot_product(
-            dot(matrices.at(n), h(blocks, L + 2 * nu + 1, L - n)));
-          const Bigfloat gamma_constant(gamma(Delta_12, Delta_34, nu, n, L));
-
-          for(auto &dot_product_element : dot_product)
+          if(n <= recursion_level)
             {
-              dot_product_element *= gamma_constant;
+              const int64_t rShift(n), rL(L - n);
+              Bigfloat rDelta((L + 2 * nu + 1 - n) + rShift),
+                rgamma(gamma(Delta_12, Delta_34, nu, n, L));
+
+              residues.gamma.at(L)
+                .at(recursion_level)
+                .emplace_back(rgamma
+                              * h_dot(h_infinity, residues, nu, L,
+                                      max_pole_order, recursion_level, rL,
+                                      rDelta, rShift));
             }
-          residues.emplace_back(-(-L - 2 * nu + n - 1), dot_product);
+          else
+            {
+              residues.gamma.at(L).at(recursion_level).emplace_back(0);
+            }
         }
-      block_timer.stop();
-      new_timings.at(L) = block_timer.elapsed_milliseconds();
     }
-  timer.stop();
+
+  // for(int64_t L = 0; L <= L_max_recursion - recursion_level; ++L)
+  //   {
+  //     for(auto &alpha : residues.alpha.at(L).at(recursion_level))
+  //       std::cout << "alpha " << L << ": " << alpha << "\n";
+
+  //     for(auto &beta : residues.beta.at(L).at(recursion_level))
+  //       std::cout << "beta " << L << ": " << beta << "\n";
+
+  //     for(auto &gamma : residues.gamma.at(L).at(recursion_level))
+  //       std::cout << "gamma " << L << ": " << gamma << "\n";
+  //   }
 }
