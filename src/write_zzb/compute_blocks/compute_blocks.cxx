@@ -7,7 +7,7 @@
 #include <list>
 #include <thread>
 
-Residues cb_recurse(const Bigfloat &r_crossing, const int64_t &order,
+Residues compute_residues(const Bigfloat &r_crossing, const int64_t &order,
                     const Bigfloat &nu, const Bigfloat &Delta_12,
                     const Bigfloat &Delta_34, const int64_t &n_max,
                     const int64_t &L_max,
@@ -37,15 +37,10 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
 
   const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2)));
 
-  Timer &cb_recurse_timer(timers.add_and_start(timer_prefix + "cb_recurse"));
-  cb_recurse(r_crossing, order, nu, Delta_12, Delta_34, n_max, L_max, derivs,
-             num_threads, timer_prefix + "cb_recurse.", timers);
-  // std::vector<Partial_Fraction> blocks(cb_recurse(r_crossing, order, nu,
-  //                                                 Delta_12, Delta_34, n_max,
-  //                                                 L_max, derivs,
-  //                                                 num_threads, timer_prefix
-  //                                                 + "cb_recurse.", timers));
-  cb_recurse_timer.stop();
+  Timer &compute_residues_timer(timers.add_and_start(timer_prefix + "compute_residues"));
+  Residues residues(compute_residues(r_crossing, order, nu, Delta_12, Delta_34, n_max, L_max, derivs,
+                                     num_threads, timer_prefix + "compute_residues.", timers));
+  compute_residues_timer.stop();
 
   return std::vector<std::vector<Delta_Fraction>>();
 
