@@ -13,10 +13,10 @@ template <typename T> Matrix<T> dot(const Matrix<T> &a, const Matrix<T> &b)
       {
         result(a_row, b_column) = 0;
         for(size_t element = 0; element < a.column_size; ++element)
-            {
-              result(a_row, b_column)
-                += a(a_row, element) * b(element, b_column);
-            }
+          {
+            result(a_row, b_column)
+              += a(a_row, element) * b(element, b_column);
+          }
       }
   return result;
 }
@@ -38,5 +38,21 @@ std::vector<T1> dot(const Matrix<T1> &a, const std::vector<T2> &b)
       {
         result[a_row] += a(a_row, element) * b[element];
       }
+  return result;
+}
+
+template <typename T> T dot(const std::vector<T> &a, const std::vector<T> &b)
+{
+  T result(0);
+  if(a.size() != b.size())
+    {
+      throw std::runtime_error(
+        "INTERNAL ERROR: In dot(), different sizes for a and b: "
+        + std::to_string(a.size()) + " != " + std::to_string(b.size()));
+    }
+  for(size_t index = 0; index < a.size(); ++index)
+    {
+      result += a[index] * b[index];
+    }
   return result;
 }

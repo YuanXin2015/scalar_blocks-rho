@@ -26,6 +26,7 @@ def build(bld):
                         'src/write_zzb/compute_blocks/compute_residues/compute_h_infinity.cxx',
                         'src/write_zzb/compute_blocks/compute_residues/compute_residues.cxx',
                         'src/write_zzb/compute_blocks/compute_residues/append_residues/append_residues.cxx',
+                        'src/write_zzb/compute_blocks/compute_residues/append_residues/h_dot.cxx',
                         'src/write_zzb/compute_blocks/compute_residues/r_matrices/r_matrices.cxx',
                         'src/write_zzb/compute_blocks/compute_residues/r_matrices/r_matrix.cxx',
                         'src/write_zzb/shift_blocks/shift_blocks.cxx',
