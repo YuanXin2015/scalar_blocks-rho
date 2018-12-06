@@ -88,7 +88,7 @@ Bigfloat h_dot(const std::vector<Bigfloat> &h_infinity,
     }
   for(int64_t k = 0; k < beta_delta.size(); ++k)
     {
-      beta_delta[k] = 1 / (rDelta - (1 + nu - k));
+      beta_delta[k] = 1 / (rDelta - (1 + nu - (k+1)));
     }
   for(int64_t n = 0; n < gamma_delta.size(); ++n)
     {
