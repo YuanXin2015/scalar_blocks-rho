@@ -46,27 +46,30 @@ Residues::Residues(const int64_t &L_max_recursion, const int64_t &order,
                       L_max_recursion, recursion_level, *this);
     }
 
+  std::cout.precision(200);
   for(size_t L=0; L<alpha.size(); ++L)
     for(size_t r=0; r<alpha[L].size(); ++r)
       {
         size_t oo(0);
         for(auto &a: alpha[L][r])
           {
-            std::cout << "residues: " << L << " " << r << " " << oo << " "
+            std::cout << "residue: " << L << " " << r << " " << oo << " "
                       << a << "\n";
             ++oo;
           }
         for(auto &a: beta[L][r])
           {
-            std::cout << "residues: " << L << " " << r << " " << oo << " "
+            std::cout << "residue: " << L << " " << r << " " << oo << " "
                       << a << "\n";
             ++oo;
           }
         for(auto &a: gamma[L][r])
           {
-            std::cout << "residues: " << L << " " << r << " " << oo << " "
+            std::cout << "residue: " << L << " " << r << " " << oo << " "
                       << a << "\n";
             ++oo;
           }
       }
+  std::cout << std::flush;
+  exit(0);
 }
