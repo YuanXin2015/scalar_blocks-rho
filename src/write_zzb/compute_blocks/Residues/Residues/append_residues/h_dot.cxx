@@ -11,15 +11,15 @@ h_dot(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
     beta_delta(residues.beta.at(rL).at(recursion_level - rShift)),
     gamma_delta(residues.gamma.at(rL).at(recursion_level - rShift));
 
-  for(int64_t n = 0; n < alpha_delta.size(); ++n)
+  for(int64_t n = 0; n < static_cast<int64_t>(alpha_delta.size()); ++n)
     {
       alpha_delta[n] = 1 / (rDelta - (1 - rL - (n + 1)));
     }
-  for(int64_t k = 0; k < beta_delta.size(); ++k)
+  for(int64_t k = 0; k < static_cast<int64_t>(beta_delta.size()); ++k)
     {
       beta_delta[k] = 1 / (rDelta - (1 + nu - (k + 1)));
     }
-  for(int64_t n = 0; n < gamma_delta.size(); ++n)
+  for(int64_t n = 0; n < static_cast<int64_t>(gamma_delta.size()); ++n)
     {
       gamma_delta[n] = 1 / (rDelta - (rL + 2 * nu + 1 - (n + 1)));
     }
