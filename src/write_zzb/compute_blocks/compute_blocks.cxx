@@ -7,13 +7,9 @@
 #include <list>
 #include <thread>
 
-Residues compute_residues(const Bigfloat &r_crossing, const int64_t &order,
-                    const Bigfloat &nu, const Bigfloat &Delta_12,
-                    const Bigfloat &Delta_34, const int64_t &n_max,
-                    const int64_t &L_max,
-                    const std::vector<std::pair<int64_t, int64_t>> &derivs,
-                    const size_t &num_threads, const std::string &timer_prefix,
-                    Timers &timers);
+Residues compute_residues(const int64_t &order, const Bigfloat &nu,
+                          const Bigfloat &Delta_12, const Bigfloat &Delta_34,
+                          const int64_t &L_max);
 
 std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
 r_delta_matrices(const std::vector<std::pair<int64_t, int64_t>> &derivs,
@@ -38,8 +34,7 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
   const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2)));
 
   Timer &compute_residues_timer(timers.add_and_start(timer_prefix + "compute_residues"));
-  Residues residues(compute_residues(r_crossing, order, nu, Delta_12, Delta_34, n_max, L_max, derivs,
-                                     num_threads, timer_prefix + "compute_residues.", timers));
+  Residues residues(L_max_recursion, order, nu, Delta_12, Delta_34);
   compute_residues_timer.stop();
 
   return std::vector<std::vector<Delta_Fraction>>();

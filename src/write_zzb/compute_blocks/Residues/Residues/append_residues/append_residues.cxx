@@ -1,5 +1,5 @@
-#include "../Pochhammer.hxx"
-#include "../../Residues.hxx"
+#include "Pochhammer.hxx"
+#include "../../../Residues.hxx"
 
 #include <numeric>
 
@@ -41,8 +41,7 @@ namespace
 
 Bigfloat
 h_dot(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
-      const Bigfloat &nu, const int64_t &L, const int64_t &max_pole_order,
-      const int64_t &recursion_level, const int64_t &rL,
+      const Bigfloat &nu, const int64_t &recursion_level, const int64_t &rL,
       const Bigfloat &rDelta, const int64_t &rShift);
 
 void append_residues(const std::vector<Bigfloat> &h_infinity,
@@ -66,9 +65,8 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
               residues.alpha.at(L)
                 .at(recursion_level)
                 .emplace_back(ralpha
-                              * h_dot(h_infinity, residues, nu, L,
-                                      max_pole_order, recursion_level, rL,
-                                      rDelta, rShift));
+                              * h_dot(h_infinity, residues, nu,
+                                      recursion_level, rL, rDelta, rShift));
             }
           else
             {
@@ -88,9 +86,8 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
               residues.beta.at(L)
                 .at(recursion_level)
                 .emplace_back(rbeta
-                              * h_dot(h_infinity, residues, nu, L,
-                                      max_pole_order, recursion_level, rL,
-                                      rDelta, rShift));
+                              * h_dot(h_infinity, residues, nu,
+                                      recursion_level, rL, rDelta, rShift));
             }
           else
             {
@@ -109,9 +106,8 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
               residues.gamma.at(L)
                 .at(recursion_level)
                 .emplace_back(rgamma
-                              * h_dot(h_infinity, residues, nu, L,
-                                      max_pole_order, recursion_level, rL,
-                                      rDelta, rShift));
+                              * h_dot(h_infinity, residues, nu,
+                                      recursion_level, rL, rDelta, rShift));
             }
           else
             {

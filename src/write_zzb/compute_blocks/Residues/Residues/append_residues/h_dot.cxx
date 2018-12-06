@@ -1,10 +1,9 @@
-#include "../../Residues.hxx"
-#include "../../dot.hxx"
+#include "../../../Residues.hxx"
+#include "../../../dot.hxx"
 
 Bigfloat
 h_dot(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
-      const Bigfloat &nu, const int64_t &L, const int64_t &max_pole_order,
-      const int64_t &recursion_level, const int64_t &rL,
+      const Bigfloat &nu, const int64_t &recursion_level, const int64_t &rL,
       const Bigfloat &rDelta, const int64_t &rShift)
 {
   std::vector<Bigfloat> alpha_delta(
