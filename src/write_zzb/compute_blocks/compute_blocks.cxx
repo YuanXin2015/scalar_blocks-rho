@@ -42,7 +42,7 @@ compute_blocks(const int64_t &L_max, const Bigfloat &nu,
 
   Matrix<Bigfloat> derivs(2 * n_max, order + 1);
   for(size_t n = 0; n < derivs.row_size; ++n)
-    for(size_t m = n + 1; m < derivs.column_size; ++m)
+    for(size_t m = n; m < derivs.column_size; ++m)
       {
         const int64_t diff(m - n);
         derivs(n, m) = (boost::math::factorial<Bigfloat>(m)
