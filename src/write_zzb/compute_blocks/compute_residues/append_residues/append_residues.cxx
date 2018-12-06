@@ -1,7 +1,7 @@
-#include "Pochhammer.hxx"
-#include "../Partial_Fraction.hxx"
-#include "../Residues.hxx"
-#include "../../../Timer.hxx"
+#include "../Pochhammer.hxx"
+#include "../../Partial_Fraction.hxx"
+#include "../../Residues.hxx"
+#include "../../../../Timer.hxx"
 
 #include <numeric>
 
@@ -87,7 +87,7 @@ h_dot(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
                gamma_delta);
 }
 
-void update_residues(const std::vector<Bigfloat> &h_infinity,
+void append_residues(const std::vector<Bigfloat> &h_infinity,
                      const int64_t &order, const Bigfloat &nu,
                      const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                      const int64_t &L_max_recursion,
