@@ -4,17 +4,14 @@
 #include <list>
 #include <thread>
 
-std::vector<Bigfloat>
-compute_h_infinity(const Bigfloat &nu, const Bigfloat &Delta_12,
-                   const Bigfloat &Delta_34, const int64_t &order);
-
 void append_residues(const std::vector<Bigfloat> &h_infinity,
                      const int64_t &order, const Bigfloat &nu,
                      const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                      const int64_t &L_max_recursion,
                      const int64_t &recursion_level, Residues &residues);
 
-Residues::Residues(const int64_t &L_max_recursion, const int64_t &order,
+Residues::Residues(std::vector<Bigfloat> &h_infinity,
+                   const int64_t &L_max_recursion, const int64_t &order,
                    const Bigfloat &nu, const Bigfloat &Delta_12,
                    const Bigfloat &Delta_34)
     : alpha(L_max_recursion + 1), beta(L_max_recursion + 1),
@@ -33,9 +30,6 @@ Residues::Residues(const int64_t &L_max_recursion, const int64_t &order,
       beta[L][0].resize(max_pole_order / 2, 0);
       gamma[L][0].resize(std::min(max_pole_order, L), 0);
     }
-
-  std::vector<Bigfloat> h_infinity(
-    compute_h_infinity(nu, Delta_12, Delta_34, order));
 
   for(int64_t recursion_level = 1; recursion_level <= order; ++recursion_level)
     {

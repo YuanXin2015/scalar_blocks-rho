@@ -5,8 +5,7 @@
 #include <boost/filesystem.hpp>
 
 std::vector<std::vector<Delta_Fraction>>
-compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
-               const int64_t &L_max, const Bigfloat &nu,
+compute_blocks(const int64_t &L_max, const Bigfloat &nu,
                const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                const int64_t &n_max, const int64_t &order,
                const size_t &num_threads, const std::string &timer_prefix,
@@ -44,7 +43,7 @@ void write_zzb(const boost::filesystem::path &directory, const int64_t &dim,
   Timer &compute_blocks_timer(timers.add_and_start("compute_blocks"));
   const Bigfloat Delta_12(Delta_12_string), Delta_34(Delta_34_string);
   std::vector<std::vector<Delta_Fraction>> blocks(
-    compute_blocks(derivs, max_spin, nu, Delta_12, Delta_34, n_max, order,
+    compute_blocks(max_spin, nu, Delta_12, Delta_34, n_max, order,
                    num_threads, "compute_blocks.", timers));
   compute_blocks_timer.stop();
 

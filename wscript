@@ -23,7 +23,7 @@ def build(bld):
                         'src/write_zzb/compute_blocks/compute_blocks.cxx',
                         'src/write_zzb/compute_blocks/restore_r_delta.cxx',
                         'src/write_zzb/compute_blocks/r_delta_matrices.cxx',
-                        'src/write_zzb/compute_blocks/Residues/Residues/compute_h_infinity.cxx',
+                        'src/write_zzb/compute_blocks/compute_h_infinity.cxx',
                         'src/write_zzb/compute_blocks/Residues/Residues/Residues.cxx',
                         'src/write_zzb/compute_blocks/Residues/Residues/append_residues/append_residues.cxx',
                         'src/write_zzb/compute_blocks/Residues/Residues/append_residues/h_dot.cxx',

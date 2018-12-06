@@ -7,7 +7,7 @@
 struct Residues
 {
   std::vector<std::vector<std::vector<Bigfloat>>> alpha, beta, gamma;
-  Residues(const int64_t &L_max_recursion, const int64_t &order,
-           const Bigfloat &nu, const Bigfloat &Delta_12,
+  Residues(std::vector<Bigfloat> &h_infinity, const int64_t &L_max_recursion,
+           const int64_t &order, const Bigfloat &nu, const Bigfloat &Delta_12,
            const Bigfloat &Delta_34);
 };

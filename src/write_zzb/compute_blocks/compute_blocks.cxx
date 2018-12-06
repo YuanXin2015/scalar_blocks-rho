@@ -1,15 +1,16 @@
 #include "Residues.hxx"
 #include "Partial_Fraction.hxx"
 #include "Matrix.hxx"
+#include "dot.hxx"
 #include "../Delta_Fraction.hxx"
 #include "../../Timers.hxx"
 
 #include <list>
 #include <thread>
 
-Residues compute_residues(const int64_t &order, const Bigfloat &nu,
-                          const Bigfloat &Delta_12, const Bigfloat &Delta_34,
-                          const int64_t &L_max);
+std::vector<Bigfloat>
+compute_h_infinity(const Bigfloat &nu, const Bigfloat &Delta_12,
+                   const Bigfloat &Delta_34, const int64_t &order);
 
 std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
 r_delta_matrices(const std::vector<std::pair<int64_t, int64_t>> &derivs,
@@ -22,8 +23,7 @@ std::vector<Delta_Fraction> restore_r_delta(
   const std::vector<std::pair<int64_t, int64_t>> &derivs);
 
 std::vector<std::vector<Delta_Fraction>>
-compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
-               const int64_t &L_max, const Bigfloat &nu,
+compute_blocks(const int64_t &L_max, const Bigfloat &nu,
                const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                const int64_t &n_max, const int64_t &order,
                const size_t &num_threads, const std::string &timer_prefix,
@@ -33,9 +33,24 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
 
   const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2)));
 
-  Timer &compute_residues_timer(timers.add_and_start(timer_prefix + "compute_residues"));
-  Residues residues(L_max_recursion, order, nu, Delta_12, Delta_34);
+  Timer &compute_residues_timer(
+    timers.add_and_start(timer_prefix + "compute_residues"));
+  std::vector<Bigfloat> h_infinity(
+    compute_h_infinity(nu, Delta_12, Delta_34, order));
+  Residues residues(h_infinity, L_max_recursion, order, nu, Delta_12, Delta_34);
   compute_residues_timer.stop();
+
+  Matrix<Bigfloat> derivs(2 * n_max, order + 1);
+  for(size_t n = 0; n < derivs.row_size; ++n)
+    for(size_t m = n + 1; m < derivs.column_size; ++m)
+      {
+        const int64_t diff(m - n);
+        derivs(n, m) = (boost::math::factorial<Bigfloat>(m)
+                        / boost::math::factorial<Bigfloat>(diff))
+                       * pow(r_crossing, diff);
+      }
+
+  std::vector<Bigfloat> constants(dot(derivs, h_infinity));
 
   return std::vector<std::vector<Delta_Fraction>>();
 
