@@ -55,8 +55,13 @@ std::vector<Delta_Fraction> restore_r_delta(
       auto &residues(result.back().residues);
       for(size_t pole(0); pole < pole_products.size(); ++pole)
         {
-          residues.emplace_back(partial_fraction.residues[pole].first,
-                                pole_products[pole][deriv_element].second[0]);
+          // If the remainder is zero, the remainder is empty.  So
+          // need to make sure not to access an empty element.
+          residues.emplace_back(
+            partial_fraction.residues[pole].first,
+            pole_products[pole][deriv_element].second.size()==0
+              ? Bigfloat(0)
+              : pole_products[pole][deriv_element].second[0]);
         }
     }
   return result;
