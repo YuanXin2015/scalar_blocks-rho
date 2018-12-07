@@ -37,7 +37,8 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
     timers.add_and_start(timer_prefix + "compute_residues"));
   std::vector<Bigfloat> h_infinity(
     compute_h_infinity(nu, Delta_12, Delta_34, order));
-  Residues residues(h_infinity, L_max_recursion, order, nu, Delta_12, Delta_34);
+  Residues residues(h_infinity, L_max_recursion, order, nu, Delta_12,
+                    Delta_34);
   compute_residues_timer.stop();
 
   Matrix<Bigfloat> derivs_around_rho(2 * n_max, order + 1);
@@ -46,120 +47,98 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
       {
         const int64_t diff(m - n);
         derivs_around_rho(n, m) = (boost::math::factorial<Bigfloat>(m)
-                        / boost::math::factorial<Bigfloat>(diff))
-                       * pow(r_crossing, diff);
+                                   / boost::math::factorial<Bigfloat>(diff))
+                                  * pow(r_crossing, diff);
       }
 
   Partial_Fraction fraction(dot(derivs_around_rho, h_infinity));
-  
+
   Timer &r_delta_timer(timers.add_and_start(timer_prefix + "r_delta"));
   std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>> r_delta(
     r_delta_matrices(derivs, r_crossing, n_max));
   r_delta_timer.stop();
 
-  std::vector<std::vector<Delta_Fraction>> result(L_max+1);
+  std::vector<std::vector<Delta_Fraction>> result(L_max + 1);
 
-  for(int64_t L=0; L<=L_max; ++L)
+  for(int64_t L = 0; L <= L_max; ++L)
     {
       fraction.residues.clear();
 
-      // for(size_t r=0; r<alpha[L].size(); ++r)
-      //   {
-      //     size_t oo(0);
-      //     for(auto &a: alpha[L][r])
-      //       {
-              
-      //     ++oo;
-      //   }
-      // for(auto &a: beta[L][r])
-      //   {
-      //     std::cout << "residue: " << L << " " << r << " " << oo << " "
-      //               << a << "\n";
-      //     ++oo;
-      //   }
-      // for(auto &a: gamma[L][r])
-      //   {
-      //     std::cout << "residue: " << L << " " << r << " " << oo << " "
-      //               << a << "\n";
-      //     ++oo;
-      //   }
-      
-      std::vector<std::vector<Bigfloat>> poles(residues.alpha[L].front().size() +
-                                               residues.beta[L].front().size() +
-                                               residues.gamma[L].front().size());
-      for(auto &pole: poles)
+      for(int64_t o = 0;
+          o < static_cast<int64_t>(residues.alpha[L].front().size()); ++o)
         {
-          pole.resize(2*n_max,0);
+          fraction.residues.emplace_back(Bigfloat(1 - L - (o + 1)),
+                                         std::vector<Bigfloat>());
+          auto &residue(fraction.residues.back().second);
+          for(size_t n = 0; n < derivs_around_rho.row_size; ++n)
+            {
+              residue.emplace_back(0);
+              auto &pole(residue.back());
+              for(size_t m = 0; m < derivs_around_rho.column_size; ++m)
+                {
+                  pole += residues.alpha[L][m][o] * derivs_around_rho(n, m);
+                }
+            }
+        }
+      for(int64_t o = 0;
+          o < static_cast<int64_t>(residues.beta[L].front().size()); ++o)
+        {
+          fraction.residues.emplace_back(Bigfloat(1 + nu - (o + 1)),
+                                         std::vector<Bigfloat>());
+          auto &residue(fraction.residues.back().second);
+          for(size_t n = 0; n < derivs_around_rho.row_size; ++n)
+            {
+              residue.emplace_back(0);
+              auto &pole(residue.back());
+              for(size_t m = 0; m < derivs_around_rho.column_size; ++m)
+                {
+                  pole += residues.beta[L][m][o] * derivs_around_rho(n, m);
+                }
+            }
+        }
+      for(int64_t o = 0;
+          o < static_cast<int64_t>(residues.gamma[L].front().size()); ++o)
+        {
+          fraction.residues.emplace_back(Bigfloat(L + 2 * nu + 1 - (o + 1)),
+                                         std::vector<Bigfloat>());
+          auto &residue(fraction.residues.back().second);
+          for(size_t n = 0; n < derivs_around_rho.row_size; ++n)
+            {
+              residue.emplace_back(0);
+              auto &pole(residue.back());
+              for(size_t m = 0; m < derivs_around_rho.column_size; ++m)
+                {
+                  pole += residues.gamma[L][m][o] * derivs_around_rho(n, m);
+                }
+            }
         }
 
-      int64_t oo(0);
-      for(size_t o=0; o<residues.alpha[L].front().size(); ++o, ++oo)
-        for(int64_t n=0; n<2*n_max; ++n)
-          for(size_t m=0; m<residues.alpha[L].size(); ++m)
-            {
-              poles[oo][n]+=residues.alpha[L][m][o] * derivs_around_rho(n,m);
-            }
-
-      for(size_t o=0; o<residues.beta[L].front().size(); ++o, ++oo)
-        for(int64_t n=0; n<2*n_max; ++n)
-          for(size_t m=0; m<residues.beta[L].size(); ++m)
-            {
-              poles[oo][n]+=residues.beta[L][m][o] * derivs_around_rho(n,m);
-            }
-
-      for(size_t o=0; o<residues.gamma[L].front().size(); ++o, ++oo)
-        for(int64_t n=0; n<2*n_max; ++n)
-          for(size_t m=0; m<residues.gamma[L].size(); ++m)
-            {
-              poles[oo][n]+=residues.gamma[L][m][o] * derivs_around_rho(n,m);
-            }
-      
-      for(auto &pole: poles)
+      std::cout << "r_delta: " << r_delta.size() << " "
+                << r_delta.front().size() << "\n";
+      std::cout << "derivs: " << derivs.size() << "\n";
+      for(size_t oo = 0; oo < fraction.residues.size(); ++oo)
         {
-        for(auto &p: pole)
-          std::cout << "pole: " << L << " " << p << "\n";
-        std::cout << "\n";
+          std::cout << L << " " << oo << " "
+                    << fraction.residues[oo].second.size() << " "
+                    << derivs.size() << " "
+                    << "\n";
         }
-      
-      // for(size_t r=0; r<alpha[L].size(); ++r)
+
+      result[L] = restore_r_delta(fraction, r_delta, derivs);
+
+      // for(auto &delta_fraction: result[L])
       //   {
-      //     for(auto &pole: poles)
+      //     std::cout << "poly: " << L << " "
+      //               << delta_fraction.polynomial << "\n";
+      //     for(auto &residue: delta_fraction.residues)
       //       {
-      //         poles.resize(alpha[L][r].size() + beta[L][r].size() + gamma[L][r].size());
+      //         std::cout << "residue: " << L << " "
+      //                   << residue.first << " "
+      //                   << residue.second << "\n";
       //       }
       //   }
-      
-          // size_t oo(0);
-          // for(auto &a: alpha[L][r])
-          //   {
-          //     std::cout << "residue: " << L << " " << r << " " << oo << " "
-          //               << a << "\n";
-          //     ++oo;
-          //   }
-          // for(auto &a: beta[L][r])
-          //   {
-          //     std::cout << "residue: " << L << " " << r << " " << oo << " "
-          //               << a << "\n";
-          //     ++oo;
-          //   }
-          // for(auto &a: gamma[L][r])
-          //   {
-          //     std::cout << "residue: " << L << " " << r << " " << oo << " "
-          //               << a << "\n";
-          //     ++oo;
-          //   }
-      // for(size_t n=0; n<derivs_around_rho.row_size; ++n)
-      //   {
-
-
-      //     Bigfloat element(0);
-          
-      //   for(size_t m = 0; m < derivs_around_rho.column_size; ++m)
-      //     {
-      //       element+=derivs_around_rho(n,m)*residues.alpha
-      //     }
     }
-  
+
   // std::list<std::thread> threads;
   // for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
   //   {
