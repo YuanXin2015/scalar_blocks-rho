@@ -26,13 +26,13 @@ compute_ab_derivs(
   const std::vector<boost::math::tools::polynomial<Bigfloat>> &a_derivs)
 {
   std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>> result;
-  result.resize(2 * n_max);
+  result.resize(n_max);
 
-  for(size_t n = 0; n < result.size(); ++n)
+  for(int64_t n = 0; n < static_cast<int64_t>(result.size()); ++n)
     {
       result[n].resize(2 * (n_max - n));
 
-      for(size_t m = 0; m < result[n].size(); ++m)
+      for(int64_t m = 0; m < static_cast<int64_t>(result[n].size()); ++m)
         {
           if(n == 0)
             {
