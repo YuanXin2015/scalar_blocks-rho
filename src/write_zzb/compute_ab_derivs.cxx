@@ -41,7 +41,7 @@ compute_ab_derivs(
           else
             {
               result.at(n).at(m)
-                = m * (2 - 3 * m + m * m) * CR(n, m - 2, result)
+                = m * (2 - 3 * m + m * m) * CR(n, m - 3, result)
 
                   + (m - 1) * m * CR(n, m - 2, result)
 
