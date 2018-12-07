@@ -14,6 +14,7 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
                    const int64_t &L_max_recursion, const int64_t &order,
                    const Bigfloat &nu, const Bigfloat &Delta_12,
                    const Bigfloat &Delta_34)
+  // FIXME: This really only needs to be L_max_recursion, L_max_recursion+1
     : alpha(L_max_recursion + 1), beta(L_max_recursion + 1),
       gamma(L_max_recursion + 1)
 {
