@@ -286,8 +286,5 @@ WriteZZbDerivTable[tableDir_, dim_, delta12LowPrecision_, delta34LowPrecision_, 
         {keptPoleOrder,keptPoleOrders}];
 ];
 
-(* dir="tests/output_casimir"; *)
-(* WriteZZbDerivTable[dir,3,SetPrecision[8791,prec]/10000,SetPrecision[-8791,prec]/10000,21,6,6,5]; *)
-(* Print[alphaSeries[6,6]]; *)
-(* Print[casimirRecursionTable[3,SetPrecision[8791,prec]/10000,SetPrecision[-8791,prec]/10000,6]]; *)
-Print[aDerivExpr[6]];
+dir="tests/output_casimir";
+WriteZZbDerivTable[dir,3,SetPrecision[8791,prec]/10000,SetPrecision[-8791,prec]/10000,21,6,6,5];
