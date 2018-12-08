@@ -60,7 +60,7 @@ int main(int argc, char *argv[])
           return 0;
         }
       po::notify(variables_map);
-      Timers timers;
+      Timers timers(debug);
       Timer &total_timer(timers.add_and_start("Total"));
       write_zzb(output_directory, dim, Delta_12, Delta_34, L_max, n_max,
                 kept_pole_orders, order, num_threads, timers);

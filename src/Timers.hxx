@@ -17,8 +17,15 @@
 
 struct Timers : public std::list<std::pair<std::string, Timer>>
 {
+  bool debug = false;
+  Timers(const bool &Debug) : debug(Debug) {}
+
   Timer &add_and_start(const std::string &name)
   {
+    if(debug)
+      {
+        std::cout << name << "\n";
+      }
     emplace_back(name, Timer());
     return back().second;
   }
