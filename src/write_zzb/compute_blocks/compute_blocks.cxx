@@ -33,13 +33,13 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
   const int64_t L_max_recursion(L_max + order);
   const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2)));
 
-  Timer &compute_residues_timer(
-    timers.add_and_start(timer_prefix + "compute_residues"));
+  const std::string residues_timer_name(timer_prefix + "residues");
+  Timer &residues_timer(timers.add_and_start(residues_timer_name));
   std::vector<Bigfloat> h_infinity(
     compute_h_infinity(nu, Delta_12, Delta_34, order));
-  Residues residues(h_infinity, L_max_recursion, order, nu, Delta_12,
-                    Delta_34);
-  compute_residues_timer.stop();
+  Residues residues(h_infinity, L_max_recursion, order, nu, Delta_12, Delta_34,
+                    num_threads, residues_timer_name + ".", timers);
+  residues_timer.stop();
 
   Matrix<Bigfloat> derivs_around_rho(2 * n_max, order + 1);
   for(size_t n = 0; n < derivs_around_rho.row_size; ++n)
@@ -58,6 +58,7 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
     r_delta_matrices(derivs, r_crossing, n_max));
   r_delta_timer.stop();
 
+  Timer &fill_result_timer(timers.add_and_start(timer_prefix + "fill_result"));
   std::vector<std::vector<Delta_Fraction>> result(L_max + 1);
 
   for(int64_t L = 0; L <= L_max; ++L)
@@ -114,6 +115,7 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
         }
       result[L] = restore_r_delta(fraction, r_delta, derivs);
     }
+  fill_result_timer.stop();
 
   // std::list<std::thread> threads;
   // for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
