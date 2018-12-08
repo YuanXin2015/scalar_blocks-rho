@@ -65,15 +65,6 @@ void write_zzb(const boost::filesystem::path &directory, const int64_t &dim,
                                     shift_timer_name + ".", timers));
       shift_timer.stop();
 
-      for(size_t L = 0; L < shifted_blocks.size(); ++L)
-        for(size_t deriv = 0; deriv < shifted_blocks[L].size(); ++deriv)
-          for(size_t order = 0; order < shifted_blocks[L][deriv].size();
-              ++order)
-            {
-              std::cout << "shifted: " << L << " " << deriv << " " << order
-                        << " " << shifted_blocks[L][deriv][order] << "\n";
-            }
-
       for(int64_t L = 1; L <= max_spin; ++L)
         {
           std::stringstream ss;
@@ -92,18 +83,10 @@ void write_zzb(const boost::filesystem::path &directory, const int64_t &dim,
             {
               std::vector<Bigfloat> coefficients(a_deriv_coefficients(n));
 
-              for(size_t c = 0; c < coefficients.size(); ++c)
-                std::cout << "coeff: " << n << " " << c << " "
-                          << coefficients[c] << "\n";
-
               boost::math::tools::polynomial<Bigfloat> &a_deriv(
                 a_derivs.at(n));
               for(size_t r_deriv = 0; r_deriv < coefficients.size(); ++r_deriv)
                 {
-                  std::cout
-                    << "shifted: " << shifted_blocks.at(L).at(r_deriv).degree()
-                    << " "
-                    << "\n";
                   a_deriv += shifted_blocks.at(L).at(r_deriv)
                              * coefficients.at(r_deriv);
                 }

@@ -112,31 +112,7 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
                 }
             }
         }
-
-      std::cout << "r_delta: " << r_delta.size() << " "
-                << r_delta.front().size() << "\n";
-      std::cout << "derivs: " << derivs.size() << "\n";
-      for(size_t oo = 0; oo < fraction.residues.size(); ++oo)
-        {
-          std::cout << L << " " << oo << " "
-                    << fraction.residues[oo].second.size() << " "
-                    << derivs.size() << " "
-                    << "\n";
-        }
-
       result[L] = restore_r_delta(fraction, r_delta, derivs);
-
-      // for(auto &delta_fraction: result[L])
-      //   {
-      //     std::cout << "poly: " << L << " "
-      //               << delta_fraction.polynomial << "\n";
-      //     for(auto &residue: delta_fraction.residues)
-      //       {
-      //         std::cout << "residue: " << L << " "
-      //                   << residue.first << " "
-      //                   << residue.second << "\n";
-      //       }
-      //   }
     }
 
   // std::list<std::thread> threads;
