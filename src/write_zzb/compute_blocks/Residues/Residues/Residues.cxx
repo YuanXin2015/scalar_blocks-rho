@@ -8,8 +8,10 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
                      const int64_t &order, const Bigfloat &nu,
                      const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                      const int64_t &L_max_recursion,
-                     const int64_t &recursion_level, Residues &residues,
-                     const size_t &num_threads);
+                     const int64_t &recursion_level, const size_t &num_threads,
+                     const size_t &thread_rank,
+                     const std::vector<uint64_t> &timings, Residues &residues,
+                     std::vector<uint64_t> &new_timings, Timer &thread_timer);
 
 Residues::Residues(std::vector<Bigfloat> &h_infinity,
                    const int64_t &L_max_recursion, const int64_t &order,
@@ -34,12 +36,40 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
       gamma[L][0].resize(std::min(max_pole_order, L), 0);
     }
 
+  // At the beginning, we have no data, so set all blocks to the same
+  // cost.
+  std::vector<uint64_t> timings(L_max_recursion + 1, 1), new_timings(timings);
   for(int64_t recursion_level = 1; recursion_level <= order; ++recursion_level)
     {
-      Timer &recursion_timer(timers.add_and_start(timer_prefix + "recursion_"
-                                   + std::to_string(recursion_level)));
-      append_residues(h_infinity, order, nu, Delta_12, Delta_34,
-                      L_max_recursion, recursion_level, *this, num_threads);
+      const std::string recursion_timer_name(
+        timer_prefix + "recursion_" + std::to_string(recursion_level));
+      Timer &recursion_timer(timers.add_and_start(recursion_timer_name));
+
+      // Timer &thread_timer(
+      //   timers.add_and_start(recursion_timer_name + ".thread_0"));
+      // append_residues(h_infinity, order, nu, Delta_12, Delta_34,
+      //                 L_max_recursion, recursion_level,
+      //                 // num_threads, thread_rank,
+      //                 1, 0,
+      //                 timings, *this, new_timings, thread_timer);
+
+      std::list<std::thread> threads;
+      for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
+        {
+          Timer &thread_timer(timers.add_and_start(
+            recursion_timer_name + ".thread_" + std::to_string(thread_rank)));
+
+          threads.emplace_back(
+            append_residues, std::cref(h_infinity), order, std::cref(nu),
+            std::cref(Delta_12), std::cref(Delta_34), L_max_recursion,
+            recursion_level, num_threads, thread_rank, std::cref(timings),
+            std::ref(*this), std::ref(new_timings), std::ref(thread_timer));
+        }
+      for(auto &thread : threads)
+        {
+          thread.join();
+        }
       recursion_timer.stop();
+      std::swap(timings, new_timings);
     }
 }

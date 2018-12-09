@@ -10,6 +10,12 @@ struct Timer
   Timer() : start_time(std::chrono::high_resolution_clock::now()) {}
   auto stop() { stop_time = std::chrono::high_resolution_clock::now(); }
 
+  int64_t elapsed_microseconds() const
+  {
+    return std::chrono::duration_cast<std::chrono::microseconds>(stop_time
+                                                                 - start_time)
+      .count();
+  }
   int64_t elapsed_milliseconds() const
   {
     return std::chrono::duration_cast<std::chrono::milliseconds>(stop_time

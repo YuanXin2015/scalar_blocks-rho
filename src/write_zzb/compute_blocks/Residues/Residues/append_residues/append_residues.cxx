@@ -49,74 +49,105 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
                      const int64_t &order, const Bigfloat &nu,
                      const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                      const int64_t &L_max_recursion,
-                     const int64_t &recursion_level, Residues &residues,
-                     const size_t &num_threads)
+                     const int64_t &recursion_level, const size_t &num_threads,
+                     const size_t &thread_rank,
+                     const std::vector<uint64_t> &timings, Residues &residues,
+                     std::vector<uint64_t> &new_timings,
+                     Timer &thread_timer)
 {
-  for(int64_t L = 0; L <= L_max_recursion - recursion_level + 1; ++L)
+  const int64_t L_iteration_max(L_max_recursion - recursion_level + 2);
+  if(L_iteration_max > static_cast<int64_t>(timings.size()))
     {
+      throw std::runtime_error(
+        "INTERNAL ERROR: L_iteration_max > timing.size(): "
+        "L_iteration_max: "
+        + std::to_string(L_iteration_max)
+        + " timings.size(): " + std::to_string(timings.size()));
+    }
+  
+  const uint64_t total_time(std::accumulate(
+    timings.begin(), timings.begin() + L_iteration_max,
+    int64_t(0)));
+  uint64_t start_time(thread_rank * total_time),
+    end_time((thread_rank + 1) * total_time);
+
+  uint64_t current_time(0);
+  int64_t L_begin(L_iteration_max), L_end(L_iteration_max);
+  for(int64_t L = 0; L < L_iteration_max; ++L)
+    {
+      current_time += timings[L] * num_threads;
+      if(L_begin == L_iteration_max && current_time >= start_time)
+        {
+          L_begin = L;
+        }
+      if(L_end == L_iteration_max && current_time > end_time)
+        {
+          L_end = L;
+        }
+    }
+
+  // std::cout << "append: " << L_iteration_max << " "
+  //           << L_begin << " "
+  //           << L_end << " "
+  //           << "\n";
+  
+  for(int64_t L = L_begin; L < L_end; ++L)
+    {
+      Timer block_timer;
       const int64_t max_pole_order(std::min(order, L_max_recursion - L));
 
+      // std::cout << "max pole: " << L << " "
+      //           << recursion_level << " "
+      //           << max_pole_order << "\n";
+      
       residues.alpha.at(L).at(recursion_level).resize(max_pole_order, 0);
       residues.beta.at(L).at(recursion_level).resize(max_pole_order / 2, 0);
       residues.gamma.at(L)
         .at(recursion_level)
         .resize(std::min(max_pole_order, L), 0);
 
-      std::list<std::thread> threads;
-      for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
+      for(int64_t n = 1; n <= max_pole_order && n <= recursion_level; ++n)
         {
-          threads.emplace_back(
-            [&](const size_t &thread_rank) {
-              for(int64_t n = thread_rank + 1;
-                  n <= max_pole_order && n <= recursion_level;
-                  n += num_threads)
-                {
-                  const int64_t rShift(n), rL(L + n);
-                  Bigfloat rDelta((1 - L - n) + rShift),
-                    ralpha(alpha(Delta_12, Delta_34, nu, n, L));
+          const int64_t rShift(n), rL(L + n);
+          Bigfloat rDelta((1 - L - n) + rShift),
+            ralpha(alpha(Delta_12, Delta_34, nu, n, L));
 
-                  residues.alpha.at(L).at(recursion_level).at(n - 1)
-                    = ralpha
-                      * h_dot(h_infinity, residues, nu, recursion_level, rL,
-                              rDelta, rShift);
-                }
-
-              for(int64_t k = thread_rank + 1; k <= max_pole_order / 2;
-                  k += num_threads)
-                {
-                  const int64_t n(2 * k);
-                  if(n <= recursion_level)
-                    {
-                      const int64_t rShift(n), rL(L);
-                      Bigfloat rDelta((1 + nu - k) + rShift),
-                        rbeta(beta(Delta_12, Delta_34, nu, k, L));
-
-                      residues.beta.at(L).at(recursion_level).at(k - 1)
-                        = rbeta
-                          * h_dot(h_infinity, residues, nu, recursion_level,
-                                  rL, rDelta, rShift);
-                    }
-                }
-
-              for(int64_t n = thread_rank + 1;
-                  n <= std::min(max_pole_order, L) && n <= recursion_level;
-                  n += num_threads)
-                {
-                  const int64_t rShift(n), rL(L - n);
-                  Bigfloat rDelta((L + 2 * nu + 1 - n) + rShift),
-                    rgamma(gamma(Delta_12, Delta_34, nu, n, L));
-
-                  residues.gamma.at(L).at(recursion_level).at(n - 1)
-                    = rgamma
-                      * h_dot(h_infinity, residues, nu, recursion_level, rL,
-                              rDelta, rShift);
-                }
-            },
-            thread_rank);
+          residues.alpha.at(L).at(recursion_level).at(n - 1)
+            = ralpha
+              * h_dot(h_infinity, residues, nu, recursion_level, rL, rDelta,
+                      rShift);
         }
-      for(auto &thread : threads)
+
+      for(int64_t k = 1; k <= max_pole_order / 2; ++k)
         {
-          thread.join();
+          const int64_t n(2 * k);
+          if(n <= recursion_level)
+            {
+              const int64_t rShift(n), rL(L);
+              Bigfloat rDelta((1 + nu - k) + rShift),
+                rbeta(beta(Delta_12, Delta_34, nu, k, L));
+
+              residues.beta.at(L).at(recursion_level).at(k - 1)
+                = rbeta
+                  * h_dot(h_infinity, residues, nu, recursion_level, rL,
+                          rDelta, rShift);
+            }
         }
+
+      for(int64_t n = 1;
+          n <= std::min(max_pole_order, L) && n <= recursion_level; ++n)
+        {
+          const int64_t rShift(n), rL(L - n);
+          Bigfloat rDelta((L + 2 * nu + 1 - n) + rShift),
+            rgamma(gamma(Delta_12, Delta_34, nu, n, L));
+
+          residues.gamma.at(L).at(recursion_level).at(n - 1)
+            = rgamma
+              * h_dot(h_infinity, residues, nu, recursion_level, rL, rDelta,
+                      rShift);
+        }
+      block_timer.stop();
+      new_timings.at(L) = block_timer.elapsed_microseconds();
     }
+  thread_timer.stop();
 }

@@ -58,7 +58,7 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
     r_delta_matrices(derivs, r_crossing, n_max));
   r_delta_timer.stop();
 
-  Timer &fill_result_timer(timers.add_and_start(timer_prefix + "fill_result"));
+  Timer &fill_result_timer(timers.add_and_start(timer_prefix + "result"));
   std::vector<std::vector<Delta_Fraction>> result(L_max + 1);
 
   for(int64_t L = 0; L <= L_max; ++L)
