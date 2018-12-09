@@ -1,6 +1,6 @@
-#include "dot.hxx"
-#include "Matrix.hxx"
-#include "../Delta_Fraction.hxx"
+#include "../dot.hxx"
+#include "../Matrix.hxx"
+#include "../../Delta_Fraction.hxx"
 
 #include <vector>
 #include <utility>

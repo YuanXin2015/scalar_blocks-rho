@@ -15,13 +15,15 @@ std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
 r_delta_matrices(const std::vector<std::pair<int64_t, int64_t>> &derivs,
                  const Bigfloat &r_crossing, const int64_t &n_max);
 
-std::vector<Delta_Fraction> restore_r_delta(
-  const std::vector<Bigfloat> &partial_polynomial,
-  const std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>>
-    &partial_residues,
+void fill_result(
+  const std::vector<Bigfloat> &partial_polynomial, const int64_t &L_max,
+  const Bigfloat &nu, const Residues &residues,
+  const std::vector<std::pair<int64_t, int64_t>> &derivs,
+  const Matrix<Bigfloat> &derivs_around_rho,
   const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
     &r_delta,
-  const std::vector<std::pair<int64_t, int64_t>> &derivs);
+  const size_t &num_threads, const size_t &thread_rank,
+  std::vector<std::vector<Delta_Fraction>> &result, Timer &thread_timer);
 
 std::vector<std::vector<Delta_Fraction>>
 compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
@@ -59,87 +61,26 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
     r_delta_matrices(derivs, r_crossing, n_max));
   r_delta_timer.stop();
 
-  Timer &fill_result_timer(timers.add_and_start(timer_prefix + "result"));
+  const std::string result_timer_name(timer_prefix + "result");
+  Timer &result_timer(timers.add_and_start(result_timer_name));
   std::vector<std::vector<Delta_Fraction>> result(L_max + 1);
 
-  for(int64_t L = 0; L <= L_max; ++L)
+  std::list<std::thread> threads;
+  for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
     {
-      std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>> partial_residues;
-
-      for(int64_t o = 0;
-          o < static_cast<int64_t>(residues.alpha[L].front().size()); ++o)
-        {
-          partial_residues.emplace_back(Bigfloat(1 - L - (o + 1)),
-                                        std::vector<Bigfloat>());
-          auto &residue(partial_residues.back().second);
-          for(size_t n = 0; n < derivs_around_rho.row_size; ++n)
-            {
-              residue.emplace_back(0);
-              auto &pole(residue.back());
-              for(size_t m = 0; m < derivs_around_rho.column_size; ++m)
-                {
-                  pole += residues.alpha[L][m][o] * derivs_around_rho(n, m);
-                }
-            }
-        }
-      for(int64_t o = 0;
-          o < static_cast<int64_t>(residues.beta[L].front().size()); ++o)
-        {
-          partial_residues.emplace_back(Bigfloat(1 + nu - (o + 1)),
-                                        std::vector<Bigfloat>());
-          auto &residue(partial_residues.back().second);
-          for(size_t n = 0; n < derivs_around_rho.row_size; ++n)
-            {
-              residue.emplace_back(0);
-              auto &pole(residue.back());
-              for(size_t m = 0; m < derivs_around_rho.column_size; ++m)
-                {
-                  pole += residues.beta[L][m][o] * derivs_around_rho(n, m);
-                }
-            }
-        }
-      for(int64_t o = 0;
-          o < static_cast<int64_t>(residues.gamma[L].front().size()); ++o)
-        {
-          partial_residues.emplace_back(Bigfloat(L + 2 * nu + 1 - (o + 1)),
-                                        std::vector<Bigfloat>());
-          auto &residue(partial_residues.back().second);
-          for(size_t n = 0; n < derivs_around_rho.row_size; ++n)
-            {
-              residue.emplace_back(0);
-              auto &pole(residue.back());
-              for(size_t m = 0; m < derivs_around_rho.column_size; ++m)
-                {
-                  pole += residues.gamma[L][m][o] * derivs_around_rho(n, m);
-                }
-            }
-        }
-      result[L] = restore_r_delta(partial_polynomial, partial_residues,
-                                  r_delta, derivs);
+      Timer &thread_timer(timers.add_and_start(result_timer_name + ".thread_"
+                                               + std::to_string(thread_rank)));
+      threads.emplace_back(fill_result, std::cref(partial_polynomial), L_max,
+                           std::cref(nu), std::cref(residues),
+                           std::cref(derivs), std::cref(derivs_around_rho),
+                           std::cref(r_delta), num_threads, thread_rank,
+                           std::ref(result), std::ref(thread_timer));
     }
-  fill_result_timer.stop();
+  for(auto &thread : threads)
+    {
+      thread.join();
+    }
+  result_timer.stop();
 
-  // std::list<std::thread> threads;
-  // for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
-  //   {
-  //     Timer &thread_timer(timers.add_and_start(timer_prefix + "thread_"
-  //                                              +
-  //                                              std::to_string(thread_rank)));
-  //     threads.emplace_back(
-  //       [&](const size_t &thread_rank, Timer &timer) {
-  //         for(size_t index = thread_rank; index < blocks.size();
-  //             index += num_threads)
-  //           {
-  //             result[index] = restore_r_delta(blocks[index], r_delta,
-  //             derivs);
-  //           }
-  //         timer.stop();
-  //       },
-  //       thread_rank, std::ref(thread_timer));
-  //   }
-  // for(auto &thread : threads)
-  //   {
-  //     thread.join();
-  //   }
   return result;
 }
