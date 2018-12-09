@@ -1,5 +1,4 @@
 #include "../../Residues.hxx"
-#include "../../Partial_Fraction.hxx"
 
 #include <list>
 #include <thread>

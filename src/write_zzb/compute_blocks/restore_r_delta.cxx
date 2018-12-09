@@ -1,5 +1,4 @@
 #include "dot.hxx"
-#include "Partial_Fraction.hxx"
 #include "Matrix.hxx"
 #include "../Delta_Fraction.hxx"
 
@@ -7,7 +6,9 @@
 #include <utility>
 
 std::vector<Delta_Fraction> restore_r_delta(
-  const Partial_Fraction &partial_fraction,
+  const std::vector<Bigfloat> &partial_polynomial,
+  const std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>>
+    &partial_residues,
   const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
     &r_delta,
   const std::vector<std::pair<int64_t, int64_t>> &derivs)
@@ -15,7 +16,7 @@ std::vector<Delta_Fraction> restore_r_delta(
   std::vector<std::vector<std::pair<boost::math::tools::polynomial<Bigfloat>,
                                     boost::math::tools::polynomial<Bigfloat>>>>
     pole_products;
-  for(auto &residue : partial_fraction.residues)
+  for(auto &residue : partial_residues)
     {
       pole_products.emplace_back();
       auto &pole_products_back(pole_products.back());
@@ -45,7 +46,7 @@ std::vector<Delta_Fraction> restore_r_delta(
           ++deriv_of_derivs)
         {
           polynomial += r_delta[deriv_element][deriv_of_derivs]
-                        * partial_fraction.polynomial[deriv_of_derivs];
+                        * partial_polynomial[deriv_of_derivs];
         }
       for(auto &pole_product : pole_products)
         {
@@ -58,8 +59,8 @@ std::vector<Delta_Fraction> restore_r_delta(
           // If the remainder is zero, the remainder is empty.  So
           // need to make sure not to access an empty element.
           residues.emplace_back(
-            partial_fraction.residues[pole].first,
-            pole_products[pole][deriv_element].second.size()==0
+            partial_residues[pole].first,
+            pole_products[pole][deriv_element].second.size() == 0
               ? Bigfloat(0)
               : pole_products[pole][deriv_element].second[0]);
         }
