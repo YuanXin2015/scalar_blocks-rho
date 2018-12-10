@@ -4,6 +4,9 @@
 
 #include <boost/filesystem.hpp>
 
+#include <list>
+#include <thread>
+
 std::vector<std::vector<Delta_Fraction>>
 compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
                const int64_t &L_max, const Bigfloat &nu,
@@ -18,19 +21,14 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
              const size_t &num_threads, const std::string &timer_prefix,
              Timers &timers);
 
-std::vector<Bigfloat> a_deriv_coefficients(const int64_t &n);
-
-std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
-compute_ab_derivs(
-  const int64_t &dim, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
-  const int64_t &n_max, const boost::math::tools::polynomial<Bigfloat> &lambda,
-  const std::vector<boost::math::tools::polynomial<Bigfloat>> &a_derivs);
-
-std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
-compute_zzb_derivs(
+void write_spins(
+  const boost::filesystem::path &nmax_dir, const int64_t &dim,
+  const std::string &Delta_12_string, const std::string &Delta_34_string,
+  const int64_t &max_spin, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
+  const int64_t &n_max, const int64_t &kept_pole_order, const int64_t &order,
   const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
-    &ab_derivs,
-  const int64_t &n_max);
+    &shifted_blocks,
+  const size_t &num_threads, const size_t &thread_rank, Timer &thread_timer);
 
 void write_zzb(const boost::filesystem::path &directory, const int64_t &dim,
                const std::string &Delta_12_string,
@@ -65,77 +63,21 @@ void write_zzb(const boost::filesystem::path &directory, const int64_t &dim,
                                     shift_timer_name + ".", timers));
       shift_timer.stop();
 
-      for(int64_t L = 1; L <= max_spin; ++L)
+      std::list<std::thread> threads;
+      for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
         {
-          std::stringstream ss;
-          ss << "/zzbDerivTable-d" << dim << "-delta12-" << Delta_12_string
-             << "-delta34-" << Delta_34_string << "-L" << L << "-nmax" << n_max
-             << "-keptPoleOrder" << kept_pole_order << "-order" << order
-             << ".m";
-          boost::filesystem::ofstream outfile(nmax_dir / ss.str());
-          std::cout << "Writing: " << (nmax_dir / ss.str()).string() << "\n";
-          outfile.precision(precision);
-          outfile << "{";
-
-          std::vector<boost::math::tools::polynomial<Bigfloat>> a_derivs(
-            2 * n_max, {0});
-          for(size_t n = 0; n < a_derivs.size(); ++n)
-            {
-              std::vector<Bigfloat> coefficients(a_deriv_coefficients(n));
-
-              boost::math::tools::polynomial<Bigfloat> &a_deriv(
-                a_derivs.at(n));
-              for(size_t r_deriv = 0; r_deriv < coefficients.size(); ++r_deriv)
-                {
-                  a_deriv += shifted_blocks.at(L).at(r_deriv)
-                             * coefficients.at(r_deriv);
-                }
-            }
-
-          const boost::math::tools::polynomial<Bigfloat> x({0, 1});
-          const boost::math::tools::polynomial<Bigfloat> lambda(
-            L * (-2 + dim + L) + (-2 + L + x) * (-2 + dim + L + x));
-
-          std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
-            ab_derivs(compute_ab_derivs(dim, Delta_12, Delta_34, n_max, lambda,
-                                        a_derivs));
-
-          std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
-            zzb_derivs(compute_zzb_derivs(ab_derivs, n_max));
-
-          for(size_t z = 0; z < zzb_derivs.size(); ++z)
-            {
-              for(size_t zb = 0; zb < zzb_derivs.at(z).size(); ++zb)
-                {
-                  outfile << "zzbDeriv[" << z << "," << zb << "] -> ";
-
-                  for(size_t power = 0; power < zzb_derivs.at(z).at(zb).size();
-                      ++power)
-                    {
-                      outfile << zzb_derivs.at(z).at(zb)[power];
-                      if(power != 0)
-                        {
-                          outfile << "*x^" << power;
-                        }
-                      if(power + 1 != zzb_derivs.at(z).at(zb).size())
-                        {
-                          outfile << "\n   + ";
-                        }
-                    }
-                  if(zb + 1 != zzb_derivs.at(z).size())
-                    {
-                      outfile << ",\n ";
-                    }
-                }
-              if(z + 1 != zzb_derivs.size())
-                {
-                  outfile << ",\n ";
-                }
-              else
-                {
-                  outfile << "}\n";
-                }
-            }
+          Timer &thread_timer(timers.add_and_start(
+            kept_pole_timer_name + ".thread_" + std::to_string(thread_rank)));
+          threads.emplace_back(
+            write_spins, std::cref(nmax_dir), dim, std::cref(Delta_12_string),
+            std::cref(Delta_34_string), max_spin, std::cref(Delta_12),
+            std::cref(Delta_34), n_max, kept_pole_order, order,
+            std::cref(shifted_blocks), num_threads, thread_rank,
+            std::ref(thread_timer));
+        }
+      for(auto &thread : threads)
+        {
+          thread.join();
         }
       kept_pole_timer.stop();
     }

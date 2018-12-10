@@ -1,3 +1,5 @@
+#pragma once
+
 template <typename T>
 T rho(const T& z)
 {
