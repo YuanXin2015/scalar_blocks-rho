@@ -8,10 +8,9 @@
 
 namespace po = boost::program_options;
 
-void write_zzb(const boost::filesystem::path &directory,
-               const int64_t &dim, const std::string &Delta_12,
-               const std::string &Delta_34, const int64_t &L_max,
-               const int64_t &n_max,
+void write_zzb(const boost::filesystem::path &directory, const int64_t &dim,
+               const std::string &Delta_12, const std::string &Delta_34,
+               const int64_t &L_max, const int64_t &n_max,
                const std::vector<int64_t> &kept_pole_orders,
                const int64_t &order, const size_t &num_threads,
                Timers &timers);
@@ -30,12 +29,14 @@ int main(int argc, char *argv[])
       bool debug(false);
 
       options.add_options()("help,h", "Show this helpful message.")(
-        "dim", po::value<int64_t>(&dim)->required(),
-        "Dimension")("order", po::value<int64_t>(&order)->required(), "Order")(
-        "derivs", po::value<int64_t>(&n_max)->required(),
-        "Max number of derivs")("spin", po::value<int64_t>(&L_max)->required(),
-                                "Max number of spins")(
-        "kept-pole-orders",
+        "dim", po::value<int64_t>(&dim)->required(), "Dimension")(
+        "order", po::value<int64_t>(&order)->required(),
+        "Depth of recursion")(
+        "max-derivs", po::value<int64_t>(&n_max)->required(),
+        "Max number of derivs (n_max)")("max-spin",
+                                        po::value<int64_t>(&L_max)->required(),
+                                        "Maximum number of spins (L_max)")(
+        "poles",
         po::value<std::vector<int64_t>>(&kept_pole_orders)->required(),
         "List of pole orders to keep")(
         "delta-12", po::value<std::string>(&Delta_12)->required(), "Δ 12")(
