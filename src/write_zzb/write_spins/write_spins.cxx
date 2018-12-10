@@ -27,7 +27,8 @@ void write_spins(
   const int64_t &n_max, const int64_t &kept_pole_order, const int64_t &order,
   const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
     &shifted_blocks,
-  const size_t &num_threads, const size_t &thread_rank, Timer &thread_timer)
+  const size_t &num_threads, const size_t &thread_rank, const bool &debug,
+  Timer &thread_timer)
 {
   for(int64_t L = thread_rank + 1; L <= max_spin; L += num_threads)
     {
@@ -36,7 +37,10 @@ void write_spins(
          << "-delta34-" << Delta_34_string << "-L" << L << "-nmax" << n_max
          << "-keptPoleOrder" << kept_pole_order << "-order" << order << ".m";
       boost::filesystem::ofstream outfile(nmax_dir / ss.str());
-      std::cout << "Writing: " << (nmax_dir / ss.str()).string() << "\n";
+      if(debug)
+        {
+          std::cout << "Writing: " << (nmax_dir / ss.str()).string() << "\n";
+        }
       outfile.precision(precision);
       outfile << "{";
 
