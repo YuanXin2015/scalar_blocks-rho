@@ -30,7 +30,7 @@ void write_spins(
   const size_t &num_threads, const size_t &thread_rank, const bool &debug,
   Timer &thread_timer)
 {
-  for(int64_t L = thread_rank + 1; L <= max_spin; L += num_threads)
+  for(int64_t L = thread_rank; L <= max_spin; L += num_threads)
     {
       std::stringstream ss;
       ss << "/zzbDerivTable-d" << dim << "-delta12-" << Delta_12_string
