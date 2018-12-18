@@ -49,9 +49,8 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
     for(size_t m = n; m < derivs_around_rho.column_size; ++m)
       {
         const int64_t diff(m - n);
-        derivs_around_rho(n, m) = (boost::math::factorial<Bigfloat>(m)
-                                   / boost::math::factorial<Bigfloat>(diff))
-                                  * pow(r_crossing, diff);
+        derivs_around_rho(n, m)
+          = (factorial(m) / factorial(diff)) * pow(r_crossing, diff);
       }
 
   std::vector<Bigfloat> partial_polynomial(dot(derivs_around_rho, h_infinity));

@@ -1,4 +1,3 @@
-#include "Pochhammer.hxx"
 #include "../../../Residues.hxx"
 
 #include <numeric>
@@ -10,7 +9,7 @@ namespace
                  const Bigfloat &nu, const int64_t &n, const int64_t &L)
   {
     return -((pow(Bigfloat(4), n) * n)
-             / pow(boost::math::factorial<Bigfloat>(n), 2))
+             / pow(factorial(n), 2))
            * Pochhammer(0.5 * (1 - n + Delta_12), n)
            * Pochhammer(0.5 * (1 - n + Delta_34), n)
            * Pochhammer(2 * nu + L, n) / Pochhammer(nu + L, n);
@@ -25,7 +24,7 @@ namespace
              * Pochhammer(0.5 * (1 - k + L + Delta_12 + nu), k)
              * Pochhammer(0.5 * (1 - k + L - Delta_34 + nu), k)
              * Pochhammer(0.5 * (1 - k + L + Delta_34 + nu), k))
-           / (pow(boost::math::factorial<Bigfloat>(k), 2.0)
+           / (pow(factorial(k), 2.0)
               * Pochhammer(-k + L + nu, 2 * k)
               * Pochhammer(1 - k + L + nu, 2 * k));
   }
@@ -33,7 +32,7 @@ namespace
   Bigfloat gamma(const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                  const Bigfloat &nu, const int64_t &n, const int64_t &L)
   {
-    return -((pow(4, n) * n) / pow(boost::math::factorial<Bigfloat>(n), 2))
+    return -((pow(4, n) * n) / pow(factorial(n), 2))
            * Pochhammer(0.5 * (1 - n + Delta_12), n)
            * Pochhammer(0.5 * (1 - n + Delta_34), n) * Pochhammer(1 + L - n, n)
            / Pochhammer(1 + nu + L - n, n);

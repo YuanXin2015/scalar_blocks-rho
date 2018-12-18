@@ -41,7 +41,7 @@ void write_spins(
         {
           std::cout << "Writing: " << (nmax_dir / ss.str()).string() << "\n";
         }
-      outfile.precision(precision);
+      outfile.precision(boost::multiprecision::mpf_float::default_precision());
       outfile << "{";
 
       std::vector<boost::math::tools::polynomial<Bigfloat>> a_derivs(2 * n_max,

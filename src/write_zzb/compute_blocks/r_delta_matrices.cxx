@@ -13,7 +13,8 @@ r_delta_matrices(const std::vector<std::pair<int64_t, int64_t>> &derivs,
   std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>> result;
   for(auto &deriv : derivs)
     {
-      Matrix<boost::math::tools::polynomial<Bigfloat>> deriv_result(2*n_max,n_max);
+      Matrix<boost::math::tools::polynomial<Bigfloat>> deriv_result(2 * n_max,
+                                                                    n_max);
       for(int64_t num_r_derivs = 0; num_r_derivs <= deriv.first;
           ++num_r_derivs)
         {
@@ -21,9 +22,8 @@ r_delta_matrices(const std::vector<std::pair<int64_t, int64_t>> &derivs,
           boost::math::tools::polynomial<Bigfloat> delta_poly({0, 1});
           const int polynomial_degree(deriv.first - num_r_derivs);
           deriv_result(num_r_derivs, deriv.second)
-            = boost::math::binomial_coefficient<Bigfloat>(deriv.first,
-                                                          num_r_derivs)
-              * delta_term * pow(r_crossing, -polynomial_degree);
+            = binomial_coefficient(deriv.first, num_r_derivs) * delta_term
+              * pow(r_crossing, -polynomial_degree);
 
           for(int64_t degree = 1; degree <= polynomial_degree; ++degree)
             {

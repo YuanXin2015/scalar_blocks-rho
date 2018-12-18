@@ -7,7 +7,7 @@ namespace
 {
   Bigfloat alpha(const int64_t &n, const int64_t &p)
   {
-    return boost::math::factorial<Bigfloat>(n) * (alpha_series(p, n).at(n));
+    return factorial(n) * (alpha_series(p, n).at(n));
   }
 }
 
@@ -17,13 +17,12 @@ std::vector<Bigfloat> a_deriv_coefficients(const int64_t &n)
   result.reserve(n + 1);
   for(int64_t k = 0; k <= n; ++k)
     {
-      Bigfloat prefactor((pow(2, -n) / boost::math::factorial<Bigfloat>(k))
-                         * pow(rho(Bigfloat(0.5)),k));
+      Bigfloat prefactor((pow(2, -n) / factorial(k))
+                         * pow(rho(Bigfloat(0.5)), k));
       Bigfloat sum(0);
       for(int64_t j = 0; j <= k; ++j)
         {
-          sum += ((k - j) % 2 == 0 ? 1 : -1)
-                 * boost::math::binomial_coefficient<Bigfloat>(k, j)
+          sum += ((k - j) % 2 == 0 ? 1 : -1) * binomial_coefficient(k, j)
                  * alpha(n, 2 * j);
         }
       result.emplace_back(prefactor * sum);

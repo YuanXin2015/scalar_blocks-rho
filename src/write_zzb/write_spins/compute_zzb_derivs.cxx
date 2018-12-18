@@ -25,14 +25,10 @@ compute_zzb_derivs(
                 {
                   result[j][k]
                     += ab_derivs.at(n).at(j + k - 2 * n) * pow(-1, j - m)
-                       * boost::math::factorial<Bigfloat>(j)
-                       * boost::math::factorial<Bigfloat>(k)
-                       * boost::math::factorial<Bigfloat>(2 * n)
-                       / (boost::math::factorial<Bigfloat>(j - m)
-                          * boost::math::factorial<Bigfloat>(m)
-                          * boost::math::factorial<Bigfloat>(j + k - m - 2 * n)
-                          * boost::math::factorial<Bigfloat>(n)
-                          * boost::math::factorial<Bigfloat>(-j + m + 2 * n));
+                       * factorial(j) * factorial(k) * factorial(2 * n)
+                       / (factorial(j - m) * factorial(m)
+                          * factorial(j + k - m - 2 * n) * factorial(n)
+                          * factorial(-j + m + 2 * n));
                 }
             }
     }
