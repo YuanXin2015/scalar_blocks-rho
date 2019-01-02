@@ -5,6 +5,7 @@
 #include <boost/math/tools/polynomial.hpp>
 
 #include <vector>
+#include <set>
 
 std::vector<Bigfloat> a_deriv_coefficients(const int64_t &n);
 
@@ -23,15 +24,18 @@ compute_zzb_derivs(
 void write_spins(
   const boost::filesystem::path &nmax_dir, const int64_t &dim,
   const std::string &Delta_12_string, const std::string &Delta_34_string,
-  const int64_t &max_spin, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
+  const std::set<int64_t> &spins, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
   const int64_t &n_max, const int64_t &kept_pole_order, const int64_t &order,
   const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
     &shifted_blocks,
   const size_t &num_threads, const size_t &thread_rank, const bool &debug,
   Timer &thread_timer)
 {
-  for(int64_t L = thread_rank; L <= max_spin; L += num_threads)
+  auto spin(spins.begin());
+  std::advance(spin,std::min(spins.size(),thread_rank));
+  while(spin!=spins.end())
     {
+      const int64_t L(*spin);
       std::stringstream ss;
       ss << "/zzbDerivTable-d" << dim << "-delta12-" << Delta_12_string
          << "-delta34-" << Delta_34_string << "-L" << L << "-nmax" << n_max
@@ -101,6 +105,10 @@ void write_spins(
             {
               outfile << "}\n";
             }
+        }
+      for(size_t n=0; n<num_threads && spin!=spins.end(); ++n)
+        {
+          ++spin;
         }
     }
   thread_timer.stop();

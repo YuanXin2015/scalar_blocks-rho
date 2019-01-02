@@ -8,9 +8,13 @@
 
 namespace po = boost::program_options;
 
+std::pair<std::set<int64_t>, int64_t>
+parse_spin_ranges(const std::string &spin_ranges_string);
+
 void write_zzb(const boost::filesystem::path &directory, const int64_t &dim,
                const std::string &Delta_12, const std::string &Delta_34,
-               const int64_t &L_max, const int64_t &n_max,
+               const std::pair<std::set<int64_t>, int64_t> &spins,
+               const int64_t &n_max,
                const std::vector<int64_t> &kept_pole_orders,
                const int64_t &order, const size_t &num_threads,
                const bool &debug, Timers &timers);
@@ -21,7 +25,8 @@ int main(int argc, char *argv[])
     {
       po::options_description options("Scalar Blocks options");
 
-      int64_t dim, order, n_max, L_max;
+      int64_t dim, order, n_max;
+      std::string spin_ranges_string;
       size_t num_threads;
       std::string Delta_12, Delta_34;
       size_t precision_base_2;
@@ -33,9 +38,10 @@ int main(int argc, char *argv[])
         "dim", po::value<int64_t>(&dim)->required(), "Dimension")(
         "order", po::value<int64_t>(&order)->required(), "Depth of recursion")(
         "max-derivs", po::value<int64_t>(&n_max)->required(),
-        "Max number of derivs (n_max)")("max-spin",
-                                        po::value<int64_t>(&L_max)->required(),
-                                        "Maximum number of spins (L_max)")(
+        "Max number of derivs (n_max)")(
+        "spin-ranges", po::value<std::string>(&spin_ranges_string)->required(),
+        "Comma separated list of ranges of spins to compute "
+        "(e.g.12-16,22,37-49)")(
         "poles",
         po::value<std::vector<int64_t>>(&kept_pole_orders)->required(),
         "List of pole orders to keep")(
@@ -70,9 +76,12 @@ int main(int argc, char *argv[])
       const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))),
         nu((dim - 2) / 2.0);
 
+      std::pair<std::set<int64_t>, int64_t> spins(
+        parse_spin_ranges(spin_ranges_string));
+
       Timers timers(debug);
       Timer &total_timer(timers.add_and_start("Total"));
-      write_zzb(output_directory, dim, Delta_12, Delta_34, L_max, n_max,
+      write_zzb(output_directory, dim, Delta_12, Delta_34, spins, n_max,
                 kept_pole_orders, order, num_threads, debug, timers);
       total_timer.stop();
       if(debug)
