@@ -41,7 +41,7 @@ int main(int argc, char *argv[])
         "Max number of derivs (n_max)")(
         "spin-ranges", po::value<std::string>(&spin_ranges_string)->required(),
         "Comma separated list of ranges of spins to compute "
-        "(e.g.12-16,22,37-49)")(
+        "(e.g. 12-16,22,37-49)")(
         "poles",
         po::value<std::vector<int64_t>>(&kept_pole_orders)->required(),
         "List of pole orders to keep")(
