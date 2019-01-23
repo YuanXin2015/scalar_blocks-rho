@@ -12,7 +12,8 @@ compute_zzb_derivs(
     2 * n_max);
   for(size_t j = 0; j < result.size(); ++j)
     {
-      result[j].resize(std::min(2 * n_max - j, j + 1), {0});
+      // Explicitly specify size_t to handle cases when size_t != uint64_t
+      result[j].resize(std::min<size_t>(2 * n_max - j, j + 1), {0});
 
       for(size_t k = 0; k < result[j].size(); ++k)
         for(size_t n = 0; n <= (j + k) / 2; ++n)
