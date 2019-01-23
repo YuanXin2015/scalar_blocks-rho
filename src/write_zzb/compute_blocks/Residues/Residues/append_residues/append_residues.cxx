@@ -85,20 +85,10 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
         }
     }
 
-  // std::cout << "append: " << L_iteration_max << " "
-  //           << L_begin << " "
-  //           << L_end << " "
-  //           << "\n";
-  
   for(int64_t L = L_begin; L < L_end; ++L)
     {
       Timer block_timer;
       const int64_t max_pole_order(std::min(order, L_max_recursion - L));
-
-      // std::cout << "max pole: " << L << " "
-      //           << recursion_level << " "
-      //           << max_pole_order << "\n";
-      
       residues.alpha.at(L).at(recursion_level).resize(max_pole_order, 0);
       residues.beta.at(L).at(recursion_level).resize(max_pole_order / 2, 0);
       residues.gamma.at(L)
