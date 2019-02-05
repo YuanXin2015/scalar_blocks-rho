@@ -41,6 +41,7 @@ void write_spins(
          << "-delta34-" << Delta_34_string << "-L" << L << "-nmax" << n_max
          << "-keptPoleOrder" << kept_pole_order << "-order" << order << ".m";
       boost::filesystem::ofstream outfile(nmax_dir / ss.str());
+      outfile << std::fixed;
       if(debug)
         {
           std::cout << "Writing: " << (nmax_dir / ss.str()).string() << "\n";
