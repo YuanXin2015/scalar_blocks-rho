@@ -41,7 +41,7 @@ On Caltech's central HPC cluster:
 
 On Debian Buster:
 
-    apt-get install libeigen3-dev libtrilinos-sacado-dev libboost-dev
+    apt-get install libeigen3-dev libtrilinos-sacado-dev libtrilinos-sacado-dev libtrilinos-kokkos-dev libtrilinos-teuchos-dev libboost-dev
 
 # Installation
 
@@ -76,11 +76,11 @@ On Debian Buster:
    
    On Yale's Grace cluster, a working commands is
 
-        ./waf configure --trilinos-dir=$HOME/project/trilinos_bin --boost-includes=$BOOST_INC_DIR --boost-libs=$BOOST_LIB_DIR
+        ./waf configure --trilinos-dir=$HOME/project/trilinos_bin
 
     On Caltech's central HPC cluster:
 
-        ./waf configure --trilinos-dir=$HOME/scalar_blocks/trilinos_bin --boost-includes=$BOOST_HOME/include --boost-libs=$BOOST_HOME/lib --eigen-incdir=/software/eigen-b3f3d4950030/
+        ./waf configure --trilinos-dir=$HOME/scalar_blocks/trilinos_bin --eigen-incdir=/software/eigen-b3f3d4950030/
 
     and on Debian buster, it is
 
