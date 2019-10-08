@@ -64,6 +64,8 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
         + " timings.size(): " + std::to_string(timings.size()));
     }
   
+  // Should think about start_time, end_time and current_time (below) as 
+  // numerators, with denominator num_threads.
   const uint64_t total_time(std::accumulate(
     timings.begin(), timings.begin() + L_iteration_max,
     int64_t(0)));
