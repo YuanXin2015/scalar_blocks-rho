@@ -37,7 +37,7 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
 
   // At the beginning, we have no data, so set all blocks to the same
   // cost.
-  std::vector<uint64_t> timings(L_max_recursion + 1, 1), new_timings(timings);
+  std::vector<uint64_t> timings(L_max_recursion, 1), new_timings(timings);
   for(int64_t recursion_level = 1; recursion_level <= order; ++recursion_level)
     {
       const std::string recursion_timer_name(

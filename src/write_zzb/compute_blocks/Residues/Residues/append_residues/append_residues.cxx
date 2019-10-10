@@ -54,7 +54,7 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
                      std::vector<uint64_t> &new_timings,
                      Timer &thread_timer)
 {
-  const int64_t L_iteration_max(L_max_recursion - recursion_level + 2);
+  const int64_t L_iteration_max(L_max_recursion - recursion_level + 1);
   if(L_iteration_max > static_cast<int64_t>(timings.size()))
     {
       throw std::runtime_error(
