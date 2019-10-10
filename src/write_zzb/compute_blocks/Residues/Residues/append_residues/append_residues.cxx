@@ -86,8 +86,8 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
           L_end = L;
         }
     }
-
-  for(int64_t L = L_begin; L < L_end; ++L)
+ 
+   for(int64_t L = L_begin; L < L_end; ++L)
     {
       Timer block_timer;
       const int64_t max_pole_order(std::min(order, L_max_recursion - L));

@@ -28,6 +28,7 @@ def build(bld):
                         'src/write_zzb/compute_blocks/compute_h_infinity.cxx',
                         'src/write_zzb/compute_blocks/Residues/Residues/Residues.cxx',
                         'src/write_zzb/compute_blocks/Residues/Residues/append_residues/append_residues.cxx',
+                        'src/write_zzb/compute_blocks/Residues/Residues/append_residues/append_residues_even_d.cxx',
                         'src/write_zzb/compute_blocks/Residues/Residues/append_residues/h_dot.cxx',
                         'src/write_zzb/shift_blocks/shift_blocks.cxx',
                         'src/write_zzb/shift_blocks/cb_poles.cxx',
@@ -38,6 +39,12 @@ def build(bld):
                 cxxflags=default_flags,
                 use=use_packages
                 )
-                
-                        
-    
+
+    bld.program(source=['src/test-progs/test_append_residues_even_d.cxx',
+                        'src/write_zzb/compute_blocks/Residues/Residues/append_residues/append_residues.cxx',
+                        'src/write_zzb/compute_blocks/Residues/Residues/append_residues/append_residues_even_d.cxx',
+                        'src/write_zzb/compute_blocks/Residues/Residues/append_residues/h_dot.cxx'],
+                target='test_append_residues_even_d',
+                cxxflags=default_flags,
+                use=use_packages
+                )

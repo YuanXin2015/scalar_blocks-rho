@@ -5,6 +5,7 @@ The purpose of the update is to
 - Allow `--dim=2` and `--dim=4` option values
 - While at it, allow `--dim=<non-integer>` values
 - Update help and .md files to give better mathematical and technical details
+- Remove dependence on Trilinos?
 
 # Allowing even dimensions `d=2` and `d=4`
 
