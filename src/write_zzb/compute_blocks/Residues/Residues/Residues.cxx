@@ -12,16 +12,13 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
                      const std::vector<uint64_t> &timings, Residues &residues,
                      std::vector<uint64_t> &new_timings, Timer &thread_timer);
 
-
-void append_residues_even_d(const std::vector<Bigfloat> &h_infinity,
-                     const int64_t &order, const uint64_t &nu,
-                     const Bigfloat &Delta_12, const Bigfloat &Delta_34,
-                     const int64_t &L_max_recursion,
-                     const int64_t &recursion_level, const size_t &num_threads,
-                     const size_t &thread_rank,
-                     const std::vector<uint64_t> &timings, Residues &residues,
-                     std::vector<uint64_t> &new_timings,
-                     Timer &thread_timer);
+void append_residues_even_d(
+  const std::vector<Bigfloat> &h_infinity, const int64_t &order,
+  const uint64_t &nu, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
+  const int64_t &L_max_recursion, const int64_t &recursion_level,
+  const size_t &num_threads, const size_t &thread_rank,
+  const std::vector<uint64_t> &timings, Residues &residues,
+  std::vector<uint64_t> &new_timings, Timer &thread_timer);
 
 Residues::Residues(std::vector<Bigfloat> &h_infinity,
                    const int64_t &L_max_recursion, const int64_t &order,
@@ -84,7 +81,7 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
     }
 }
 
-//Constructor for even-dimensional case
+// Constructor for even-dimensional case
 Residues::Residues(std::vector<Bigfloat> &h_infinity,
                    const int64_t &L_max_recursion, const int64_t &order,
                    const uint64_t &nu, const Bigfloat &Delta_12,
@@ -99,9 +96,9 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
     {
       alpha[L].resize(order + 1);
       if(nu > 1)
-      {
-        beta[L].resize(order + 1);
-      }
+        {
+          beta[L].resize(order + 1);
+        }
       gamma[L].resize(order + 1);
       alpha2[L].resize(order + 1);
 
@@ -110,18 +107,20 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
         std::min<size_t>(order, L_max_recursion - L));
       alpha[L][0].resize(max_pole_order, 0);
       if(nu > 1)
-      {
-        beta[L][0].resize(std::min(max_pole_order / 2, size_t(nu) - 1), 0);
-      }
-      // For third family k=1...2L+2nu except k=J+1...J+2nu-1. 
+        {
+          beta[L][0].resize(std::min(max_pole_order / 2, size_t(nu) - 1), 0);
+        }
+      // For third family k=1...2L+2nu except k=J+1...J+2nu-1.
       // For these excluded values we will simply keep the entries as 0.
       gamma[L][0].resize(std::min(max_pole_order, 2 * L + 2 * size_t(nu)), 0);
-      alpha2[L][0].resize(std::max((int64_t(max_pole_order) - 2 * int64_t(nu+L)) / 2, int64_t(0)), 0);
+      alpha2[L][0].resize(
+        std::max((int64_t(max_pole_order) - 2 * int64_t(nu + L)) / 2,
+                 int64_t(0)),
+        0);
     }
 
   // At the beginning, we have no data, so set all blocks to the same
   // cost.
-  // std::vector<uint64_t> timings(L_max_recursion + 1, 1), new_timings(timings);
   std::vector<uint64_t> timings(L_max_recursion, 1), new_timings(timings);
   for(int64_t recursion_level = 1; recursion_level <= order; ++recursion_level)
     {
@@ -143,11 +142,12 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
           Timer &thread_timer(timers.add_and_start(
             recursion_timer_name + ".thread_" + std::to_string(thread_rank)));
 
-          threads.emplace_back(
-            append_residues_even_d, std::cref(h_infinity), order, std::cref(nu),
-            std::cref(Delta_12), std::cref(Delta_34), L_max_recursion,
-            recursion_level, num_threads, thread_rank, std::cref(timings),
-            std::ref(*this), std::ref(new_timings), std::ref(thread_timer));
+          threads.emplace_back(append_residues_even_d, std::cref(h_infinity),
+                               order, std::cref(nu), std::cref(Delta_12),
+                               std::cref(Delta_34), L_max_recursion,
+                               recursion_level, num_threads, thread_rank,
+                               std::cref(timings), std::ref(*this),
+                               std::ref(new_timings), std::ref(thread_timer));
         }
       for(auto &thread : threads)
         {

@@ -2,3 +2,5 @@
 *.pyc
 .*waf*
 build
+.vscode
+output
