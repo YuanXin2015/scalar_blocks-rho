@@ -2,6 +2,7 @@
 
 #include <list>
 #include <thread>
+#include <iostream> //Debug
 
 void append_residues(const std::vector<Bigfloat> &h_infinity,
                      const int64_t &order, const Bigfloat &nu,
@@ -14,7 +15,7 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
 
 void append_residues_even_d(
   const std::vector<Bigfloat> &h_infinity, const int64_t &order,
-  const uint64_t &nu, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
+  const int64_t &nu, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
   const int64_t &L_max_recursion, const int64_t &recursion_level,
   const size_t &num_threads, const size_t &thread_rank,
   const std::vector<uint64_t> &timings, Residues &residues,
@@ -95,10 +96,7 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
   for(size_t L = 0; L < alpha.size(); ++L)
     {
       alpha[L].resize(order + 1);
-      if(nu > 1)
-        {
-          beta[L].resize(order + 1);
-        }
+      beta[L].resize(order + 1);
       gamma[L].resize(order + 1);
       alpha2[L].resize(order + 1);
 
@@ -110,6 +108,10 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
         {
           beta[L][0].resize(std::min(max_pole_order / 2, size_t(nu) - 1), 0);
         }
+      else
+        {
+          beta[L][0].resize(0);
+        }
       // For third family k=1...2L+2nu except k=J+1...J+2nu-1.
       // For these excluded values we will simply keep the entries as 0.
       gamma[L][0].resize(std::min(max_pole_order, 2 * L + 2 * size_t(nu)), 0);
@@ -118,6 +120,8 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
                  int64_t(0)),
         0);
     }
+  
+  std::cout << "Initialized the arrays" << std::endl;//Debug
 
   // At the beginning, we have no data, so set all blocks to the same
   // cost.

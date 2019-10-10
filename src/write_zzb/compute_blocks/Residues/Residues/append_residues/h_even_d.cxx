@@ -1,16 +1,22 @@
 #include "../../../Residues.hxx"
 #include "../../../dot.hxx"
+#include <iostream> //Debug
 
 Bigfloat
 h_val_even_d(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
              const int64_t &nu, const int64_t &recursion_level,
              const int64_t &rL, const Bigfloat &rDelta, const int64_t &rShift)
 {
+  // std::cout << "==> h_val_even_d with" << std::endl;//Debug
+  // std::cout << "    recursion_level: " << recursion_level << std::endl;//Debug
+  // std::cout << "    rL             : " << rL << std::endl;//Debug
+  // std::cout << "    rShift         : " << rShift << std::endl;//Debug
+
   std::vector<Bigfloat> alpha_delta(
     residues.alpha.at(rL).at(recursion_level - rShift).size()),
     beta_delta(residues.beta.at(rL).at(recursion_level - rShift).size()),
     gamma_delta(residues.gamma.at(rL).at(recursion_level - rShift).size()),
-    alpha2_delta(residues.gamma.at(rL).at(recursion_level - rShift).size());
+    alpha2_delta(residues.alpha2.at(rL).at(recursion_level - rShift).size());
 
   for(int64_t n = 0; n < static_cast<int64_t>(alpha_delta.size()); ++n)
     {
@@ -42,11 +48,16 @@ h_der_even_d(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
              const int64_t &nu, const int64_t &recursion_level,
              const int64_t &rL, const Bigfloat &rDelta, const int64_t &rShift)
 {
+  // std::cout << "==> h_der_even_d with" << std::endl;//Debug
+  // std::cout << "    recursion_level: " << recursion_level << std::endl;//Debug
+  // std::cout << "    rL             : " << rL << std::endl;//Debug
+  // std::cout << "    rShift         : " << rShift << std::endl;//Debug
+
   std::vector<Bigfloat> alpha_delta(
     residues.alpha.at(rL).at(recursion_level - rShift).size()),
     beta_delta(residues.beta.at(rL).at(recursion_level - rShift).size()),
     gamma_delta(residues.gamma.at(rL).at(recursion_level - rShift).size()),
-    alpha2_delta(residues.gamma.at(rL).at(recursion_level - rShift).size());
+    alpha2_delta(residues.alpha2.at(rL).at(recursion_level - rShift).size());
 
   for(int64_t n = 0; n < static_cast<int64_t>(alpha_delta.size()); ++n)
     {
@@ -78,14 +89,18 @@ h_reg_even_d(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
              const int64_t &nu, const int64_t &recursion_level,
              const int64_t &rL, const int64_t &rDeltaI, const int64_t &rShift)
 {
+  // std::cout << "==> h_reg_even_d with" << std::endl;//Debug
+  // std::cout << "    recursion_level: " << recursion_level << std::endl;//Debug
+  // std::cout << "    rL             : " << rL << std::endl;//Debug
+  // std::cout << "    rShift         : " << rShift << std::endl;//Debug
+
   std::vector<Bigfloat> alpha_delta(
     residues.alpha.at(rL).at(recursion_level - rShift).size()),
     beta_delta(residues.beta.at(rL).at(recursion_level - rShift).size()),
     gamma_delta(residues.gamma.at(rL).at(recursion_level - rShift).size()),
-    alpha2_delta(residues.gamma.at(rL).at(recursion_level - rShift).size());
+    alpha2_delta(residues.alpha2.at(rL).at(recursion_level - rShift).size());
 
   Bigfloat rDelta(rDeltaI);
-
   for(int64_t n = 0; n < static_cast<int64_t>(alpha_delta.size()); ++n)
     {
       if(rDeltaI == 1 - rL - (n + 1))
