@@ -1,4 +1,5 @@
 #include "../../Bigfloat.hxx"
+#include "../../Dimension/Dimension.hxx"
 
 #include <boost/math/tools/polynomial.hpp>
 
@@ -21,7 +22,7 @@ namespace
 
 std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
 compute_ab_derivs(
-  const int64_t &dim, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
+  const Bigfloat &dim, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
   const int64_t &n_max, const boost::math::tools::polynomial<Bigfloat> &lambda,
   const std::vector<boost::math::tools::polynomial<Bigfloat>> &a_derivs)
 {

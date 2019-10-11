@@ -6,7 +6,9 @@
 struct Dimension
 {
   Bigfloat nu;
-  int64_t nu_int;
+  int64_t nu_int, dim_int;
   bool even;
+  bool integer;
+  std::string str;
   Dimension(const std::string &);
 };

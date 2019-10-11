@@ -14,6 +14,7 @@ def build(bld):
     # Main executable
     bld.program(source=['src/main.cxx',
                         'src/parse_spin_ranges.cxx',
+                        'src/Dimension/Dimension.cxx',
                         'src/mn_deriv_set.cxx',
                         'src/write_zzb/write_zzb.cxx',
                         'src/write_zzb/write_spins/compute_ab_derivs.cxx',

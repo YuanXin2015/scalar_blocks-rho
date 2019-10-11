@@ -1,9 +1,9 @@
 #include "Dimension.hxx"
 
-Dimension::Dimension(const std::string &dimstring) : even(false)
+Dimension::Dimension(const std::string &dimstring)
+    : even(false), integer(false), str(dimstring)
 {
   Bigfloat dim;
-  int64_t dim_int;
 
   try
     {
@@ -19,7 +19,8 @@ Dimension::Dimension(const std::string &dimstring) : even(false)
   try
     {
       dim_int = std::stoi(dimstring);
-      if(dim_int % 2 == 0 && dim == Bigfloat(dim_int))
+      integer = dim == Bigfloat(dim_int);
+      if(dim_int % 2 == 0 && integer)
         {
           even = true;
           nu_int = (dim_int - 2) / 2;
