@@ -2,16 +2,26 @@
 
 The purpose of the update is to
 
-- Allow `--dim=2` and `--dim=4` option values
+- Allow `--dim=<even-integer>` option values
 - While at it, allow `--dim=<non-integer>` values
 - Update help and .md files to give better mathematical and technical details
-- Remove dependence on Trilinos?
 
-# Allowing even dimensions `d=2` and `d=4`
+# Allowing fractional and detecting even integer dimensions
+
+The original version of the code accepts only integer dimensions by using 
+`boost`'s option parser. I changed the code so that it asks for `std::string` 
+from the option parser, and then parses it into `Dimension` structure. This
+structure contains information on whether dimension is integer, even, and 
+holds the Bigfloat value for `nu`, as well as integer values `nu_int` and `dim_int`
+when they are available.
+
+# Allowing even dimensions
 
 The main part of the recursion algorithm is hidden in the constructor 
-of `Residues`. The easiest thing to do is to spit the constructor into two 
-functions, for even dimensions and for generic dimensions.
+of `Residues`. I have created an overload which takes `int64_t nu` and 
+uses the appropriate new code for even dimension. This also required 
+adding some new fields into `Residues`. The meaning of the pre-existing
+fields in even dimensional case is also different.
 
 `Residues` are only used in `compute_blocks`, where they are constructed and 
 then `fill_result` is applied to them. Fill result produces something which 
