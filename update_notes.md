@@ -12,7 +12,7 @@ The original version of the code accepts only integer dimensions by using
 `boost`'s option parser. I changed the code so that it asks for `std::string` 
 from the option parser, and then parses it into `Dimension` structure. This
 structure contains information on whether dimension is integer, even, and 
-holds the Bigfloat value for `nu`, as well as integer values `nu_int` and `dim_int`
+holds the `Bigfloat` value for `nu`, as well as integer values `nu_int` and `dim_int`
 when they are available.
 
 # Allowing even dimensions

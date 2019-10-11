@@ -3,10 +3,21 @@
 #include "../../Delta_Fraction.hxx"
 #include "../../../Timers.hxx"
 
+// std::vector<Delta_Fraction> restore_r_delta(
+//   const std::vector<Bigfloat> &partial_polynomial,
+//   const std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>>
+//     &partial_residues,
+//   const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
+//     &r_delta,
+//   const std::vector<std::pair<int64_t, int64_t>> &derivs);
+
 std::vector<Delta_Fraction> restore_r_delta(
   const std::vector<Bigfloat> &partial_polynomial,
   const std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>>
     &partial_residues,
+  const std::vector<
+    std::pair<Bigfloat, std::vector<std::pair<Bigfloat, Bigfloat>>>>
+    &partial_double_residues,
   const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
     &r_delta,
   const std::vector<std::pair<int64_t, int64_t>> &derivs);
@@ -24,6 +35,9 @@ void fill_result(
   for(int64_t L = thread_rank; L <= L_max; L += num_threads)
     {
       std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>> partial_residues;
+      std::vector<
+        std::pair<Bigfloat, std::vector<std::pair<Bigfloat, Bigfloat>>>>
+        double_partial_residues(0);
 
       for(int64_t o = 0;
           o < static_cast<int64_t>(residues.alpha[L].front().size()); ++o)
@@ -74,7 +88,7 @@ void fill_result(
             }
         }
       result[L] = restore_r_delta(partial_polynomial, partial_residues,
-                                  r_delta, derivs);
+                                  double_partial_residues, r_delta, derivs);
     }
   thread_timer.stop();
 }
