@@ -42,6 +42,7 @@ def build(bld):
                 )
 
     bld.program(source=['src/test-progs/test_append_residues_even_d.cxx',
+                        'src/Dimension/Dimension.cxx',
                         'src/write_zzb/compute_blocks/compute_h_infinity.cxx',
                         'src/write_zzb/compute_blocks/Residues/Residues/Residues.cxx',
                         'src/write_zzb/compute_blocks/Residues/Residues/append_residues/append_residues.cxx',

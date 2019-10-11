@@ -3,6 +3,7 @@
 #include "../Bigfloat.hxx"
 #include "../write_zzb/compute_blocks/Residues.hxx"
 #include "../Timers.hxx"
+#include "../Dimension/Dimension.hxx"
 
 std::vector<Bigfloat>
 compute_h_infinity(const Bigfloat &nu, const Bigfloat &Delta_12,
@@ -21,6 +22,13 @@ std::ostream &operator<<(std::ostream &os, std::vector<T> val)
       os << val.at(val.size() - 1);
     }
   os << "}";
+  return os;
+}
+
+std::ostream &operator<<(std::ostream &os, Dimension dim)
+{
+  os << "Dimension(nu=" << dim.nu << ", nu_int=" << dim.nu_int
+     << ", even=" << dim.even << ")";
   return os;
 }
 
@@ -45,55 +53,20 @@ int main(int argc, char *argv[])
   int64_t order(20);
   int64_t nu(2);
 
-  std::vector<Bigfloat> h_infinity(
-    compute_h_infinity(nu, Delta_12, Delta_34, 60));
+  Dimension dim1("3");
+  std::cout << dim1 << std::endl;
 
-  std::cout << "Running Residues" << std::endl;
+  Dimension dim2("4");
+  std::cout << dim2 << std::endl;
 
-  Residues residues(h_infinity, Lmax + order, order, nu, Delta_12, Delta_34, 1,
-                    "", timers);
+  Dimension dim3("4.123");
+  std::cout << dim3 << std::endl;
 
-  std::cout << "Finished Residues" << std::endl;
+  Dimension dim5("8.000");
+  std::cout << dim5 << std::endl;
 
-  Bigfloat Delta_test("0.78273458");
-  std::vector<std::vector<Bigfloat>> coefficients(Lmax + 1);
-
-  for(int64_t L = 0; L <= Lmax; L++)
-  {
-    coefficients.at(L).resize(order+1);
-    for(int64_t r = 0; r <= order; r++)
-      {
-        coefficients.at(L).at(r)
-          = h_val_even_d(h_infinity, residues, nu, r, L, Delta_test, 0);
-      }
-  }
-
-  std::cout << coefficients << std::endl;
-
-  // std::cout << residues.alpha << std::endl;
-  // std::cout << residues.alpha2 << std::endl;
-  // std::cout << residues.beta << std::endl;
-  // std::cout << residues.gamma << std::endl;
-
-  // std::cin.get();
-
-  // Lmax = 20;
-  // order = 60;
-  // nu = 1;
-
-  // Residues residues2(h_infinity, Lmax + order, order, nu, Delta_12,
-  // Delta_34, 4,
-  //                   "", timers);
-
-  // std::cin.get();
-
-  // Lmax = 20;
-  // order = 60;
-  // nu = 3;
-
-  // Residues residues3(h_infinity, Lmax + order, order, nu, Delta_12,
-  // Delta_34, 4,
-  //                   "", timers);
+  Dimension dim4(".11");
+  std::cout << dim4 << std::endl;
 
   return 0;
 }
