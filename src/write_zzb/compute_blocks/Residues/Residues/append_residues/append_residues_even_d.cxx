@@ -61,7 +61,7 @@ namespace
   Bigfloat a11(const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                const int64_t &nu, const int64_t &k, const int64_t &L)
   {
-    return pow(Bigfloat(4), k) * k * Pochhammer(L + k + nu, nu)
+    return -pow(Bigfloat(4), k) * k * Pochhammer(L + k + nu, nu)
            * Pochhammer((1 - k + Delta_12) / 2, k)
            * Pochhammer((1 - k + Delta_34) / 2, k)
            / (pow(factorial(k), 2) * Pochhammer(L + nu, nu));
@@ -119,7 +119,7 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
   //   .at(recursion_level)
   //   .resize(std::min(max_pole_order, L), 0);
 
-  std::cout << "Running single spin L=" << L << std::endl; // Debug
+  // std::cout << "Running single spin L=" << L << std::endl; // Debug
 
   residues.alpha.at(L).at(recursion_level).resize(max_pole_order, 0);
   if(nu > 1)
@@ -137,9 +137,9 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
     .at(recursion_level)
     .resize(std::max((max_pole_order - 2 * nu + L) / 2, int64_t(0)), 0);
 
-  std::cout << "  Initialized arrays" << std::endl; // Debug
+  // std::cout << "  Initialized arrays" << std::endl; // Debug
 
-  std::cout << "  Doing family 1" << std::endl; // Debug
+  // std::cout << "  Doing family 1" << std::endl; // Debug
 
   for(int64_t k = 1; k <= max_pole_order && k <= recursion_level; ++k)
     {
@@ -147,14 +147,14 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
       int64_t rDelta(1 - L);
       Bigfloat ra11(a11(Delta_12, Delta_34, nu, k, L));
 
-      std::cout << "    ra11" << std::endl; // Debug
+      // std::cout << "    ra11" << std::endl; // Debug
 
       residues.alpha.at(L).at(recursion_level).at(k - 1)
         = ra11
           * h_reg_even_d(h_infinity, residues, nu, recursion_level, rL, rDelta,
                          rShift);
 
-      std::cout << "    ra12" << std::endl; // Debug
+      // std::cout << "    ra12" << std::endl; // Debug
 
       rShift = 2 * nu + 2 * L + k;
       rDelta = 1 + 2 * nu + L;
@@ -167,7 +167,7 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
                               rDelta, rShift);
         }
 
-      std::cout << "    ra13 & ra14" << std::endl; // Debug
+      // std::cout << "    ra13 & ra14" << std::endl; // Debug
 
       rShift = 2 * nu + 2 * L + 2 * k;
       rL = L;
@@ -189,7 +189,7 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
         }
     }
 
-  std::cout << "Doing family 3" << std::endl; // Debug
+  // std::cout << "Doing family 3" << std::endl; // Debug
 
   for(int64_t k = 1;
       k <= max_pole_order && k <= recursion_level && k <= 2 * L + 2 * nu; ++k)
@@ -217,7 +217,7 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
                          rShift);
     }
 
-  std::cout << "Doing family 2" << std::endl; // Debug
+//  std::cout << "Doing family 2" << std::endl; // Debug
 
   if(nu > 1)
     {
