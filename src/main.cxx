@@ -11,8 +11,9 @@ namespace po = boost::program_options;
 std::pair<std::set<int64_t>, int64_t>
 parse_spin_ranges(const std::string &spin_ranges_string);
 
-void write_zzb(const boost::filesystem::path &directory, const int64_t &dim,
-               const std::string &Delta_12, const std::string &Delta_34,
+void write_zzb(const boost::filesystem::path &directory,
+               const std::string &dim_string, const std::string &Delta_12,
+               const std::string &Delta_34,
                const std::pair<std::set<int64_t>, int64_t> &spins,
                const int64_t &n_max,
                const std::vector<int64_t> &kept_pole_orders,
@@ -28,14 +29,14 @@ int main(int argc, char *argv[])
       int64_t dim, order, n_max;
       std::string spin_ranges_string;
       size_t num_threads;
-      std::string Delta_12, Delta_34;
+      std::string Delta_12, Delta_34, dim_string;
       size_t precision_base_2;
       boost::filesystem::path output_directory;
       std::vector<int64_t> kept_pole_orders;
       bool debug(false);
 
       options.add_options()("help,h", "Show this helpful message.")(
-        "dim", po::value<int64_t>(&dim)->required(), "Dimension")(
+        "dim", po::value<std::string>(&dim_string)->required(), "Dimension")(
         "order", po::value<int64_t>(&order)->required(), "Depth of recursion")(
         "max-derivs", po::value<int64_t>(&n_max)->required(),
         "Max number of derivs (n_max)")(
@@ -73,15 +74,14 @@ int main(int argc, char *argv[])
 
       boost::multiprecision::mpf_float::default_precision(precision_base_10);
 
-      const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2))),
-        nu((dim - 2) / 2.0);
+      const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2)));
 
       std::pair<std::set<int64_t>, int64_t> spins(
         parse_spin_ranges(spin_ranges_string));
 
       Timers timers(debug);
       Timer &total_timer(timers.add_and_start("Total"));
-      write_zzb(output_directory, dim, Delta_12, Delta_34, spins, n_max,
+      write_zzb(output_directory, dim_string, Delta_12, Delta_34, spins, n_max,
                 kept_pole_orders, order, num_threads, debug, timers);
       total_timer.stop();
       if(debug)

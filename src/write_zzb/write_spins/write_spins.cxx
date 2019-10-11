@@ -11,7 +11,7 @@ std::vector<Bigfloat> a_deriv_coefficients(const int64_t &n);
 
 std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
 compute_ab_derivs(
-  const int64_t &dim, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
+  const Bigfloat &dim, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
   const int64_t &n_max, const boost::math::tools::polynomial<Bigfloat> &lambda,
   const std::vector<boost::math::tools::polynomial<Bigfloat>> &a_derivs);
 
@@ -22,22 +22,23 @@ compute_zzb_derivs(
   const int64_t &n_max);
 
 void write_spins(
-  const boost::filesystem::path &nmax_dir, const int64_t &dim,
-  const std::string &Delta_12_string, const std::string &Delta_34_string,
-  const std::set<int64_t> &spins, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
-  const int64_t &n_max, const int64_t &kept_pole_order, const int64_t &order,
+  const boost::filesystem::path &nmax_dir, const std::string &dim_string,
+  const Bigfloat &dim, const std::string &Delta_12_string,
+  const std::string &Delta_34_string, const std::set<int64_t> &spins,
+  const Bigfloat &Delta_12, const Bigfloat &Delta_34, const int64_t &n_max,
+  const int64_t &kept_pole_order, const int64_t &order,
   const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
     &shifted_blocks,
   const size_t &num_threads, const size_t &thread_rank, const bool &debug,
   Timer &thread_timer)
 {
   auto spin(spins.begin());
-  std::advance(spin,std::min(spins.size(),thread_rank));
-  while(spin!=spins.end())
+  std::advance(spin, std::min(spins.size(), thread_rank));
+  while(spin != spins.end())
     {
       const int64_t L(*spin);
       std::stringstream ss;
-      ss << "/zzbDerivTable-d" << dim << "-delta12-" << Delta_12_string
+      ss << "/zzbDerivTable-d" << dim_string << "-delta12-" << Delta_12_string
          << "-delta34-" << Delta_34_string << "-L" << L << "-nmax" << n_max
          << "-keptPoleOrder" << kept_pole_order << "-order" << order << ".m";
       boost::filesystem::ofstream outfile(nmax_dir / ss.str());
@@ -107,7 +108,7 @@ void write_spins(
               outfile << "}\n";
             }
         }
-      for(size_t n=0; n<num_threads && spin!=spins.end(); ++n)
+      for(size_t n = 0; n < num_threads && spin != spins.end(); ++n)
         {
           ++spin;
         }
