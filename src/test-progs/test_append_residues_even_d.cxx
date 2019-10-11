@@ -12,8 +12,11 @@ std::vector<Bigfloat>
 compute_h_infinity(const Bigfloat &nu, const Bigfloat &Delta_12,
                    const Bigfloat &Delta_34, const int64_t &order);
 
+template <typename T1, typename T2>
+std::ostream &operator<<(std::ostream &os, const std::pair<T1, T2> &p);
+
 template <typename T>
-std::ostream &operator<<(std::ostream &os, std::vector<T> val)
+std::ostream &operator<<(std::ostream &os, const std::vector<T> &val)
 {
   os << "{";
   for(size_t a = 0; a + 1 < val.size(); ++a)
@@ -25,6 +28,13 @@ std::ostream &operator<<(std::ostream &os, std::vector<T> val)
       os << val.at(val.size() - 1);
     }
   os << "}";
+  return os;
+}
+
+template <typename T1, typename T2>
+std::ostream &operator<<(std::ostream &os, const std::pair<T1, T2> &p)
+{
+  os << "{" << p.first << ", " << p.second << "}";
   return os;
 }
 
@@ -57,7 +67,7 @@ void fill_result_even_d(
 int main(int argc, char *argv[])
 {
   Bigfloat::default_precision(100);
-  std::cout.precision(15);
+  std::cout.precision(30);
   std::cout << std::fixed;
 
   Timers timers(true);
@@ -68,7 +78,7 @@ int main(int argc, char *argv[])
   int64_t Lmax(10);
   int64_t order(20);
   int64_t n_max = 5;
-  int64_t nu(2);
+  int64_t nu(0);
 
   std::vector<std::pair<int64_t, int64_t>> derivs;
   for(int64_t m = 0; m < 2 * n_max; ++m)
@@ -77,7 +87,7 @@ int main(int argc, char *argv[])
     }
 
   std::vector<Bigfloat> h_infinity(
-    compute_h_infinity(nu, Delta_12, Delta_34, 60));
+    compute_h_infinity(nu, Delta_12, Delta_34, order));
 
   std::cout << "Running Residues" << std::endl;
 
@@ -98,13 +108,20 @@ int main(int argc, char *argv[])
 
   std::vector<std::vector<Delta_Fraction>> result(Lmax + 1);
 
+  std::cout << "starting r_delta" << std::endl;
   std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>> r_delta(
     r_delta_matrices(derivs, r_crossing, n_max));
 
   Timer &timer(timers.add_and_start("fill_result_even_d"));
-
+  std::cout << "starting fill_result" << std::endl;
   fill_result_even_d(partial_polynomial, Lmax, nu, residues, derivs,
                      derivs_around_rho, r_delta, 1, 0, result, timer);
+
+  int64_t L(0);
+  int64_t n(5);
+  std::cout << "constantTerm" << nu*2+2 << " = " << result[L][n].polynomial << ";" << std::endl;
+  std::cout << "singlePoles" << nu*2+2 << " = " << result[L][n].residues << ";" << std::endl;
+  std::cout << "doublePoles" << nu*2+2 << " = " << result[L][n].double_residues << ";" << std::endl;
 
   // Bigfloat Delta_test("0.78273458");
   // std::vector<std::vector<Bigfloat>> coefficients(Lmax + 1);
