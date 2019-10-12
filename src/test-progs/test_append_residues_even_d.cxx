@@ -78,7 +78,7 @@ int main(int argc, char *argv[])
   int64_t Lmax(10);
   int64_t order(20);
   int64_t n_max = 5;
-  int64_t nu(0);
+  int64_t nu(2);
 
   std::vector<std::pair<int64_t, int64_t>> derivs;
   for(int64_t m = 0; m < 2 * n_max; ++m)
@@ -117,7 +117,7 @@ int main(int argc, char *argv[])
   fill_result_even_d(partial_polynomial, Lmax, nu, residues, derivs,
                      derivs_around_rho, r_delta, 1, 0, result, timer);
 
-  int64_t L(0);
+  int64_t L(5);
   int64_t n(5);
   std::cout << "constantTerm" << nu*2+2 << " = " << result[L][n].polynomial << ";" << std::endl;
   std::cout << "singlePoles" << nu*2+2 << " = " << result[L][n].residues << ";" << std::endl;

@@ -74,7 +74,7 @@ std::vector<Delta_Fraction> restore_r_delta(
           double_pole_products_back.emplace_back(
             first_qr.first + second_qr.first,
             std::make_pair(first_qr.second + third_qr.first,
-                           second_qr.second));
+                           third_qr.second));
         }
     }
 
