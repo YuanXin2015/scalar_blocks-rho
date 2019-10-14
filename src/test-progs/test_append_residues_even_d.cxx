@@ -119,9 +119,12 @@ int main(int argc, char *argv[])
 
   int64_t L(5);
   int64_t n(5);
-  std::cout << "constantTerm" << nu*2+2 << " = " << result[L][n].polynomial << ";" << std::endl;
-  std::cout << "singlePoles" << nu*2+2 << " = " << result[L][n].residues << ";" << std::endl;
-  std::cout << "doublePoles" << nu*2+2 << " = " << result[L][n].double_residues << ";" << std::endl;
+  std::cout << "constantTerm" << nu * 2 + 2 << " = " << result[L][n].polynomial
+            << ";" << std::endl;
+  std::cout << "singlePoles" << nu * 2 + 2 << " = " << result[L][n].residues
+            << ";" << std::endl;
+  std::cout << "doublePoles" << nu * 2 + 2 << " = "
+            << result[L][n].double_residues << ";" << std::endl;
 
   // Bigfloat Delta_test("0.78273458");
   // std::vector<std::vector<Bigfloat>> coefficients(Lmax + 1);

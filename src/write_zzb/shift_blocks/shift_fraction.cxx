@@ -13,9 +13,14 @@ shift_fraction(const Delta_Fraction &fraction, const Bigfloat &offset)
     }
 
   result.residues.reserve(fraction.residues.size());
+  result.double_residues.reserve(fraction.double_residues.size());
   for(auto &residue : fraction.residues)
     {
       result.residues.emplace_back(residue.first - offset, residue.second);
+    }
+  for(auto &residue : fraction.double_residues)
+    {
+      result.double_residues.emplace_back(residue.first - offset, residue.second);
     }
   return result;
 }

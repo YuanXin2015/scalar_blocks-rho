@@ -30,6 +30,7 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
     : alpha(L_max_recursion + 1), beta(L_max_recursion + 1),
       gamma(L_max_recursion + 1), alpha2(0)
 {
+  std::cout << "Processing generic-dimensional case" << std::endl;//Debug
   for(size_t L = 0; L < alpha.size(); ++L)
     {
       alpha[L].resize(order + 1);
@@ -93,6 +94,7 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
     : alpha(L_max_recursion + 1), beta(L_max_recursion + 1),
       gamma(L_max_recursion + 1), alpha2(L_max_recursion + 1)
 {
+  std::cout << "Processing even-dimensional case" << std::endl;//Debug
   for(size_t L = 0; L < alpha.size(); ++L)
     {
       alpha[L].resize(order + 1);
@@ -121,7 +123,6 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
         0);
     }
   
-  std::cout << "Initialized the arrays" << std::endl;//Debug
 
   // At the beginning, we have no data, so set all blocks to the same
   // cost.
