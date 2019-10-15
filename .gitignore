@@ -6,3 +6,8 @@ build
 *output
 *output_stable
 *output-2
+*.aux
+*.bbl
+*.blg
+*.log
+*.synctex.gz

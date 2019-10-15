@@ -2,6 +2,10 @@ C++ re-implementation of scalar blocks code.
 
 Installation instructions are detailed in [Install.md](Install.md).
 
+Mathematical details about the computed blocks are described in [Conventions.pdf](conventions/conventions.pdf).
+
+Some technical notes on the behavior of the program are collected in [Behavior.md](Behavior.md)
+
 Running the executable with the `--help` option should print out all
 of the options.  A simple example that uses 4 threads and should
 finish quickly is

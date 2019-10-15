@@ -10,7 +10,7 @@
 inline bool
 is_protected(const Bigfloat &p, const int64_t &L, const Bigfloat &nu)
 {
-  return p == (L == 0 ? -nu : Bigfloat(0));
+  return abs(p - (L == 0 ? -nu : Bigfloat(0))) < min(nu / 2, Bigfloat(0.2));
 }
 
 std::pair<std::vector<Bigfloat>, std::vector<Bigfloat>>
