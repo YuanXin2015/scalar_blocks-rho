@@ -28,7 +28,7 @@ shift_poles(
         {
           A(row, column) = pow(keep_double[(column - keep.size()) / 2], m);
           A(row, column + 1)
-            = -m * pow(keep_double[(column - keep.size()) / 2], m - 1);
+            = m * pow(keep_double[(column - keep.size()) / 2], m - 1);
         }
     }
   Eigen_Vector b(size);
@@ -44,7 +44,7 @@ shift_poles(
         {
           Bigfloat power = pow(pole.first, m - 1);
           b(row) += pole.second.first * pole.first * power;
-          b(row) += -m * pole.second.second * power;
+          b(row) += m * pole.second.second * power;
         }
     }
 

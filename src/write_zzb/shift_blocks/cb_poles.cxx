@@ -31,7 +31,7 @@ cb_poles(const Dimension &dim, const int64_t &L, const int64_t &order)
           else
             result.push_back(1 - L - k);
         }
-      for(int k = 1; 2 * k <= order && order <= dim.nu_int - 1; ++k)
+      for(int k = 1; 2 * k <= order && k <= dim.nu_int - 1; ++k)
         {
           result.push_back(1 + dim.nu - k);
         }

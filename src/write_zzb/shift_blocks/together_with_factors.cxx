@@ -65,15 +65,18 @@ boost::math::tools::polynomial<Bigfloat> together_with_factors(
           ++complement_factor)
         {
           complement *= boost::math::tools::polynomial<Bigfloat>(
-            {pow(all_kept_poles[complement_factor].first, 2),
-             -2 * all_kept_poles[complement_factor].first, 1});
+            {pow(all_kept_double_poles[complement_factor].first, 2),
+             -2 * all_kept_double_poles[complement_factor].first, 1});
         }
       sum += complement;
     }
   for(size_t index(0); index < all_kept_double_poles.size(); ++index)
     {
       boost::math::tools::polynomial<Bigfloat> complement(
-        all_kept_poles[index].second);
+        {-all_kept_double_poles[index].second.first
+             * all_kept_double_poles[index].first
+           + all_kept_double_poles[index].second.second,
+         all_kept_double_poles[index].second.first});
       for(size_t complement_factor(0);
           complement_factor < all_kept_poles.size(); ++complement_factor)
         {
@@ -87,8 +90,8 @@ boost::math::tools::polynomial<Bigfloat> together_with_factors(
           if(complement_factor != index)
             {
               complement *= boost::math::tools::polynomial<Bigfloat>(
-                {pow(all_kept_poles[complement_factor].first, 2),
-                 -2 * all_kept_poles[complement_factor].first, 1});
+                {pow(all_kept_double_poles[complement_factor].first, 2),
+                 -2 * all_kept_double_poles[complement_factor].first, 1});
             }
         }
       sum += complement;

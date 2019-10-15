@@ -3,5 +3,6 @@
 .*waf*
 build
 .vscode
-output
-output_stable
+*output
+*output_stable
+*output-2
