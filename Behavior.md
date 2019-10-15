@@ -1,4 +1,4 @@
-* Technical details about behavior of `scalar_blocks`
+# Technical details about behavior of `scalar_blocks`
 
 - All non-integer input parameters are interpreted as exact values in base 10. 
   I.e. `0.1234` is interpreted as `0.1234000...`. 

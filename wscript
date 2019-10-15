@@ -42,20 +42,3 @@ def build(bld):
                 cxxflags=default_flags,
                 use=use_packages
                 )
-
-    bld.program(source=['src/test-progs/test_append_residues_even_d.cxx',
-                        'src/Dimension/Dimension.cxx',
-                        'src/write_zzb/compute_blocks/compute_h_infinity.cxx',
-                        'src/write_zzb/compute_blocks/Residues/Residues/Residues.cxx',
-                        'src/write_zzb/compute_blocks/Residues/Residues/append_residues/append_residues.cxx',
-                        'src/write_zzb/compute_blocks/Residues/Residues/append_residues/append_residues_even_d.cxx',
-                        'src/write_zzb/compute_blocks/Residues/Residues/append_residues/h_dot.cxx',
-                        'src/write_zzb/compute_blocks/Residues/Residues/append_residues/h_even_d.cxx',
-                        'src/write_zzb/compute_blocks/fill_result/fill_result.cxx',
-                        'src/write_zzb/compute_blocks/fill_result/fill_result_even_d.cxx',
-                        'src/write_zzb/compute_blocks/fill_result/restore_r_delta.cxx',
-                        'src/write_zzb/compute_blocks/r_delta_matrices.cxx'],
-                target='test_append_residues_even_d',
-                cxxflags=default_flags,
-                use=use_packages
-                )

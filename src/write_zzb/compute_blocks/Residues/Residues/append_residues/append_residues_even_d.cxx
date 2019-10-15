@@ -2,7 +2,6 @@
 
 #include <numeric>
 #include <thread>
-#include <iostream> //Debug
 
 namespace
 {
@@ -96,7 +95,7 @@ h_val_even_d(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
              const int64_t &rL, const Bigfloat &rDelta, const int64_t &rShift);
 
 Bigfloat
-h_der_even_d(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
+h_der_even_d(const Residues &residues,
              const int64_t &nu, const int64_t &recursion_level,
              const int64_t &rL, const Bigfloat &rDelta, const int64_t &rShift);
 
@@ -119,7 +118,6 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
   //   .at(recursion_level)
   //   .resize(std::min(max_pole_order, L), 0);
 
-  // std::cout << "Running single spin L=" << L << std::endl; // Debug
 
   residues.alpha.at(L).at(recursion_level).resize(max_pole_order, 0);
   if(nu > 1)
@@ -137,24 +135,19 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
     .at(recursion_level)
     .resize(std::max((max_pole_order - 2 * nu + L) / 2, int64_t(0)), 0);
 
-  // std::cout << "  Initialized arrays" << std::endl; // Debug
-
-  // std::cout << "  Doing family 1" << std::endl; // Debug
-
+ 
   for(int64_t k = 1; k <= max_pole_order && k <= recursion_level; ++k)
     {
       int64_t rShift(k), rL(L + k);
       int64_t rDelta(1 - L);
       Bigfloat ra11(a11(Delta_12, Delta_34, nu, k, L));
 
-      // std::cout << "    ra11" << std::endl; // Debug
 
       residues.alpha.at(L).at(recursion_level).at(k - 1)
         = ra11
           * h_reg_even_d(h_infinity, residues, nu, recursion_level, rL, rDelta,
                          rShift);
 
-      // std::cout << "    ra12" << std::endl; // Debug
 
       rShift = 2 * nu + 2 * L + k;
       rDelta = 1 + 2 * nu + L;
@@ -167,7 +160,6 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
                               rDelta, rShift);
         }
 
-      // std::cout << "    ra13 & ra14" << std::endl; // Debug
 
       rShift = 2 * nu + 2 * L + 2 * k;
       rL = L;
@@ -182,14 +174,13 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
           residues.alpha.at(L).at(recursion_level).at(k - 1)
             += ra13 * block
                - ra14
-                   * h_der_even_d(h_infinity, residues, nu, recursion_level,
+                   * h_der_even_d(residues, nu, recursion_level,
                                   rL, rDelta, rShift);
 
           residues.alpha2.at(L).at(recursion_level).at(k - 1) = ra14 * block;
         }
     }
 
-  // std::cout << "Doing family 3" << std::endl; // Debug
 
   for(int64_t k = 1;
       k <= max_pole_order && k <= recursion_level && k <= 2 * L + 2 * nu; ++k)
@@ -217,7 +208,6 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
                          rShift);
     }
 
-//  std::cout << "Doing family 2" << std::endl; // Debug
 
   if(nu > 1)
     {

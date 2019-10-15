@@ -8,7 +8,6 @@
 #include <list>
 #include <set>
 #include <thread>
-#include <iostream> //Debug
 
 std::vector<std::vector<Delta_Fraction>>
 compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
@@ -51,10 +50,6 @@ void write_zzb(const boost::filesystem::path &output_dir, const Dimension &dim,
     compute_blocks(derivs, spins.second, dim, Delta_12, Delta_34, n_max, order,
                    num_threads, "compute_blocks.", timers));
   compute_blocks_timer.stop();
-
-  std::cout << "I am done with compute blocks, am not responsible for what "
-               "happens next!"
-            << std::endl;
 
   create_directories(output_dir);
 
