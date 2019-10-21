@@ -67,6 +67,15 @@ where $m+n\leq \Lambda = 2 n_{max}-1$ and $m\geq n$. Here $n_{max}$ is the param
 P^{\De_{12},\De_{34}}_{J,\kappa,N;m,n}(x)=P^{\De_{12},\De_{34}}_{J,\kappa,N;n,m}(x).
 \ee
 
+When \verb|--output_ab| is set, then the output file contains 
+\begin{center}
+	\verb|{..., abDeriv[m,n] -> ..., ...}|
+\end{center} 
+and instead of $\ptl_z^m\ptl_{\bar z}^n$ the code outputs $\ptl_a^m \ptl_b^n$ derivatives with $m+2n\leq 2n_{max}-1$, where
+\be
+	a=z+\bar z,\quad b=(z-\bar z)^2.
+\ee
+
 \section{Approximation details}
 
 The code computes the blocks using the following procedure. First, the $r$-expansion of the blocks on the diagonal $z=\bar z$ is computed, up to order $N$ which is supplied by the user through parameter \verb|--order|. This expansion is then used to determine
