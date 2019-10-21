@@ -27,7 +27,7 @@ void write_spins(
   const boost::filesystem::path &output_dir, const Dimension &dim,
   const std::string &Delta_12_string, const std::string &Delta_34_string,
   const std::set<int64_t> &spins, const Bigfloat &Delta_12,
-  const Bigfloat &Delta_34, const int64_t &n_max,
+  const Bigfloat &Delta_34, const int64_t &n_max, const bool &output_ab,
   const int64_t &kept_pole_order, const int64_t &order,
   const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
     &shifted_blocks,
@@ -38,7 +38,7 @@ void write_zzb(const boost::filesystem::path &output_dir, const Dimension &dim,
                const std::string &Delta_12_string,
                const std::string &Delta_34_string,
                const std::pair<std::set<int64_t>, int64_t> &spins,
-               const int64_t &n_max,
+               const int64_t &n_max, const bool &output_ab,
                const std::vector<int64_t> &kept_pole_orders,
                const int64_t &order, const size_t &num_threads,
                const bool &debug, Timers &timers)
@@ -62,12 +62,10 @@ void write_zzb(const boost::filesystem::path &output_dir, const Dimension &dim,
       const std::string shift_timer_name(kept_pole_timer_name + ".shift");
       Timer &shift_timer(timers.add_and_start(shift_timer_name));
 
-
       std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
         shifted_blocks(shift_blocks(blocks, dim, kept_pole_order, num_threads,
                                     shift_timer_name + ".", timers));
       shift_timer.stop();
-
 
       std::list<std::thread> threads;
       for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
@@ -78,8 +76,8 @@ void write_zzb(const boost::filesystem::path &output_dir, const Dimension &dim,
             write_spins, std::cref(output_dir), dim,
             std::cref(Delta_12_string), std::cref(Delta_34_string),
             spins.first, std::cref(Delta_12), std::cref(Delta_34), n_max,
-            kept_pole_order, order, std::cref(shifted_blocks), num_threads,
-            thread_rank, debug, std::ref(thread_timer));
+            output_ab, kept_pole_order, order, std::cref(shifted_blocks),
+            num_threads, thread_rank, debug, std::ref(thread_timer));
         }
       for(auto &thread : threads)
         {

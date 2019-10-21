@@ -22,11 +22,14 @@ compute_zzb_derivs(
     &ab_derivs,
   const int64_t &n_max);
 
+std::pair<std::vector<Bigfloat>, std::vector<Bigfloat>>
+cb_poles(const Dimension &dim, const int64_t &L, const int64_t &order);
+
 void write_spins(
   const boost::filesystem::path &nmax_dir, const Dimension &dim,
   const std::string &Delta_12_string, const std::string &Delta_34_string,
   const std::set<int64_t> &spins, const Bigfloat &Delta_12,
-  const Bigfloat &Delta_34, const int64_t &n_max,
+  const Bigfloat &Delta_34, const int64_t &n_max, const bool &output_ab,
   const int64_t &kept_pole_order, const int64_t &order,
   const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
     &shifted_blocks,
@@ -39,8 +42,13 @@ void write_spins(
     {
       const int64_t L(*spin);
       std::stringstream ss;
-      ss << "/zzbDerivTable-d" << dim.str << "-delta12-" << Delta_12_string
-         << "-delta34-" << Delta_34_string << "-L" << L << "-nmax" << n_max
+      if(!output_ab)
+        ss << "/zzbDerivTable-d";
+      else
+        ss << "/abDerivTable-d";
+
+      ss << dim.str << "-delta12-" << Delta_12_string << "-delta34-"
+         << Delta_34_string << "-L" << L << "-nmax" << n_max
          << "-keptPoleOrder" << kept_pole_order << "-order" << order << ".m";
       boost::filesystem::ofstream outfile(nmax_dir / ss.str());
       outfile << std::fixed;
@@ -73,40 +81,97 @@ void write_spins(
         ab_derivs(compute_ab_derivs(2 * dim.nu + 2, Delta_12, Delta_34, n_max,
                                     lambda, a_derivs));
 
-      std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
-        zzb_derivs(compute_zzb_derivs(ab_derivs, n_max));
-
-      for(size_t z = 0; z < zzb_derivs.size(); ++z)
+      if(!output_ab)
         {
-          for(size_t zb = 0; zb < zzb_derivs.at(z).size(); ++zb)
-            {
-              outfile << "zzbDeriv[" << z << "," << zb << "] -> ";
+          std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
+            zzb_derivs(compute_zzb_derivs(ab_derivs, n_max));
 
-              for(size_t power = 0; power < zzb_derivs.at(z).at(zb).size();
-                  ++power)
+          for(size_t z = 0; z < zzb_derivs.size(); ++z)
+            {
+              for(size_t zb = 0; zb < zzb_derivs.at(z).size(); ++zb)
                 {
-                  outfile << zzb_derivs.at(z).at(zb)[power];
-                  if(power != 0)
+                  outfile << "zzbDeriv[" << z << "," << zb << "] -> ";
+
+                  for(size_t power = 0; power < zzb_derivs.at(z).at(zb).size();
+                      ++power)
                     {
-                      outfile << "*x^" << power;
+                      outfile << zzb_derivs.at(z).at(zb)[power];
+                      if(power != 0)
+                        {
+                          outfile << "*x^" << power;
+                        }
+                      if(power + 1 != zzb_derivs.at(z).at(zb).size())
+                        {
+                          outfile << "\n   + ";
+                        }
                     }
-                  if(power + 1 != zzb_derivs.at(z).at(zb).size())
+                  if(zb + 1 != zzb_derivs.at(z).size())
                     {
-                      outfile << "\n   + ";
+                      outfile << ",\n ";
                     }
                 }
-              if(zb + 1 != zzb_derivs.at(z).size())
+              if(z + 1 != zzb_derivs.size())
                 {
                   outfile << ",\n ";
                 }
+              else
+                {
+                  outfile << "}\n";
+                }
             }
-          if(z + 1 != zzb_derivs.size())
+        }
+      else
+        {
+          // We use max_degree, because the a,b derivatives contain
+          // spurious leading x^n powers with coefficients that are pure
+          // numerical error. Since we can compute the degree of the
+          // polynomial, we can safely truncate them. In z,zb case this is not
+          // an issue since the polynomials happen to have the correct degree.
+          // This happens because at intermediate stages b derivatives produce
+          // extra 2 powers of x, whereas in the end a and b derivatives both
+          // produce only 1 power (since is a smooth function of b at b=0).
+          // This leads to cancellations which result in these spurious leading
+          // powers.
+          //
+          // Maybe we should clean these powers up at the stage where we
+          // compute them...
+          auto poles = cb_poles(dim, L, kept_pole_order);
+          int64_t max_degree = poles.first.size() + 2 * poles.second.size();
+
+          for(size_t b = 0; b < ab_derivs.size(); ++b)
             {
-              outfile << ",\n ";
-            }
-          else
-            {
-              outfile << "}\n";
+              for(size_t a = 0; a < ab_derivs.at(b).size(); ++a)
+                {
+                  outfile << "abDeriv[" << a << "," << b << "] -> ";
+
+                  for(size_t power = 0; power < ab_derivs.at(b).at(a).size()
+                                        && power <= max_degree + a + b;
+                      ++power)
+                    {
+                      outfile << ab_derivs.at(b).at(a)[power];
+                      if(power != 0)
+                        {
+                          outfile << "*x^" << power;
+                        }
+                      if(power + 1 != ab_derivs.at(b).at(a).size()
+                         && power != max_degree + a + b)
+                        {
+                          outfile << "\n   + ";
+                        }
+                    }
+                  if(a + 1 != ab_derivs.at(b).size())
+                    {
+                      outfile << ",\n ";
+                    }
+                }
+              if(b + 1 != ab_derivs.size())
+                {
+                  outfile << ",\n ";
+                }
+              else
+                {
+                  outfile << "}\n";
+                }
             }
         }
       for(size_t n = 0; n < num_threads && spin != spins.end(); ++n)

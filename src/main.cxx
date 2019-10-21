@@ -15,7 +15,7 @@ parse_spin_ranges(const std::string &spin_ranges_string);
 void write_zzb(const boost::filesystem::path &directory, const Dimension &dim,
                const std::string &Delta_12, const std::string &Delta_34,
                const std::pair<std::set<int64_t>, int64_t> &spins,
-               const int64_t &n_max,
+               const int64_t &n_max, const bool &output_ab,
                const std::vector<int64_t> &kept_pole_orders,
                const int64_t &order, const size_t &num_threads,
                const bool &debug, Timers &timers);
@@ -34,12 +34,15 @@ int main(int argc, char *argv[])
       boost::filesystem::path output_directory;
       std::vector<int64_t> kept_pole_orders;
       bool debug(false);
+      bool output_ab(false);
 
       options.add_options()("help,h", "Show this helpful message.")(
         "dim", po::value<std::string>(&dimstring)->required(), "Dimension")(
         "order", po::value<int64_t>(&order)->required(), "Depth of recursion")(
         "max-derivs", po::value<int64_t>(&n_max)->required(),
         "Max number of derivs (n_max)")(
+        "output-ab", po::bool_switch(&output_ab), "Output a,b derivatvies "
+        "instead of z,zb derivatives.")(
         "spin-ranges", po::value<std::string>(&spin_ranges_string)->required(),
         "Comma separated list of ranges of spins to compute "
         "(e.g. 12-16,22,37-49)")(
@@ -84,7 +87,7 @@ int main(int argc, char *argv[])
       Timers timers(debug);
       Timer &total_timer(timers.add_and_start("Total"));
       write_zzb(output_directory, dim, Delta_12, Delta_34, spins, n_max,
-                kept_pole_orders, order, num_threads, debug, timers);
+                output_ab, kept_pole_orders, order, num_threads, debug, timers);
       total_timer.stop();
       if(debug)
         {
