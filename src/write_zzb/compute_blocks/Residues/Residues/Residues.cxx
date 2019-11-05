@@ -52,14 +52,6 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
         timer_prefix + "recursion_" + std::to_string(recursion_level));
       Timer &recursion_timer(timers.add_and_start(recursion_timer_name));
 
-      // Timer &thread_timer(
-      //   timers.add_and_start(recursion_timer_name + ".thread_0"));
-      // append_residues(h_infinity, order, nu, Delta_12, Delta_34,
-      //                 L_max_recursion, recursion_level,
-      //                 // num_threads, thread_rank,
-      //                 1, 0,
-      //                 timings, *this, new_timings, thread_timer);
-
       std::list<std::thread> threads;
       for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
         {
@@ -119,7 +111,6 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
                  int64_t(0)),
         0);
     }
-  
 
   // At the beginning, we have no data, so set all blocks to the same
   // cost.
@@ -129,14 +120,6 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
       const std::string recursion_timer_name(
         timer_prefix + "recursion_" + std::to_string(recursion_level));
       Timer &recursion_timer(timers.add_and_start(recursion_timer_name));
-
-      // Timer &thread_timer(
-      //   timers.add_and_start(recursion_timer_name + ".thread_0"));
-      // append_residues(h_infinity, order, nu, Delta_12, Delta_34,
-      //                 L_max_recursion, recursion_level,
-      //                 // num_threads, thread_rank,
-      //                 1, 0,
-      //                 timings, *this, new_timings, thread_timer);
 
       std::list<std::thread> threads;
       for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
