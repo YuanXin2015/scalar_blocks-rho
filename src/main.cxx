@@ -69,6 +69,10 @@ int main(int argc, char *argv[])
         }
       po::notify(variables_map);
 
+      if(sizeof(void*) == 4)
+        {
+          precision_base_2 = (precision_base_2 / 32) * 32;
+        }
       const size_t precision_base_10(
         boost::multiprecision::detail::digits2_2_10(precision_base_2));
 
