@@ -111,12 +111,6 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
                          const int64_t &L)
 {
   const int64_t max_pole_order(std::min(order, L_max_recursion - L));
-  // residues.alpha.at(L).at(recursion_level).resize(max_pole_order, 0);
-  // residues.beta.at(L).at(recursion_level).resize(max_pole_order / 2, 0);
-  // residues.gamma.at(L)
-  //   .at(recursion_level)
-  //   .resize(std::min(max_pole_order, L), 0);
-
   residues.alpha.at(L).at(recursion_level).resize(max_pole_order, 0);
   if(nu > 1)
     {
