@@ -85,17 +85,21 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
       Timer &thread_timer(timers.add_and_start(result_timer_name + ".thread_"
                                                + std::to_string(thread_rank)));
       if(dim.even)
-      threads.emplace_back(fill_result_even_d, std::cref(partial_polynomial), L_max,
-                           std::cref(dim.nu_int), std::cref(residues),
-                           std::cref(derivs), std::cref(derivs_around_rho),
-                           std::cref(r_delta), num_threads, thread_rank,
-                           std::ref(result), std::ref(thread_timer));
+        {
+          threads.emplace_back(
+            fill_result_even_d, std::cref(partial_polynomial), L_max,
+            std::cref(dim.nu_int), std::cref(residues), std::cref(derivs),
+            std::cref(derivs_around_rho), std::cref(r_delta), num_threads,
+            thread_rank, std::ref(result), std::ref(thread_timer));
+        }
       else
-      threads.emplace_back(fill_result, std::cref(partial_polynomial), L_max,
-                           std::cref(dim.nu), std::cref(residues),
-                           std::cref(derivs), std::cref(derivs_around_rho),
-                           std::cref(r_delta), num_threads, thread_rank,
-                           std::ref(result), std::ref(thread_timer));
+        {
+          threads.emplace_back(fill_result, std::cref(partial_polynomial),
+                               L_max, std::cref(dim.nu), std::cref(residues),
+                               std::cref(derivs), std::cref(derivs_around_rho),
+                               std::cref(r_delta), num_threads, thread_rank,
+                               std::ref(result), std::ref(thread_timer));
+        }
     }
   for(auto &thread : threads)
     {

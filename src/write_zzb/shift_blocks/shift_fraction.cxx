@@ -20,7 +20,8 @@ shift_fraction(const Delta_Fraction &fraction, const Bigfloat &offset)
     }
   for(auto &residue : fraction.double_residues)
     {
-      result.double_residues.emplace_back(residue.first - offset, residue.second);
+      result.double_residues.emplace_back(residue.first - offset,
+                                          residue.second);
     }
   return result;
 }

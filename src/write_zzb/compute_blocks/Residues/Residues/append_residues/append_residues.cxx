@@ -8,8 +8,7 @@ namespace
   Bigfloat alpha(const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                  const Bigfloat &nu, const int64_t &n, const int64_t &L)
   {
-    return -((pow(Bigfloat(4), n) * n)
-             / pow(factorial(n), 2))
+    return -((pow(Bigfloat(4), n) * n) / pow(factorial(n), 2))
            * Pochhammer(0.5 * (1 - n + Delta_12), n)
            * Pochhammer(0.5 * (1 - n + Delta_34), n)
            * Pochhammer(2 * nu + L, n) / Pochhammer(nu + L, n);
@@ -24,8 +23,7 @@ namespace
              * Pochhammer(0.5 * (1 - k + L + Delta_12 + nu), k)
              * Pochhammer(0.5 * (1 - k + L - Delta_34 + nu), k)
              * Pochhammer(0.5 * (1 - k + L + Delta_34 + nu), k))
-           / (pow(factorial(k), 2.0)
-              * Pochhammer(-k + L + nu, 2 * k)
+           / (pow(factorial(k), 2.0) * Pochhammer(-k + L + nu, 2 * k)
               * Pochhammer(1 - k + L + nu, 2 * k));
   }
 
@@ -51,8 +49,7 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
                      const int64_t &recursion_level, const size_t &num_threads,
                      const size_t &thread_rank,
                      const std::vector<uint64_t> &timings, Residues &residues,
-                     std::vector<uint64_t> &new_timings,
-                     Timer &thread_timer)
+                     std::vector<uint64_t> &new_timings, Timer &thread_timer)
 {
   const int64_t L_iteration_max(L_max_recursion - recursion_level + 1);
   if(L_iteration_max > static_cast<int64_t>(timings.size()))
@@ -63,12 +60,11 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
         + std::to_string(L_iteration_max)
         + " timings.size(): " + std::to_string(timings.size()));
     }
-  
-  // Should think about start_time, end_time and current_time (below) as 
+
+  // Should think about start_time, end_time and current_time (below) as
   // numerators, with denominator num_threads.
   const uint64_t total_time(std::accumulate(
-    timings.begin(), timings.begin() + L_iteration_max,
-    int64_t(0)));
+    timings.begin(), timings.begin() + L_iteration_max, int64_t(0)));
   uint64_t start_time(thread_rank * total_time),
     end_time((thread_rank + 1) * total_time);
 

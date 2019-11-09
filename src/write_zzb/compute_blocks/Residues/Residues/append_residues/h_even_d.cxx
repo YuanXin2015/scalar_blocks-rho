@@ -40,10 +40,9 @@ h_val_even_d(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
                gamma_delta);
 }
 
-Bigfloat
-h_der_even_d(const Residues &residues,
-             const int64_t &nu, const int64_t &recursion_level,
-             const int64_t &rL, const Bigfloat &rDelta, const int64_t &rShift)
+Bigfloat h_der_even_d(const Residues &residues, const int64_t &nu,
+                      const int64_t &recursion_level, const int64_t &rL,
+                      const Bigfloat &rDelta, const int64_t &rShift)
 {
   std::vector<Bigfloat> alpha_delta(
     residues.alpha.at(rL).at(recursion_level - rShift).size()),

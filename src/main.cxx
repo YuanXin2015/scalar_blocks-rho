@@ -40,9 +40,10 @@ int main(int argc, char *argv[])
         "dim", po::value<std::string>(&dimstring)->required(), "Dimension")(
         "order", po::value<int64_t>(&order)->required(), "Depth of recursion")(
         "max-derivs", po::value<int64_t>(&n_max)->required(),
-        "Max number of derivs (n_max)")(
-        "output-ab", po::bool_switch(&output_ab), "Output a,b derivatvies "
-        "instead of z,zb derivatives.")(
+        "Max number of derivs (n_max)")("output-ab",
+                                        po::bool_switch(&output_ab),
+                                        "Output a,b derivatvies "
+                                        "instead of z,zb derivatives.")(
         "spin-ranges", po::value<std::string>(&spin_ranges_string)->required(),
         "Comma separated list of ranges of spins to compute "
         "(e.g. 12-16,22,37-49)")(
@@ -87,7 +88,8 @@ int main(int argc, char *argv[])
       Timers timers(debug);
       Timer &total_timer(timers.add_and_start("Total"));
       write_zzb(output_directory, dim, Delta_12, Delta_34, spins, n_max,
-                output_ab, kept_pole_orders, order, num_threads, debug, timers);
+                output_ab, kept_pole_orders, order, num_threads, debug,
+                timers);
       total_timer.stop();
       if(debug)
         {
