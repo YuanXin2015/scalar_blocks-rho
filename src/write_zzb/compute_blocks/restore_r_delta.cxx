@@ -1,9 +1,5 @@
-#include "../dot.hxx"
-#include "../Matrix.hxx"
-#include "../../Delta_Fraction.hxx"
-
-#include <vector>
-#include <utility>
+#include "dot.hxx"
+#include "../Delta_Fraction.hxx"
 
 std::vector<Delta_Fraction> restore_r_delta(
   const std::vector<Bigfloat> &partial_polynomial,

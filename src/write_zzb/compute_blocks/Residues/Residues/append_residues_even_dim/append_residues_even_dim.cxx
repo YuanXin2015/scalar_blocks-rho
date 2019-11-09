@@ -89,19 +89,19 @@ namespace
   }
 }
 
-Bigfloat
-h_val_even_d(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
-             const int64_t &nu, const int64_t &recursion_level,
-             const int64_t &rL, const Bigfloat &rDelta, const int64_t &rShift);
+Bigfloat h_val_even_dim(const std::vector<Bigfloat> &h_infinity,
+                        const Residues &residues, const int64_t &nu,
+                        const int64_t &recursion_level, const int64_t &rL,
+                        const Bigfloat &rDelta, const int64_t &rShift);
 
-Bigfloat h_der_even_d(const Residues &residues, const int64_t &nu,
-                      const int64_t &recursion_level, const int64_t &rL,
-                      const Bigfloat &rDelta, const int64_t &rShift);
+Bigfloat h_der_even_dim(const Residues &residues, const int64_t &nu,
+                        const int64_t &recursion_level, const int64_t &rL,
+                        const Bigfloat &rDelta, const int64_t &rShift);
 
-Bigfloat
-h_reg_even_d(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
-             const int64_t &nu, const int64_t &recursion_level,
-             const int64_t &rL, const int64_t &rDelta, const int64_t &rShift);
+Bigfloat h_reg_even_dim(const std::vector<Bigfloat> &h_infinity,
+                        const Residues &residues, const int64_t &nu,
+                        const int64_t &recursion_level, const int64_t &rL,
+                        const int64_t &rDelta, const int64_t &rShift);
 
 void process_single_spin(const std::vector<Bigfloat> &h_infinity,
                          const int64_t &order, const int64_t &nu,
@@ -135,8 +135,8 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
 
       residues.alpha.at(L).at(recursion_level).at(k - 1)
         = ra11
-          * h_reg_even_d(h_infinity, residues, nu, recursion_level, rL, rDelta,
-                         rShift);
+          * h_reg_even_dim(h_infinity, residues, nu, recursion_level, rL,
+                           rDelta, rShift);
 
       rShift = 2 * nu + 2 * L + k;
       rDelta = 1 + 2 * nu + L;
@@ -145,8 +145,8 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
           Bigfloat ra12(a12(Delta_12, Delta_34, nu, k, L));
           residues.alpha.at(L).at(recursion_level).at(k - 1)
             += ra12
-               * h_reg_even_d(h_infinity, residues, nu, recursion_level, rL,
-                              rDelta, rShift);
+               * h_reg_even_dim(h_infinity, residues, nu, recursion_level, rL,
+                                rDelta, rShift);
         }
 
       rShift = 2 * nu + 2 * L + 2 * k;
@@ -154,16 +154,16 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
       rDelta = 1 + 2 * nu + L + k;
       if(rShift <= max_pole_order && rShift <= recursion_level)
         {
-          Bigfloat block(h_val_even_d(h_infinity, residues, nu,
-                                      recursion_level, rL, rDelta, rShift));
+          Bigfloat block(h_val_even_dim(h_infinity, residues, nu,
+                                        recursion_level, rL, rDelta, rShift));
           Bigfloat ra14 = a14(Delta_12, Delta_34, nu, k, L);
           Bigfloat ra13 = a13(Delta_12, Delta_34, nu, k, L);
 
           residues.alpha.at(L).at(recursion_level).at(k - 1)
             += ra13 * block
                - ra14
-                   * h_der_even_d(residues, nu, recursion_level, rL, rDelta,
-                                  rShift);
+                   * h_der_even_dim(residues, nu, recursion_level, rL, rDelta,
+                                    rShift);
 
           residues.alpha2.at(L).at(recursion_level).at(k - 1) = ra14 * block;
         }
@@ -191,8 +191,8 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
 
       residues.gamma.at(L).at(recursion_level).at(k - 1)
         = ra3
-          * h_val_even_d(h_infinity, residues, nu, recursion_level, rL, rDelta,
-                         rShift);
+          * h_val_even_dim(h_infinity, residues, nu, recursion_level, rL,
+                           rDelta, rShift);
     }
 
   if(nu > 1)
@@ -206,13 +206,13 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
 
           residues.beta.at(L).at(recursion_level).at(k - 1)
             = ra2
-              * h_val_even_d(h_infinity, residues, nu, recursion_level, rL,
-                             rDelta, rShift);
+              * h_val_even_dim(h_infinity, residues, nu, recursion_level, rL,
+                               rDelta, rShift);
         }
     }
 }
 
-void append_residues_even_d(
+void append_residues_even_dim(
   const std::vector<Bigfloat> &h_infinity, const int64_t &order,
   const int64_t &nu, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
   const int64_t &L_max_recursion, const int64_t &recursion_level,

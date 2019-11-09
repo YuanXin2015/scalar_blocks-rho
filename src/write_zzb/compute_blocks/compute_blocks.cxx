@@ -26,7 +26,7 @@ void fill_result(
   const size_t &num_threads, const size_t &thread_rank,
   std::vector<std::vector<Delta_Fraction>> &result, Timer &thread_timer);
 
-void fill_result_even_d(
+void fill_result_even_dim(
   const std::vector<Bigfloat> &partial_polynomial, const int64_t &L_max,
   const int64_t &nu, const Residues &residues,
   const std::vector<std::pair<int64_t, int64_t>> &derivs,
@@ -87,7 +87,7 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
       if(dim.even)
         {
           threads.emplace_back(
-            fill_result_even_d, std::cref(partial_polynomial), L_max,
+            fill_result_even_dim, std::cref(partial_polynomial), L_max,
             std::cref(dim.nu_int), std::cref(residues), std::cref(derivs),
             std::cref(derivs_around_rho), std::cref(r_delta), num_threads,
             thread_rank, std::ref(result), std::ref(thread_timer));

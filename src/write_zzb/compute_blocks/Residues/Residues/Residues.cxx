@@ -12,7 +12,7 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
                      const std::vector<uint64_t> &timings, Residues &residues,
                      std::vector<uint64_t> &new_timings, Timer &thread_timer);
 
-void append_residues_even_d(
+void append_residues_even_dim(
   const std::vector<Bigfloat> &h_infinity, const int64_t &order,
   const int64_t &nu, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
   const int64_t &L_max_recursion, const int64_t &recursion_level,
@@ -127,7 +127,7 @@ Residues::Residues(std::vector<Bigfloat> &h_infinity,
           Timer &thread_timer(timers.add_and_start(
             recursion_timer_name + ".thread_" + std::to_string(thread_rank)));
 
-          threads.emplace_back(append_residues_even_d, std::cref(h_infinity),
+          threads.emplace_back(append_residues_even_dim, std::cref(h_infinity),
                                order, std::cref(nu), std::cref(Delta_12),
                                std::cref(Delta_34), L_max_recursion,
                                recursion_level, num_threads, thread_rank,
