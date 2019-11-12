@@ -4,13 +4,14 @@
 
 #include <list>
 #include <thread>
+#include <limits>
 
-// need to check that this works for fractional dimenions...
 inline bool
 is_protected(const Bigfloat &p, const int64_t &L, const Bigfloat &nu)
 {
-  // FIXME: This feels so wrong.  It definitely requires more explanation.
-  return abs(p - (L == 0 ? -nu : Bigfloat(0))) <= min(nu / 2, Bigfloat(0.2));
+  // 100 seems big enough to account for any rounding errors
+  return boost::multiprecision::abs(p - (L == 0 ? -nu : Bigfloat(0)))
+         <= std::numeric_limits<Bigfloat>::epsilon() * 100;
 }
 
 std::pair<std::vector<Bigfloat>, std::vector<Bigfloat>>
