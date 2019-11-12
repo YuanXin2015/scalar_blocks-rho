@@ -89,6 +89,7 @@ namespace
   }
 }
 
+// FIXME: What does val, der, and reg mean?
 Bigfloat h_val_even_dim(const std::vector<Bigfloat> &h_infinity,
                         const Residues &residues, const int64_t &nu,
                         const int64_t &recursion_level, const int64_t &rL,
