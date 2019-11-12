@@ -3,7 +3,7 @@
 #include "dot.hxx"
 #include "../Delta_Fraction.hxx"
 #include "../../Timers.hxx"
-#include "../../Dimension/Dimension.hxx"
+#include "../../Nu.hxx"
 
 #include <list>
 #include <thread>
@@ -38,11 +38,10 @@ void fill_result_even_dim(
 
 std::vector<std::vector<Delta_Fraction>>
 compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
-               const int64_t &L_max, const Dimension &dim,
-               const Bigfloat &Delta_12, const Bigfloat &Delta_34,
-               const int64_t &n_max, const int64_t &order,
-               const size_t &num_threads, const std::string &timer_prefix,
-               Timers &timers)
+               const int64_t &L_max, const Nu &nu, const Bigfloat &Delta_12,
+               const Bigfloat &Delta_34, const int64_t &n_max,
+               const int64_t &order, const size_t &num_threads,
+               const std::string &timer_prefix, Timers &timers)
 {
   const int64_t L_max_recursion(L_max + order);
   const Bigfloat r_crossing(3 - 2 * sqrt(Bigfloat(2)));
@@ -50,13 +49,10 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
   const std::string residues_timer_name(timer_prefix + "residues");
   Timer &residues_timer(timers.add_and_start(residues_timer_name));
   std::vector<Bigfloat> h_infinity(
-    compute_h_infinity(dim.nu, Delta_12, Delta_34, order));
+    compute_h_infinity(nu.to_Bigfloat(), Delta_12, Delta_34, order));
   Residues &&residues
-    = dim.even
-        ? Residues(h_infinity, L_max_recursion, order, dim.nu_int, Delta_12,
-                   Delta_34, num_threads, residues_timer_name + ".", timers)
-        : Residues(h_infinity, L_max_recursion, order, dim.nu, Delta_12,
-                   Delta_34, num_threads, residues_timer_name + ".", timers);
+    = Residues(h_infinity, L_max_recursion, order, nu, Delta_12, Delta_34,
+               num_threads, residues_timer_name + ".", timers);
   residues_timer.stop();
 
   Matrix<Bigfloat> derivs_around_rho(2 * n_max, order + 1);
@@ -84,22 +80,24 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
     {
       Timer &thread_timer(timers.add_and_start(result_timer_name + ".thread_"
                                                + std::to_string(thread_rank)));
-      if(dim.even)
-        {
+
+      std::function<void(const int64_t &)> int64_fn(
+        [&](const int64_t &nu_int) {
           threads.emplace_back(
             fill_result_even_dim, std::cref(partial_polynomial), L_max,
-            std::cref(dim.nu_int), std::cref(residues), std::cref(derivs),
+            std::cref(nu_int), std::cref(residues), std::cref(derivs),
             std::cref(derivs_around_rho), std::cref(r_delta), num_threads,
             thread_rank, std::ref(result), std::ref(thread_timer));
-        }
-      else
-        {
-          threads.emplace_back(fill_result, std::cref(partial_polynomial),
-                               L_max, std::cref(dim.nu), std::cref(residues),
-                               std::cref(derivs), std::cref(derivs_around_rho),
-                               std::cref(r_delta), num_threads, thread_rank,
-                               std::ref(result), std::ref(thread_timer));
-        }
+        });
+      std::function<void(const Bigfloat &)> Bigfloat_fn(
+        [&](const Bigfloat &nu_Bigfloat) {
+          threads.emplace_back(
+            fill_result, std::cref(partial_polynomial), L_max,
+            std::cref(nu_Bigfloat), std::cref(residues), std::cref(derivs),
+            std::cref(derivs_around_rho), std::cref(r_delta), num_threads,
+            thread_rank, std::ref(result), std::ref(thread_timer));
+        });
+      nu.visit(int64_fn, Bigfloat_fn);
     }
   for(auto &thread : threads)
     {

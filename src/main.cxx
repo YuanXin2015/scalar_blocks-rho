@@ -1,6 +1,5 @@
 #include "Timers.hxx"
-#include "Bigfloat.hxx"
-#include "Dimension/Dimension.hxx"
+#include "Nu.hxx"
 
 #include <boost/filesystem.hpp>
 #include <boost/program_options.hpp>
@@ -12,8 +11,9 @@ namespace po = boost::program_options;
 std::pair<std::set<int64_t>, int64_t>
 parse_spin_ranges(const std::string &spin_ranges_string);
 
-void write_zzb(const boost::filesystem::path &directory, const Dimension &dim,
-               const std::string &Delta_12, const std::string &Delta_34,
+void write_zzb(const boost::filesystem::path &directory, const Nu &nu,
+               const std::string &dim, const std::string &Delta_12,
+               const std::string &Delta_34,
                const std::pair<std::set<int64_t>, int64_t> &spins,
                const int64_t &n_max, const bool &output_ab,
                const std::vector<int64_t> &kept_pole_orders,
@@ -29,7 +29,7 @@ int main(int argc, char *argv[])
       int64_t order, n_max;
       std::string spin_ranges_string;
       size_t num_threads;
-      std::string Delta_12, Delta_34, dimstring;
+      std::string Delta_12, Delta_34, dim;
       size_t precision_base_2;
       boost::filesystem::path output_directory;
       std::vector<int64_t> kept_pole_orders;
@@ -37,7 +37,7 @@ int main(int argc, char *argv[])
       bool output_ab(false);
 
       options.add_options()("help,h", "Show this helpful message.")(
-        "dim", po::value<std::string>(&dimstring)->required(), "Dimension")(
+        "dim", po::value<std::string>(&dim)->required(), "Dimension")(
         "order", po::value<int64_t>(&order)->required(), "Depth of recursion")(
         "max-derivs", po::value<int64_t>(&n_max)->required(),
         "Max number of derivs (n_max)")("output-ab",
@@ -83,11 +83,11 @@ int main(int argc, char *argv[])
       std::pair<std::set<int64_t>, int64_t> spins(
         parse_spin_ranges(spin_ranges_string));
 
-      Dimension dim(dimstring);
+      Nu nu(dim);
 
       Timers timers(debug);
       Timer &total_timer(timers.add_and_start("Total"));
-      write_zzb(output_directory, dim, Delta_12, Delta_34, spins, n_max,
+      write_zzb(output_directory, nu, dim, Delta_12, Delta_34, spins, n_max,
                 output_ab, kept_pole_orders, order, num_threads, debug,
                 timers);
       total_timer.stop();

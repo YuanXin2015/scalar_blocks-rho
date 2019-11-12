@@ -1,7 +1,7 @@
 #include "Delta_Fraction.hxx"
 #include "../mn_deriv_set.hxx"
 #include "../Timers.hxx"
-#include "../Dimension/Dimension.hxx"
+#include "../Nu.hxx"
 
 #include <boost/filesystem.hpp>
 
@@ -11,31 +11,30 @@
 
 std::vector<std::vector<Delta_Fraction>>
 compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
-               const int64_t &L_max, const Dimension &dim,
-               const Bigfloat &Delta_12, const Bigfloat &Delta_34,
-               const int64_t &n_max, const int64_t &order,
-               const size_t &num_threads, const std::string &timer_prefix,
-               Timers &timers);
+               const int64_t &L_max, const Nu &nu, const Bigfloat &Delta_12,
+               const Bigfloat &Delta_34, const int64_t &n_max,
+               const int64_t &order, const size_t &num_threads,
+               const std::string &timer_prefix, Timers &timers);
 
 std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
 shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
-             const Dimension &dim, const int64_t &kept_pole_order,
+             const Nu &nu, const int64_t &kept_pole_order,
              const size_t &num_threads, const std::string &timer_prefix,
              Timers &timers);
 
 void write_spins(
-  const boost::filesystem::path &output_dir, const Dimension &dim,
-  const std::string &Delta_12_string, const std::string &Delta_34_string,
-  const std::set<int64_t> &spins, const Bigfloat &Delta_12,
-  const Bigfloat &Delta_34, const int64_t &n_max, const bool &output_ab,
-  const int64_t &kept_pole_order, const int64_t &order,
+  const boost::filesystem::path &output_dir, const Nu &nu,
+  const std::string &dim, const std::string &Delta_12_string,
+  const std::string &Delta_34_string, const std::set<int64_t> &spins,
+  const Bigfloat &Delta_12, const Bigfloat &Delta_34, const int64_t &n_max,
+  const bool &output_ab, const int64_t &kept_pole_order, const int64_t &order,
   const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
     &shifted_blocks,
   const size_t &num_threads, const size_t &thread_rank, const bool &debug,
   Timer &thread_timer);
 
-void write_zzb(const boost::filesystem::path &output_dir, const Dimension &dim,
-               const std::string &Delta_12_string,
+void write_zzb(const boost::filesystem::path &output_dir, const Nu &nu,
+               const std::string &dim, const std::string &Delta_12_string,
                const std::string &Delta_34_string,
                const std::pair<std::set<int64_t>, int64_t> &spins,
                const int64_t &n_max, const bool &output_ab,
@@ -47,7 +46,7 @@ void write_zzb(const boost::filesystem::path &output_dir, const Dimension &dim,
   Timer &compute_blocks_timer(timers.add_and_start("compute_blocks"));
   const Bigfloat Delta_12(Delta_12_string), Delta_34(Delta_34_string);
   std::vector<std::vector<Delta_Fraction>> blocks(
-    compute_blocks(derivs, spins.second, dim, Delta_12, Delta_34, n_max, order,
+    compute_blocks(derivs, spins.second, nu, Delta_12, Delta_34, n_max, order,
                    num_threads, "compute_blocks.", timers));
   compute_blocks_timer.stop();
 
@@ -63,7 +62,7 @@ void write_zzb(const boost::filesystem::path &output_dir, const Dimension &dim,
       Timer &shift_timer(timers.add_and_start(shift_timer_name));
 
       std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
-        shifted_blocks(shift_blocks(blocks, dim, kept_pole_order, num_threads,
+        shifted_blocks(shift_blocks(blocks, nu, kept_pole_order, num_threads,
                                     shift_timer_name + ".", timers));
       shift_timer.stop();
 
@@ -73,7 +72,7 @@ void write_zzb(const boost::filesystem::path &output_dir, const Dimension &dim,
           Timer &thread_timer(timers.add_and_start(
             kept_pole_timer_name + ".thread_" + std::to_string(thread_rank)));
           threads.emplace_back(
-            write_spins, std::cref(output_dir), dim,
+            write_spins, std::cref(output_dir), nu, std::cref(dim),
             std::cref(Delta_12_string), std::cref(Delta_34_string),
             spins.first, std::cref(Delta_12), std::cref(Delta_34), n_max,
             output_ab, kept_pole_order, order, std::cref(shifted_blocks),

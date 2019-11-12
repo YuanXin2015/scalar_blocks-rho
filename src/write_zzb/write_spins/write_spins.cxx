@@ -1,6 +1,5 @@
-#include "../../Bigfloat.hxx"
 #include "../../Timer.hxx"
-#include "../../Dimension/Dimension.hxx"
+#include "../../Nu.hxx"
 
 #include <boost/filesystem.hpp>
 #include <boost/math/tools/polynomial.hpp>
@@ -12,7 +11,7 @@ std::vector<Bigfloat> a_deriv_coefficients(const int64_t &n);
 
 std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
 compute_ab_derivs(
-  const Bigfloat &dim, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
+  const Bigfloat &nu, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
   const int64_t &n_max, const boost::math::tools::polynomial<Bigfloat> &lambda,
   const std::vector<boost::math::tools::polynomial<Bigfloat>> &a_derivs);
 
@@ -23,19 +22,20 @@ compute_zzb_derivs(
   const int64_t &n_max);
 
 std::pair<std::vector<Bigfloat>, std::vector<Bigfloat>>
-cb_poles(const Dimension &dim, const int64_t &L, const int64_t &order);
+cb_poles(const Nu &nu, const int64_t &L, const int64_t &order);
 
 void write_spins(
-  const boost::filesystem::path &nmax_dir, const Dimension &dim,
-  const std::string &Delta_12_string, const std::string &Delta_34_string,
-  const std::set<int64_t> &spins, const Bigfloat &Delta_12,
-  const Bigfloat &Delta_34, const int64_t &n_max, const bool &output_ab,
-  const int64_t &kept_pole_order, const int64_t &order,
+  const boost::filesystem::path &nmax_dir, const Nu &nu,
+  const std::string &dim, const std::string &Delta_12_string,
+  const std::string &Delta_34_string, const std::set<int64_t> &spins,
+  const Bigfloat &Delta_12, const Bigfloat &Delta_34, const int64_t &n_max,
+  const bool &output_ab, const int64_t &kept_pole_order, const int64_t &order,
   const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
     &shifted_blocks,
   const size_t &num_threads, const size_t &thread_rank, const bool &debug,
   Timer &thread_timer)
 {
+  const Bigfloat nu_Bigfloat(nu.to_Bigfloat());
   auto spin(spins.begin());
   std::advance(spin, std::min(spins.size(), thread_rank));
   while(spin != spins.end())
@@ -47,7 +47,7 @@ void write_spins(
       else
         ss << "/abDerivTable-d";
 
-      ss << dim.str << "-delta12-" << Delta_12_string << "-delta34-"
+      ss << dim << "-delta12-" << Delta_12_string << "-delta34-"
          << Delta_34_string << "-L" << L << "-nmax" << n_max
          << "-keptPoleOrder" << kept_pole_order << "-order" << order << ".m";
       boost::filesystem::ofstream outfile(nmax_dir / ss.str());
@@ -75,11 +75,12 @@ void write_spins(
 
       const boost::math::tools::polynomial<Bigfloat> x({0, 1});
       const boost::math::tools::polynomial<Bigfloat> lambda(
-        L * (2 * dim.nu + L) + (-2 + L + x) * (2 * dim.nu + L + x));
+        L * (2 * nu_Bigfloat + L)
+        + (-2 + L + x) * (2 * nu_Bigfloat + L + x));
 
       std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
-        ab_derivs(compute_ab_derivs(2 * dim.nu + 2, Delta_12, Delta_34, n_max,
-                                    lambda, a_derivs));
+        ab_derivs(
+          compute_ab_derivs(nu_Bigfloat, Delta_12, Delta_34, n_max, lambda, a_derivs));
 
       if(!output_ab)
         {
@@ -135,7 +136,7 @@ void write_spins(
           //
           // Maybe we should clean these powers up at the stage where we
           // compute them...
-          auto poles = cb_poles(dim, L, kept_pole_order);
+          auto poles = cb_poles(nu, L, kept_pole_order);
           int64_t max_degree = poles.first.size() + 2 * poles.second.size();
 
           for(size_t b = 0; b < ab_derivs.size(); ++b)
