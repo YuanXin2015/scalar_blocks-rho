@@ -1,5 +1,7 @@
 (* ::Package:: *)
 
+(* Assumes that the output is in the 'output-2' directory. *)
+
 ClearAll[prederivativeTable2d];
 prederivativeTable2d[nmax_,Delta_,L_,Delta12_,Delta34_]:=prederivativeTable2d[nmax,Delta,L,Delta12,Delta34]=Module[{zder,zbder},
 Dispatch@Flatten@Table[
@@ -55,8 +57,7 @@ Dispatch@derivativeTable[nmax+2,Deltaold,Lold,Delta12,Delta34,dold]/.zzbDeriv0->
 (* The above code was tested against the analytic expressions for d=2,4,6 *)
 
 
-SetDirectory[FileNameJoin[{NotebookDirectory[],"output-2"}]];
-
+SetDirectory["even_dims"];
 
 Delta12code=0.8791`200;
 Delta34code=1.5791`200;
@@ -82,21 +83,14 @@ ClearAll[getCodeDerivativeTable]
 getCodeDerivativeTable[Deltaval_,dim_,L_]:=getCodeDerivativeTable[Deltaval,dim,L]=(getCodeOutput[dim,L]/.{(a_->b_):>(a->(cbPoleProductWithR[Deltaval][kPOcode,dim,L]b/.xRule[Deltaval,dim,L]))})
 
 
-Monitor[
-Table[derivativeTable[6,DeltaTest+Lcurr,Lcurr,Delta12code,Delta34code,2]/.Rule[a_,b_]:>(a-b)/b/.getCodeDerivativeTable[DeltaTest+Lcurr,2,Lcurr]//Abs//Max//N,{Lcurr,0,10}]
-,{Lcurr}]
+Print[Max[Abs[
+        Table[derivativeTable[6,DeltaTest+Lcurr,Lcurr,Delta12code,Delta34code,2]/.Rule[a_,b_]:>(a-b)/b/.getCodeDerivativeTable[DeltaTest+Lcurr,2,Lcurr]//Abs//Max//N,{Lcurr,0,10}]]]]
 
+Print[Max[Abs[
+        Table[derivativeTable[6,DeltaTest+Lcurr+2,Lcurr,Delta12code,Delta34code,4]/.Rule[a_,b_]:>(a-b)/b/.getCodeDerivativeTable[DeltaTest+Lcurr+2,4,Lcurr]//Abs//Max//N,{Lcurr,0,10}]]]]
 
-Monitor[
-Table[derivativeTable[6,DeltaTest+Lcurr+2,Lcurr,Delta12code,Delta34code,4]/.Rule[a_,b_]:>(a-b)/b/.getCodeDerivativeTable[DeltaTest+Lcurr+2,4,Lcurr]//Abs//Max//N,{Lcurr,0,10}]
-,{Lcurr}]
+Print[Max[Abs[
+        Table[derivativeTable[4,DeltaTest+Lcurr+4,Lcurr,Delta12code,Delta34code,6]/.Rule[a_,b_]:>(a-b)/b/.getCodeDerivativeTable[DeltaTest+Lcurr+4,6,Lcurr]//Abs//Max//N,{Lcurr,0,10}]]]]
 
-
-Monitor[
-Table[derivativeTable[4,DeltaTest+Lcurr+4,Lcurr,Delta12code,Delta34code,6]/.Rule[a_,b_]:>(a-b)/b/.getCodeDerivativeTable[DeltaTest+Lcurr+4,6,Lcurr]//Abs//Max//N,{Lcurr,0,10}]
-,{Lcurr}]
-
-
-Monitor[
-Table[derivativeTable[2,DeltaTest+Lcurr+6,Lcurr,Delta12code,Delta34code,8]/.Rule[a_,b_]:>(a-b)/b/.getCodeDerivativeTable[DeltaTest+Lcurr+6,8,Lcurr]//Abs//Max//N,{Lcurr,0,10}]
-,{Lcurr}]
+Print[Max[Abs[
+        Table[derivativeTable[2,DeltaTest+Lcurr+6,Lcurr,Delta12code,Delta34code,8]/.Rule[a_,b_]:>(a-b)/b/.getCodeDerivativeTable[DeltaTest+Lcurr+6,8,Lcurr]//Abs//Max//N,{Lcurr,0,10}]]]]
