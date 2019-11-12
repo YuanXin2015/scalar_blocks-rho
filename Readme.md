@@ -2,7 +2,7 @@ C++ re-implementation of scalar blocks code.
 
 Installation instructions are detailed in [Install.md](Install.md).
 
-Mathematical details about the computed blocks are described in [Conventions.pdf](conventions/conventions.pdf).
+Mathematical details about the computed blocks are described in [Conventions.pdf](doc/conventions.pdf).
 
 Some technical notes on the behavior of the program are collected in [Behavior.md](Behavior.md)
 
