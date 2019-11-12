@@ -27,9 +27,13 @@ Bigfloat h_val_even_dim(const std::vector<Bigfloat> &h_infinity,
   for(int64_t n = 0; n < static_cast<int64_t>(gamma_delta.size()); ++n)
     {
       if(n + 1 > rL && n + 1 < rL + 2 * nu)
-        gamma_delta[n] = 0;
+        {
+          gamma_delta[n] = 0;
+        }
       else
-        gamma_delta[n] = 1 / (rDelta - (rL + 2 * nu + 1 - (n + 1)));
+        {
+          gamma_delta[n] = 1 / (rDelta - (rL + 2 * nu + 1 - (n + 1)));
+        }
     }
   return h_infinity.at(recursion_level - rShift)
          + dot(residues.alpha.at(rL).at(recursion_level - rShift), alpha_delta)
