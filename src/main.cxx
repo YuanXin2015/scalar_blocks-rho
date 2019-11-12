@@ -73,8 +73,13 @@ int main(int argc, char *argv[])
         }
       po::notify(variables_map);
 
+      // Round up the size to work around bugs in boost::multiprecision
+      const size_t precision_base_2_rounded_up(
+        (((precision_base_2 - 1) / (sizeof(mp_limb_t) * 8)) + 1)
+        * sizeof(mp_limb_t) * 8);
       const size_t precision_base_10(
-        boost::multiprecision::detail::digits2_2_10(precision_base_2));
+        boost::multiprecision::detail::digits2_2_10(
+          precision_base_2_rounded_up));
 
       boost::multiprecision::mpf_float::default_precision(precision_base_10);
 
