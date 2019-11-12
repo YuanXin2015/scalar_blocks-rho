@@ -50,8 +50,8 @@ int main(int argc, char *argv[])
         "poles",
         po::value<std::vector<int64_t>>(&kept_pole_orders)->required(),
         "List of pole orders to keep")(
-        "delta-12", po::value<std::string>(&Delta_12)->required(), "Δ 12")(
-        "delta-34", po::value<std::string>(&Delta_34)->required(), "Δ 34")(
+        "delta-12", po::value<std::string>(&Delta_12)->required(), "Δ₁₂")(
+        "delta-34", po::value<std::string>(&Delta_34)->required(), "Δ₃₄")(
         "num-threads", po::value<size_t>(&num_threads)->required(),
         "Number of threads")("precision",
                              po::value<size_t>(&precision_base_2)->required(),
