@@ -65,18 +65,20 @@ void fill_result_even_dim(
       for(int64_t k = 0;
           k < static_cast<int64_t>(residues.gamma[L].front().size()); ++k)
         {
-          if(k + 1 > L && k + 1 < L + 2 * nu)
-            continue;
-          partial_residues.emplace_back(Bigfloat(1 + 2 * nu + L - (k + 1)),
-                                        std::vector<Bigfloat>());
-          auto &residue(partial_residues.back().second);
-          for(size_t n = 0; n < derivs_around_rho.row_size; ++n)
+          if(!(k + 1 > L && k + 1 < L + 2 * nu))
             {
-              residue.emplace_back(0);
-              auto &pole(residue.back());
-              for(size_t m = 0; m < derivs_around_rho.column_size; ++m)
+              partial_residues.emplace_back(Bigfloat(1 + 2 * nu + L - (k + 1)),
+                                            std::vector<Bigfloat>());
+              auto &residue(partial_residues.back().second);
+              for(size_t n = 0; n < derivs_around_rho.row_size; ++n)
                 {
-                  pole += residues.gamma[L][m][k] * derivs_around_rho(n, m);
+                  residue.emplace_back(0);
+                  auto &pole(residue.back());
+                  for(size_t m = 0; m < derivs_around_rho.column_size; ++m)
+                    {
+                      pole
+                        += residues.gamma[L][m][k] * derivs_around_rho(n, m);
+                    }
                 }
             }
         }

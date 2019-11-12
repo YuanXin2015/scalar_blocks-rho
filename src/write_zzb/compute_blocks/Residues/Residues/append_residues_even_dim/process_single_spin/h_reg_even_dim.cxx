@@ -18,36 +18,44 @@ Bigfloat h_reg_even_dim(const std::vector<Bigfloat> &h_infinity,
       if(rDeltaI == 1 - rL - (n + 1))
         {
           alpha_delta[n] = 0;
-          continue;
         }
-      alpha_delta[n] = 1 / (rDelta - (1 - rL - (n + 1)));
+      else
+        {
+          alpha_delta[n] = 1 / (rDelta - (1 - rL - (n + 1)));
+        }
     }
   for(int64_t n = 0; n < static_cast<int64_t>(alpha2_delta.size()); ++n)
     {
       if(rDeltaI == 1 - rL - (n + 1))
         {
           alpha2_delta[n] = 0;
-          continue;
         }
-      alpha2_delta[n] = 1 / pow(rDelta - (1 - rL - (n + 1)), 2);
+      else
+        {
+          alpha2_delta[n] = 1 / pow(rDelta - (1 - rL - (n + 1)), 2);
+        }
     }
   for(int64_t k = 0; k < static_cast<int64_t>(beta_delta.size()); ++k)
     {
       if(rDeltaI == 1 + nu - (k + 1))
         {
           beta_delta[k] = 0;
-          continue;
         }
-      beta_delta[k] = 1 / (rDelta - (1 + nu - (k + 1)));
+      else
+        {
+          beta_delta[k] = 1 / (rDelta - (1 + nu - (k + 1)));
+        }
     }
   for(int64_t n = 0; n < static_cast<int64_t>(gamma_delta.size()); ++n)
     {
       if(rDeltaI == rL + 2 * nu + 1 - (n + 1))
         {
           gamma_delta[n] = 0;
-          continue;
         }
-      gamma_delta[n] = 1 / (rDelta - (rL + 2 * nu + 1 - (n + 1)));
+      else
+        {
+          gamma_delta[n] = 1 / (rDelta - (rL + 2 * nu + 1 - (n + 1)));
+        }
     }
   return h_infinity.at(recursion_level - rShift)
          + dot(residues.alpha.at(rL).at(recursion_level - rShift), alpha_delta)

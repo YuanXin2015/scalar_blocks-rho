@@ -25,10 +25,10 @@ cb_poles(const Nu &nu, const int64_t &L, const int64_t &order)
       }
     for(int k = 1; k <= order && k <= 2 * L + 2 * nu_int; ++k)
       {
-        // FIXME: Shouldn't I be able to just invert this?
-        if(k > L && k < L + 2 * nu_int)
-          continue;
-        result.push_back(1 + 2 * nu_int + L - k);
+        if(!(k > L && k < L + 2 * nu_int))
+          {
+            result.push_back(1 + 2 * nu_int + L - k);
+          }
       }
   });
   std::function<void(const Bigfloat &)> Bigfloat_fn(

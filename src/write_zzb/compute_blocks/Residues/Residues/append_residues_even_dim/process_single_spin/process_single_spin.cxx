@@ -173,27 +173,26 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
   for(int64_t k = 1;
       k <= max_pole_order && k <= recursion_level && k <= 2 * L + 2 * nu; ++k)
     {
-      if(k > L && k < L + 2 * nu)
+      if(!(k > L && k < L + 2 * nu))
         {
-          continue;
-        }
+          int64_t rShift(k), rL;
+          if(L >= k)
+            {
+              rL = L - k;
+            }
+          else
+            {
+              rL = k - 2 * nu - L;
+            }
 
-      int64_t rShift(k), rL;
-      if(L >= k)
-        {
-          rL = L - k;
-        }
-      else
-        {
-          rL = k - 2 * nu - L;
-        }
+          Bigfloat rDelta(1 + 2 * nu + L),
+            ra3(a3(Delta_12, Delta_34, nu, k, L));
 
-      Bigfloat rDelta(1 + 2 * nu + L), ra3(a3(Delta_12, Delta_34, nu, k, L));
-
-      residues.gamma.at(L).at(recursion_level).at(k - 1)
-        = ra3
-          * h_val_even_dim(h_infinity, residues, nu, recursion_level, rL,
-                           rDelta, rShift);
+          residues.gamma.at(L).at(recursion_level).at(k - 1)
+            = ra3
+              * h_val_even_dim(h_infinity, residues, nu, recursion_level, rL,
+                               rDelta, rShift);
+        }
     }
 
   if(nu > 1)
