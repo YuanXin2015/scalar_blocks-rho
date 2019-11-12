@@ -1,5 +1,5 @@
-#include "../../../Residues.hxx"
-#include "../../../dot.hxx"
+#include "../../../../Residues.hxx"
+#include "../../../../dot.hxx"
 
 Bigfloat h_val_even_dim(const std::vector<Bigfloat> &h_infinity,
                         const Residues &residues, const int64_t &nu,

@@ -1,5 +1,5 @@
-#include "../../../Residues.hxx"
-#include "../../../dot.hxx"
+#include "../../../../Residues.hxx"
+#include "../../../../dot.hxx"
 
 Bigfloat h_der_even_dim(const Residues &residues, const int64_t &nu,
                         const int64_t &recursion_level, const int64_t &rL,
