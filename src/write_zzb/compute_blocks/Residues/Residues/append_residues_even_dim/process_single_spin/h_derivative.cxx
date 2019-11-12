@@ -1,9 +1,9 @@
 #include "../../../../Residues.hxx"
 #include "../../../../dot.hxx"
 
-Bigfloat h_der_even_dim(const Residues &residues, const int64_t &nu,
-                        const int64_t &recursion_level, const int64_t &rL,
-                        const Bigfloat &rDelta, const int64_t &rShift)
+Bigfloat h_derivative(const Residues &residues, const int64_t &nu,
+                      const int64_t &recursion_level, const int64_t &rL,
+                      const Bigfloat &rDelta, const int64_t &rShift)
 {
   std::vector<Bigfloat> alpha_delta(
     residues.alpha.at(rL).at(recursion_level - rShift).size()),

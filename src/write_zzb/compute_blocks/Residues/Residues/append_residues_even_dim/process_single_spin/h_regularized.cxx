@@ -1,10 +1,10 @@
 #include "../../../../Residues.hxx"
 #include "../../../../dot.hxx"
 
-Bigfloat h_val_even_dim(const std::vector<Bigfloat> &h_infinity,
-                        const Residues &residues, const int64_t &nu,
-                        const int64_t &recursion_level, const int64_t &rL,
-                        const Bigfloat &rDelta, const int64_t &rShift)
+Bigfloat h_regularized(const std::vector<Bigfloat> &h_infinity,
+                       const Residues &residues, const int64_t &nu,
+                       const int64_t &recursion_level, const int64_t &rL,
+                       const int64_t &rDeltaI, const int64_t &rShift)
 {
   std::vector<Bigfloat> alpha_delta(
     residues.alpha.at(rL).at(recursion_level - rShift).size()),
@@ -12,21 +12,43 @@ Bigfloat h_val_even_dim(const std::vector<Bigfloat> &h_infinity,
     gamma_delta(residues.gamma.at(rL).at(recursion_level - rShift).size()),
     alpha2_delta(residues.alpha2.at(rL).at(recursion_level - rShift).size());
 
+  Bigfloat rDelta(rDeltaI);
   for(int64_t n = 0; n < static_cast<int64_t>(alpha_delta.size()); ++n)
     {
-      alpha_delta[n] = 1 / (rDelta - (1 - rL - (n + 1)));
+      if(rDeltaI == 1 - rL - (n + 1))
+        {
+          alpha_delta[n] = 0;
+        }
+      else
+        {
+          alpha_delta[n] = 1 / (rDelta - (1 - rL - (n + 1)));
+        }
     }
   for(int64_t n = 0; n < static_cast<int64_t>(alpha2_delta.size()); ++n)
     {
-      alpha2_delta[n] = 1 / pow(rDelta - (1 - rL - (n + 1)), 2);
+      if(rDeltaI == 1 - rL - (n + 1))
+        {
+          alpha2_delta[n] = 0;
+        }
+      else
+        {
+          alpha2_delta[n] = 1 / pow(rDelta - (1 - rL - (n + 1)), 2);
+        }
     }
   for(int64_t k = 0; k < static_cast<int64_t>(beta_delta.size()); ++k)
     {
-      beta_delta[k] = 1 / (rDelta - (1 + nu - (k + 1)));
+      if(rDeltaI == 1 + nu - (k + 1))
+        {
+          beta_delta[k] = 0;
+        }
+      else
+        {
+          beta_delta[k] = 1 / (rDelta - (1 + nu - (k + 1)));
+        }
     }
   for(int64_t n = 0; n < static_cast<int64_t>(gamma_delta.size()); ++n)
     {
-      if(n + 1 > rL && n + 1 < rL + 2 * nu)
+      if(rDeltaI == rL + 2 * nu + 1 - (n + 1))
         {
           gamma_delta[n] = 0;
         }
