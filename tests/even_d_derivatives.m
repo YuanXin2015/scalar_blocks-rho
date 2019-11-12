@@ -57,7 +57,7 @@ Dispatch@derivativeTable[nmax+2,Deltaold,Lold,Delta12,Delta34,dold]/.zzbDeriv0->
 (* The above code was tested against the analytic expressions for d=2,4,6 *)
 
 
-SetDirectory["even_dims"];
+SetDirectory["tests/even_dims"];
 
 Delta12code=0.8791`200;
 Delta34code=1.5791`200;
