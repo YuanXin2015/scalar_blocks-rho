@@ -1,5 +1,6 @@
 #include "../../Timer.hxx"
 #include "../../Nu.hxx"
+#include "../Single_Spin.hxx"
 
 #include <boost/filesystem.hpp>
 #include <boost/math/tools/polynomial.hpp>
@@ -30,8 +31,7 @@ void write_spins(
   const std::string &Delta_34_string, const std::set<int64_t> &spins,
   const Bigfloat &Delta_12, const Bigfloat &Delta_34, const int64_t &n_max,
   const bool &output_ab, const int64_t &kept_pole_order, const int64_t &order,
-  const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
-    &shifted_blocks,
+  const std::vector<Single_Spin> &shifted_blocks,
   const size_t &num_threads, const size_t &thread_rank, const bool &debug,
   Timer &thread_timer)
 {
@@ -69,7 +69,7 @@ void write_spins(
           for(size_t r_deriv = 0; r_deriv < coefficients.size(); ++r_deriv)
             {
               a_deriv
-                += shifted_blocks.at(L).at(r_deriv) * coefficients.at(r_deriv);
+                += shifted_blocks.at(L).numerator.at(r_deriv) * coefficients.at(r_deriv);
             }
         }
 
@@ -111,14 +111,7 @@ void write_spins(
                       outfile << ",\n ";
                     }
                 }
-              if(z + 1 != zzb_derivs.size())
-                {
-                  outfile << ",\n ";
-                }
-              else
-                {
-                  outfile << "}\n";
-                }
+              outfile << ",\n ";
             }
         }
       else
@@ -165,16 +158,28 @@ void write_spins(
                       outfile << ",\n ";
                     }
                 }
-              if(b + 1 != ab_derivs.size())
-                {
-                  outfile << ",\n ";
-                }
-              else
-                {
-                  outfile << "}\n";
-                }
+              outfile << ",\n ";
             }
         }
+      outfile << "singlePoles -> {";
+      for(auto &pole : shifted_blocks.at(L).denominator1)
+        {
+          outfile << pole;
+          if(pole != shifted_blocks.at(L).denominator1.back())
+            {
+              outfile << ", ";
+            }
+        }
+      outfile << "},\n doublePoles -> {";
+      for(auto &pole : shifted_blocks.at(L).denominator2)
+        {
+          outfile << pole;
+          if(pole != shifted_blocks.at(L).denominator2.back())
+            {
+              outfile << ", ";
+            }
+        }
+      outfile << "}}";
       for(size_t n = 0; n < num_threads && spin != spins.end(); ++n)
         {
           ++spin;

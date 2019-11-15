@@ -1,4 +1,5 @@
 #include "Delta_Fraction.hxx"
+#include "Single_Spin.hxx"
 #include "../mn_deriv_set.hxx"
 #include "../Timers.hxx"
 #include "../Nu.hxx"
@@ -16,7 +17,7 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
                const int64_t &order, const size_t &num_threads,
                const std::string &timer_prefix, Timers &timers);
 
-std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
+std::vector<Single_Spin>
 shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
              const Nu &nu, const int64_t &kept_pole_order,
              const size_t &num_threads, const std::string &timer_prefix,
@@ -28,8 +29,7 @@ void write_spins(
   const std::string &Delta_34_string, const std::set<int64_t> &spins,
   const Bigfloat &Delta_12, const Bigfloat &Delta_34, const int64_t &n_max,
   const bool &output_ab, const int64_t &kept_pole_order, const int64_t &order,
-  const std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
-    &shifted_blocks,
+  const std::vector<Single_Spin> &shifted_blocks,
   const size_t &num_threads, const size_t &thread_rank, const bool &debug,
   Timer &thread_timer);
 
@@ -61,7 +61,7 @@ void write_zzb(const boost::filesystem::path &output_dir, const Nu &nu,
       const std::string shift_timer_name(kept_pole_timer_name + ".shift");
       Timer &shift_timer(timers.add_and_start(shift_timer_name));
 
-      std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
+      std::vector<Single_Spin>
         shifted_blocks(shift_blocks(blocks, nu, kept_pole_order, num_threads,
                                     shift_timer_name + ".", timers));
       shift_timer.stop();

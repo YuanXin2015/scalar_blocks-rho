@@ -1,4 +1,5 @@
 #include "../Delta_Fraction.hxx"
+#include "../Single_Spin.hxx"
 #include "../../Timers.hxx"
 #include "../../Nu.hxx"
 
@@ -34,15 +35,14 @@ boost::math::tools::polynomial<Bigfloat> together_with_factors(
     &all_kept_double_poles,
   const boost::math::tools::polynomial<Bigfloat> &polynomial);
 
-std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
+std::vector<Single_Spin>
 shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
              const Nu &nu, const int64_t &kept_pole_order,
              const size_t &num_threads, const std::string &timer_prefix,
              Timers &timers)
 {
   const Bigfloat nu_Bigfloat(nu.to_Bigfloat());
-  std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>> result(
-    blocks.size());
+  std::vector<Single_Spin> result(blocks.size());
 
   std::list<std::thread> threads;
   for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
@@ -63,6 +63,7 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
                   if(!is_protected(pole_to_keep, L, nu_Bigfloat))
                     {
                       keep.push_back(pole_to_keep);
+                      result[L].denominator1.push_back(pole_to_keep);
                     }
                 }
               for(auto &pole : cb_poles_double)
@@ -71,6 +72,7 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
                   if(!is_protected(pole_to_keep, L, nu_Bigfloat))
                     {
                       keep_double.push_back(pole_to_keep);
+                      result[L].denominator2.push_back(pole_to_keep);
                     }
                 }
               for(auto &fraction : blocks[L])
@@ -122,7 +124,7 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
                     {
                       all_kept_double_poles.push_back(pole);
                     }
-                  result[L].push_back(together_with_factors(
+                  result[L].numerator.push_back(together_with_factors(
                     all_kept_poles, all_kept_double_poles,
                     shifted.polynomial));
                 }
