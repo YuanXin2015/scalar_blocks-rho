@@ -162,24 +162,25 @@ void write_spins(
             }
         }
       outfile << "singlePoles -> {";
-      for(auto &pole : shifted_blocks.at(L).denominator1)
+      for(size_t pole=0; pole<shifted_blocks.at(L).denominator1.size(); ++pole)
         {
-          outfile << pole;
-          if(pole != shifted_blocks.at(L).denominator1.back())
+          outfile << shifted_blocks.at(L).denominator1.at(pole);
+          if(pole+1 != shifted_blocks.at(L).denominator1.size())
             {
-              outfile << ", ";
+              outfile << ",\n                 ";
             }
         }
+      
       outfile << "},\n doublePoles -> {";
-      for(auto &pole : shifted_blocks.at(L).denominator2)
+      for(size_t pole=0; pole<shifted_blocks.at(L).denominator2.size(); ++pole)
         {
-          outfile << pole;
-          if(pole != shifted_blocks.at(L).denominator2.back())
+          outfile << shifted_blocks.at(L).denominator2.at(pole);
+          if(pole+1 != shifted_blocks.at(L).denominator2.size())
             {
-              outfile << ", ";
+              outfile << ",\n                 ";
             }
         }
-      outfile << "}}";
+      outfile << "}}\n";
       for(size_t n = 0; n < num_threads && spin != spins.end(); ++n)
         {
           ++spin;
