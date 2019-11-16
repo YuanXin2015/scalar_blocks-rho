@@ -52,20 +52,22 @@ in the following form
 \be
 	\cD^{\De_{12},\De_{34}}_{\De,J;m,n}\approx\frac{r_0^{\De}}{Q_{\kappa,J}(\De)} P^{\De_{12},\De_{34}}_{J,\kappa,N;m,n}(x).
 \ee
-Here $r_0=3-2\sqrt 2$ is the value of $r$ corresponding to $z=\bar z=\half$, $Q_{\kappa,J}(\De)$ are simple polynomials to be described below, $x$ is defined as
+Here, $P^{\De_{12},\De_{34}}_{J,\kappa,N;m,n}(x)$ and $Q_{\kappa,J}(\De)$ are polynomials, $r_0=3-2\sqrt 2$ is the value of $r$ corresponding to $z=\bar z=\half$, and $x$ is defined as
 \be
-	x=\De-(J+d-2),
+	x=\De-(J+d-2).
 \ee
-and the polynomials $P^{\De_{12},\De_{34}}_{J,\kappa,N;m,n}(x)$ is what the code actually outputs. Finally, $\kappa$ and $N$ are approximation parameters to be described below.
+Finally, $\kappa$ and $N$ are approximation parameters to be described below. The code outputs $P^{\De_{12},\De_{34}}_{J,\kappa,N;m,n}(x)$ explicitly in a separate file for each $J$. Conversely, $Q_{\kappa,J}(\De)$ is a guaranteed to be a monic polynomial with real rools so it is specified at the end of an output file through arrays called \verb|singlePoles| and \verb|doublePoles|.
 
 The output files contain a list of entries of the form
 \begin{center}
-	\verb|{..., zzbDeriv[m,n] -> |$P^{\De_{12},\De_{34}}_{J,\kappa,N;m,n}(x)$\verb|, ...}|,
+	\verb|{..., zzbDeriv[m,n] -> |$P^{\De_{12},\De_{34}}_{J,\kappa,N;m,n}(x)$\verb|, ...,| \\
+        \verb|singlePoles -> |$\Pi^1_{\kappa,J}$\verb|, doublePoles -> |$\Pi^2_{\kappa,J}$\verb|}|,
 \end{center}
 where $m+n\leq \Lambda = 2 n_{max}-1$ and $m\geq n$. Here $n_{max}$ is the parameter supplied through \verb|--max-derivs|. The first condition is simply a cutoff on the number of computed derivatives, while the second condition is due to the symmetry
 \be
 P^{\De_{12},\De_{34}}_{J,\kappa,N;m,n}(x)=P^{\De_{12},\De_{34}}_{J,\kappa,N;n,m}(x).
 \ee
+The $\Pi^i_{\kappa,J}$ notation will be explained below.
 
 When \verb|--output-ab| is set, then the output file contains 
 \begin{center}
@@ -81,11 +83,11 @@ and instead of $\ptl_z^m\ptl_{\bar z}^n$ the code outputs $\ptl_a^m \ptl_b^n$ de
 The code computes the blocks using the following procedure. First, the $r$-expansion of the blocks on the diagonal $z=\bar z$ is computed, up to order $N$ which is supplied by the user through parameter \verb|--order|. This expansion is then used to determine
 the derivatives along the diagonal $z=\bar z$ near $z=\bar z=\half$, up to order $\Lambda=2n_{max}-1$, where $n_{max}$ is \verb|--max-derivs|. 
 
-Then the approximation is simplified by only keeping the poles in Zamolodchikov recursion relation whose residues start with $r^{n}$ with $n\leq\kappa$. The list of truncation orders $\kappa$ is supplied through \verb|--orders|. The other poles are not discarded, but instead their contribution is approximated by adjusting the residues of the kept poles (``pole-shifting''). The poles at unitarity bound are never discarded nor are their residues modified.
+Then the approximation is simplified by only keeping the poles in the Zamolodchikov recursion relation whose residues start with $r^{n}$ with $n\leq\kappa$. The list of truncation orders $\kappa$ is supplied through \verb|--orders|. The other poles are not discarded, but instead their contribution is approximated by adjusting the residues of the kept poles (``pole-shifting''). The poles at the unitarity bound are never discarded nor are their residues modified.
 
 Finally, the off-diagonal derivatives are computed using the quadratic Casimir equation.
 
-The polynomials $Q_{\kappa,J}$ are basically the common denominator obtained from the poles remaining after the pole-shifting procedure. It has different form depending on whether spacetime dimension $d$ (supplied through \verb|--dim|) is generic real, or an even integer. In the former case we have
+The polynomials $Q_{\kappa,J}$ are basically the common denominators obtained from the poles remaining after the pole-shifting procedure. They have a different form depending on whether the spacetime dimension $d$ (supplied through \verb|--dim|) is generic real, or an even integer. In the former case we have
 \be
 	Q_{\kappa,J}(\Delta)=\prod_{\De_*\in \Pi_{\kappa,J}^1}(\Delta-\Delta_*),
 \ee
@@ -97,7 +99,7 @@ The sets of poles $\Pi^i_{\kappa,J}$ are described below.
 
 \subsection{Poles in generic number of dimensions}
 
-In generic number of dimensions we have\footnote{For simplicity we assume that $\kappa\geq 2$. In practice one mostly uses $\kappa\geq 10$.}
+In a generic number of dimensions we have\footnote{For simplicity we assume that $\kappa\geq 2$. In practice one mostly uses $\kappa\geq 10$.}
 \be
 	\Pi^1_{\kappa,J}=&\{1-J-k\}_{k=1}^\kappa\nn\\& \cup \{1+\nu-k\}_{k=1}^{\lfloor{\kappa/2}\rfloor} \nn\\&\cup \{1+2\nu+J-k\}_{k=1}^{\min(\kappa,J)},
 \ee
@@ -115,7 +117,7 @@ For positive even integer $d$ we have that $\nu=\frac{d-2}{2}$ is a non-negative
 \section{Attribution}
 
 The code of \verb|scalar_blocks| is based on Zamolodchikov-like recursion relations which were introduced in the context of higher-dimensional blocks in~\cite{Kos:2013tga, Kos:2014bka}. 
-The specialization of these relations to even dimensions was derived in~\cite{KravchukUnpublished}. The pole-shifting procedure was described in~\cite{Kos:2013tga}.  The recursion relation relating off-diagonal to diagonal derivatives through Casimir equation was introduced in~\cite{ElShowk:2012ht}.
+The specialization of these relations to even dimensions was derived in~\cite{KravchukUnpublished}. The pole-shifting procedure was described in~\cite{Kos:2013tga}.  The recursion relation relating off-diagonal to diagonal derivatives through the Casimir equation was introduced in~\cite{ElShowk:2012ht}.
 
 \bibliographystyle{JHEP}
 \bibliography{refs}
