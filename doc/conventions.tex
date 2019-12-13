@@ -61,13 +61,13 @@ Finally, $\kappa$ and $N$ are approximation parameters to be described below. Th
 The output files contain a list of entries of the form
 \begin{center}
 	\verb|{..., zzbDeriv[m,n] -> |$P^{\De_{12},\De_{34}}_{J,\kappa,N;m,n}(x)$\verb|, ...,| \\
-        \verb|singlePoles -> |$\Pi^1_{\kappa,J}$\verb|, doublePoles -> |$\Pi^2_{\kappa,J}$\verb|}|,
+        \verb|singlePoles -> |$\Omega^1_{\kappa,J}$\verb|, doublePoles -> |$\Omega^2_{\kappa,J}$\verb|}|,
 \end{center}
 where $m+n\leq \Lambda = 2 n_{max}-1$ and $m\geq n$. Here $n_{max}$ is the parameter supplied through \verb|--max-derivs|. The first condition is simply a cutoff on the number of computed derivatives, while the second condition is due to the symmetry
 \be
 P^{\De_{12},\De_{34}}_{J,\kappa,N;m,n}(x)=P^{\De_{12},\De_{34}}_{J,\kappa,N;n,m}(x).
 \ee
-The $\Pi^i_{\kappa,J}$ notation will be explained below.
+The $\Omega^i_{\kappa,J}$ sets contain the poles in $x$ which are just $J+d-2$ shifts of the $\Pi^i_{\kappa,J}$ defined below.
 
 When \verb|--output-ab| is set, then the output file contains 
 \begin{center}
