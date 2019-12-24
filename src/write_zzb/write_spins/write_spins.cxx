@@ -32,8 +32,8 @@ void write_spins(
   const Bigfloat &Delta_12, const Bigfloat &Delta_34, const int64_t &n_max,
   const bool &output_ab, const int64_t &kept_pole_order, const int64_t &order,
   const std::vector<Single_Spin> &shifted_blocks,
-  const size_t &num_threads, const size_t &thread_rank, const bool &debug,
-  Timer &thread_timer)
+  const bool &output_poles, const size_t &num_threads, const size_t &thread_rank,
+  const bool &debug, Timer &thread_timer)
 {
   const Bigfloat nu_Bigfloat(nu.to_Bigfloat());
   auto spin(spins.begin());
@@ -111,7 +111,14 @@ void write_spins(
                       outfile << ",\n ";
                     }
                 }
-              outfile << ",\n ";
+              if(z + 1 == zzb_derivs.size() && !output_poles)
+                {
+                  outfile << "}\n";
+                }
+              else
+                {
+                  outfile << ",\n ";
+                }
             }
         }
       else
@@ -158,29 +165,38 @@ void write_spins(
                       outfile << ",\n ";
                     }
                 }
-              outfile << ",\n ";
+              if(b + 1 == ab_derivs.size() && !output_poles)
+                {
+                  outfile << "}\n";
+                }
+              else
+                {
+                  outfile << ",\n ";
+                }
             }
         }
-      outfile << "singlePoles -> {";
-      for(size_t pole=0; pole<shifted_blocks.at(L).denominator1.size(); ++pole)
+      if(output_poles)
         {
-          outfile << shifted_blocks.at(L).denominator1.at(pole);
-          if(pole+1 != shifted_blocks.at(L).denominator1.size())
+          outfile << "singlePoles -> {";
+          for(size_t pole=0; pole<shifted_blocks.at(L).denominator1.size(); ++pole)
             {
-              outfile << ",\n                 ";
+              outfile << shifted_blocks.at(L).denominator1.at(pole);
+              if(pole+1 != shifted_blocks.at(L).denominator1.size())
+                {
+                  outfile << ",\n                 ";
+                }
             }
-        }
-      
-      outfile << "},\n doublePoles -> {";
-      for(size_t pole=0; pole<shifted_blocks.at(L).denominator2.size(); ++pole)
-        {
-          outfile << shifted_blocks.at(L).denominator2.at(pole);
-          if(pole+1 != shifted_blocks.at(L).denominator2.size())
+          outfile << "},\n doublePoles -> {";
+          for(size_t pole=0; pole<shifted_blocks.at(L).denominator2.size(); ++pole)
             {
-              outfile << ",\n                 ";
+              outfile << shifted_blocks.at(L).denominator2.at(pole);
+              if(pole+1 != shifted_blocks.at(L).denominator2.size())
+                {
+                  outfile << ",\n                 ";
+                }
             }
+          outfile << "}}\n";
         }
-      outfile << "}}\n";
       for(size_t n = 0; n < num_threads && spin != spins.end(); ++n)
         {
           ++spin;
