@@ -1,4 +1,3 @@
-#include "dot.hxx"
 #include "../Delta_Fraction.hxx"
 
 std::vector<Delta_Fraction> restore_r_delta(
