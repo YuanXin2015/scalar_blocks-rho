@@ -7,7 +7,7 @@
 using Bigfloat = boost::multiprecision::mpf_float;
 
 // We implement factorial,binomial, and Pochhammer by hand because
-// boost::math's versions want to initialized epsilon in a static
+// boost::math's versions want to initialize epsilon in a static
 // constructor.  However, Bigfloat has not had its precision set yet,
 // so it ends up dividing by zero and crashing.
 
