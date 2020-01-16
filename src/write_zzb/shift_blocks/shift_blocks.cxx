@@ -114,8 +114,6 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
                   std::tie(shifted_poles, shifted_double_poles)
                     = shift_poles(unprotected_poles, unprotected_double_poles,
                                   keep, keep_double);
-                  // shifted_poles = unprotected_poles;
-                  // shifted_double_poles = unprotected_double_poles;
                   for(auto &pole : shifted_poles)
                     {
                       all_kept_poles.push_back(pole);
