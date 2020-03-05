@@ -50,7 +50,7 @@ int main(int argc, char *argv[])
         "(e.g. 12-16,22,37-49)")(
         "poles",
         po::value<std::vector<int64_t>>(&kept_pole_orders)->required(),
-        "Pole order to keep.  This option can be repeated to keep multiple poles")(
+        "Pole order to keep.  This option can be repeated to keep multiple poles.")(
         "delta-12", po::value<std::string>(&Delta_12)->required(), "Δ₁₂")(
         "delta-34", po::value<std::string>(&Delta_34)->required(), "Δ₃₄")(
         "output-poles", po::bool_switch(&output_poles), "Include poles in output")(
