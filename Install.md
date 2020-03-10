@@ -16,7 +16,7 @@ Scalar Blocks requires
   by the Boost multiprecision library.  Only the C bindings are
   required.
 
-- [Eigen](https://http://eigen.tuxfamily.org)
+- [Eigen](https://eigen.tuxfamily.org)
 
 - [Python](https://python.org)
 
