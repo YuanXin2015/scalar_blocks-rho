@@ -51,7 +51,16 @@ void write_zzb(const boost::filesystem::path &output_dir, const Nu &nu,
   compute_blocks_timer.stop();
 
   create_directories(output_dir);
-
+  {
+    // We need this useless formatting so that some global locale
+    // variable deep within glibc gets set.  Otherwise, each thread,
+    // upon formatting an int for the first time, will each try to set
+    // it independently, possibly causing a data race.  Valgrind's
+    // Helgrind will see it during a call to
+    // std::ctype<char>::_M_widen_init().
+    std::stringstream ss;
+    ss << 1;
+  }
   for(auto &kept_pole_order : kept_pole_orders)
     {
       const std::string kept_pole_timer_name(
