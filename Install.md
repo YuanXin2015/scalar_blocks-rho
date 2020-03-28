@@ -11,6 +11,9 @@ Scalar Blocks requires
 
 - [Boost C++ Libraries](http://www.boost.org/) Please be sure that the
   boost library is compiled with the same C++ compiler you are using.
+  Scalar Blocks has been tested with version 1.66, 1.67, and 1.68.
+  Newer versions, such as 1.70 and 1.72, have a bug which prevents
+  them from performing well with multiple cores.
 
 - [The GNU Multiprecision Library](https://gmplib.org/) This is used
   by the Boost multiprecision library.  Only the C bindings are
