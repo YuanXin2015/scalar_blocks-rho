@@ -191,7 +191,7 @@ void write_spins(
         }
       if(output_poles)
         {
-          outfile << "poles -> {";
+          outfile << "shiftedPoles -> {";
           for(size_t degree(0);
               degree != shifted_blocks.at(L).denominators.size(); ++degree)
             {
