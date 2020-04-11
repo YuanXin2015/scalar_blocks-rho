@@ -71,29 +71,33 @@ shift_poles(
         }
     }
 
-  Eigen_Vector x(A.lu().solve(b));
   std::vector<
     std::vector<std::pair<Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
     result(keep.size());
 
-  size_t row(0);
-  for(size_t pole_degree_index(0); pole_degree_index != result.size();
-      ++pole_degree_index)
+  if(size > 0)
     {
-      result[pole_degree_index].reserve(keep[pole_degree_index].size());
-      for(int64_t kept_index(0);
-          kept_index < int64_t(keep[pole_degree_index].size()); ++kept_index)
+      Eigen_Vector x(A.lu().solve(b));
+      size_t row(0);
+      for(size_t pole_degree_index(0); pole_degree_index != result.size();
+          ++pole_degree_index)
         {
-          std::vector<Bigfloat> poly;
-          for(size_t index(0); index < pole_degree_index + 1; ++index)
+          result[pole_degree_index].reserve(keep[pole_degree_index].size());
+          for(int64_t kept_index(0);
+              kept_index < int64_t(keep[pole_degree_index].size());
+              ++kept_index)
             {
-              poly.emplace_back(x(row));
-              ++row;
+              std::vector<Bigfloat> poly;
+              for(size_t index(0); index < pole_degree_index + 1; ++index)
+                {
+                  poly.emplace_back(x(row));
+                  ++row;
+                }
+              result[pole_degree_index].emplace_back(
+                keep[pole_degree_index][kept_index],
+                boost::math::tools::polynomial<Bigfloat>(poly.begin(),
+                                                         poly.end()));
             }
-          result[pole_degree_index].emplace_back(
-            keep[pole_degree_index][kept_index],
-            boost::math::tools::polynomial<Bigfloat>(poly.begin(),
-                                                     poly.end()));
         }
     }
   return result;

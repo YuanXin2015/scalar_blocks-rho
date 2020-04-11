@@ -11,6 +11,9 @@ namespace po = boost::program_options;
 std::pair<std::set<int64_t>, int64_t>
 parse_spin_ranges(const std::string &spin_ranges_string);
 
+std::vector<std::vector<std::vector<Bigfloat>>>
+parse_user_poles(const std::string &user_poles_string);
+
 void write_zzb(
   const boost::filesystem::path &output_dir, const Nu &nu,
   const std::string &dim, const std::string &Delta_12_string,
@@ -30,11 +33,10 @@ int main(int argc, char *argv[])
       int64_t order, n_max;
       std::string spin_ranges_string;
       size_t num_threads;
-      std::string Delta_12, Delta_34, dim;
+      std::string Delta_12, Delta_34, dim, user_poles_string;
       size_t precision_base_2;
       boost::filesystem::path output_directory;
       std::vector<int64_t> kept_pole_orders;
-      std::vector<std::vector<std::vector<Bigfloat>>> user_poles;
       bool debug(false);
       bool output_ab(false);
       bool output_poles(false);
@@ -63,8 +65,16 @@ int main(int argc, char *argv[])
         "delta-12", po::value<std::string>(&Delta_12)->required(), "Δ₁₂");
       options.add_options()(
         "delta-34", po::value<std::string>(&Delta_34)->required(), "Δ₃₄");
+      options.add_options()(
+        "user-poles", po::value<std::string>(&user_poles_string),
+        "Array of arrays of arrays of user provided poles with dimensions "
+        "[spin (L), degree (single, double, triple, etc.), pole index].  For "
+        "example, the input [[[0,-1],[-2.5,-3.5]]] will use single poles for "
+        "L=0 at 0 and 1, and double poles at 2 and 3.  [[],[[],[],[4.5,5.5]]] "
+        "will use no poles for L=0 and triple poles for L=1 at 4.5 and 5.5.");
+
       options.add_options()("output-poles", po::bool_switch(&output_poles),
-                            "Include poles in output");
+                            "Include shifted poles in output");
       options.add_options()("num-threads",
                             po::value<size_t>(&num_threads)->required(),
                             "Number of threads");
@@ -109,6 +119,9 @@ int main(int argc, char *argv[])
 
       Timers timers(debug);
       Timer &total_timer(timers.add_and_start("Total"));
+      std::vector<std::vector<std::vector<Bigfloat>>> user_poles(
+        parse_user_poles(user_poles_string));
+
       write_zzb(output_directory, nu, dim, Delta_12, Delta_34, spins, n_max,
                 kept_pole_orders, order, user_poles, output_ab, output_poles,
                 num_threads, debug, timers);

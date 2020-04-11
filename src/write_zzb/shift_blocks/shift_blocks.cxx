@@ -7,6 +7,7 @@
 #include <list>
 #include <thread>
 #include <limits>
+#include <algorithm>
 
 namespace
 {
@@ -81,8 +82,8 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
                     shift_fraction(fraction, L + 2 * nu_Bigfloat));
                   std::vector<std::vector<std::pair<
                     Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
-                    all_kept_poles(poles.size()),
-                    unprotected_poles(poles.size());
+                    all_kept_poles(std::max(size_t(2),poles.size())),
+                    unprotected_poles(std::max(size_t(2),poles.size()));
 
                   for(auto &residue : shifted.residues)
                     {
