@@ -39,33 +39,44 @@ int main(int argc, char *argv[])
       bool output_ab(false);
       bool output_poles(false);
 
-      options.add_options()("help,h", "Show this helpful message.")(
-        "dim", po::value<std::string>(&dim)->required(), "Dimension")(
-        "order", po::value<int64_t>(&order)->required(), "Depth of recursion")(
-        "max-derivs", po::value<int64_t>(&n_max)->required(),
-        "Max number of derivs (n_max)")("output-ab",
-                                        po::bool_switch(&output_ab),
-                                        "Output a,b derivatvies "
-                                        "instead of z,zb derivatives.")(
+      options.add_options()("help,h", "Show this helpful message.");
+      options.add_options()("dim", po::value<std::string>(&dim)->required(),
+                            "Dimension");
+      options.add_options()("order", po::value<int64_t>(&order)->required(),
+                            "Depth of recursion");
+      options.add_options()("max-derivs",
+                            po::value<int64_t>(&n_max)->required(),
+                            "Max number of derivs (n_max)");
+      options.add_options()("output-ab", po::bool_switch(&output_ab),
+                            "Output a,b derivatvies "
+                            "instead of z,zb derivatives.");
+      options.add_options()(
         "spin-ranges", po::value<std::string>(&spin_ranges_string)->required(),
         "Comma separated list of ranges of spins to compute "
-        "(e.g. 12-16,22,37-49)")(
+        "(e.g. 12-16,22,37-49)");
+      options.add_options()(
         "poles",
         po::value<std::vector<int64_t>>(&kept_pole_orders)->required(),
         "Pole order to keep.  This option can be repeated to keep multiple "
-        "poles.")("delta-12", po::value<std::string>(&Delta_12)->required(),
-                  "Δ₁₂")("delta-34",
-                         po::value<std::string>(&Delta_34)->required(),
-                         "Δ₃₄")("output-poles", po::bool_switch(&output_poles),
-                                "Include poles in output")(
-        "num-threads", po::value<size_t>(&num_threads)->required(),
-        "Number of threads")("precision",
-                             po::value<size_t>(&precision_base_2)->required(),
-                             "The precision, in the number of bits, for "
-                             "numbers in the computation.")(
+        "poles.");
+      options.add_options()(
+        "delta-12", po::value<std::string>(&Delta_12)->required(), "Δ₁₂");
+      options.add_options()(
+        "delta-34", po::value<std::string>(&Delta_34)->required(), "Δ₃₄");
+      options.add_options()("output-poles", po::bool_switch(&output_poles),
+                            "Include poles in output");
+      options.add_options()("num-threads",
+                            po::value<size_t>(&num_threads)->required(),
+                            "Number of threads");
+      options.add_options()("precision",
+                            po::value<size_t>(&precision_base_2)->required(),
+                            "The precision, in the number of bits, for "
+                            "numbers in the computation.");
+      options.add_options()(
         ",o",
         po::value<boost::filesystem::path>(&output_directory)->required(),
-        "Output directory")("debug",
+        "Output directory");
+      options.add_options()("debug",
                             po::value<bool>(&debug)->default_value(false),
                             "Write out debugging output.");
 
