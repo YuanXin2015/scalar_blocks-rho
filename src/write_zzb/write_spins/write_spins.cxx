@@ -212,7 +212,7 @@ void write_spins(
                 }
               outfile << "}";
             }
-          outfile << "}\n";
+          outfile << "}}\n";
         }
       for(size_t n = 0; n < num_threads && spin != spins.end(); ++n)
         {
