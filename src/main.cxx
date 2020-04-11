@@ -11,14 +11,15 @@ namespace po = boost::program_options;
 std::pair<std::set<int64_t>, int64_t>
 parse_spin_ranges(const std::string &spin_ranges_string);
 
-void write_zzb(const boost::filesystem::path &directory, const Nu &nu,
-               const std::string &dim, const std::string &Delta_12,
-               const std::string &Delta_34,
-               const std::pair<std::set<int64_t>, int64_t> &spins,
-               const int64_t &n_max, const bool &output_ab,
-               const std::vector<int64_t> &kept_pole_orders,
-               const int64_t &order, const bool &output_poles,
-               const size_t &num_threads, const bool &debug, Timers &timers);
+void write_zzb(
+  const boost::filesystem::path &output_dir, const Nu &nu,
+  const std::string &dim, const std::string &Delta_12_string,
+  const std::string &Delta_34_string,
+  const std::pair<std::set<int64_t>, int64_t> &spins, const int64_t &n_max,
+  const std::vector<int64_t> &kept_pole_orders, const int64_t &order,
+  const std::vector<std::vector<std::vector<Bigfloat>>> &user_poles,
+  const bool &output_ab, const bool &output_poles, const size_t &num_threads,
+  const bool &debug, Timers &timers);
 
 int main(int argc, char *argv[])
 {
@@ -33,6 +34,7 @@ int main(int argc, char *argv[])
       size_t precision_base_2;
       boost::filesystem::path output_directory;
       std::vector<int64_t> kept_pole_orders;
+      std::vector<std::vector<std::vector<Bigfloat>>> user_poles;
       bool debug(false);
       bool output_ab(false);
       bool output_poles(false);
@@ -50,10 +52,12 @@ int main(int argc, char *argv[])
         "(e.g. 12-16,22,37-49)")(
         "poles",
         po::value<std::vector<int64_t>>(&kept_pole_orders)->required(),
-        "Pole order to keep.  This option can be repeated to keep multiple poles.")(
-        "delta-12", po::value<std::string>(&Delta_12)->required(), "Δ₁₂")(
-        "delta-34", po::value<std::string>(&Delta_34)->required(), "Δ₃₄")(
-        "output-poles", po::bool_switch(&output_poles), "Include poles in output")(
+        "Pole order to keep.  This option can be repeated to keep multiple "
+        "poles.")("delta-12", po::value<std::string>(&Delta_12)->required(),
+                  "Δ₁₂")("delta-34",
+                         po::value<std::string>(&Delta_34)->required(),
+                         "Δ₃₄")("output-poles", po::bool_switch(&output_poles),
+                                "Include poles in output")(
         "num-threads", po::value<size_t>(&num_threads)->required(),
         "Number of threads")("precision",
                              po::value<size_t>(&precision_base_2)->required(),
@@ -95,8 +99,8 @@ int main(int argc, char *argv[])
       Timers timers(debug);
       Timer &total_timer(timers.add_and_start("Total"));
       write_zzb(output_directory, nu, dim, Delta_12, Delta_34, spins, n_max,
-                output_ab, kept_pole_orders, order, output_poles, num_threads,
-                debug, timers);
+                kept_pole_orders, order, user_poles, output_ab, output_poles,
+                num_threads, debug, timers);
       total_timer.stop();
       if(debug)
         {

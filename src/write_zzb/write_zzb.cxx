@@ -20,6 +20,7 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
 std::vector<Single_Spin>
 shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
              const Nu &nu, const int64_t &kept_pole_order,
+             const std::vector<std::vector<std::vector<Bigfloat>>> &user_poles,
              const size_t &num_threads, const std::string &timer_prefix,
              Timers &timers);
 
@@ -30,17 +31,19 @@ void write_spins(
   const Bigfloat &Delta_12, const Bigfloat &Delta_34, const int64_t &n_max,
   const bool &output_ab, const int64_t &kept_pole_order, const int64_t &order,
   const std::vector<Single_Spin> &shifted_blocks,
-  const bool &output_poles, const size_t &num_threads, const size_t &thread_rank,
-  const bool &debug, Timer &thread_timer);
+  const std::vector<std::vector<std::vector<Bigfloat>>> &user_poles,
+  const bool &output_poles, const size_t &num_threads,
+  const size_t &thread_rank, const bool &debug, Timer &thread_timer);
 
-void write_zzb(const boost::filesystem::path &output_dir, const Nu &nu,
-               const std::string &dim, const std::string &Delta_12_string,
-               const std::string &Delta_34_string,
-               const std::pair<std::set<int64_t>, int64_t> &spins,
-               const int64_t &n_max, const bool &output_ab,
-               const std::vector<int64_t> &kept_pole_orders,
-               const int64_t &order, const bool &output_poles,
-               const size_t &num_threads, const bool &debug, Timers &timers)
+void write_zzb(
+  const boost::filesystem::path &output_dir, const Nu &nu,
+  const std::string &dim, const std::string &Delta_12_string,
+  const std::string &Delta_34_string,
+  const std::pair<std::set<int64_t>, int64_t> &spins, const int64_t &n_max,
+  const std::vector<int64_t> &kept_pole_orders, const int64_t &order,
+  const std::vector<std::vector<std::vector<Bigfloat>>> &user_poles,
+  const bool &output_ab, const bool &output_poles, const size_t &num_threads,
+  const bool &debug, Timers &timers)
 {
   std::vector<std::pair<int64_t, int64_t>> derivs(mn_deriv_set(n_max));
   Timer &compute_blocks_timer(timers.add_and_start("compute_blocks"));
@@ -70,9 +73,9 @@ void write_zzb(const boost::filesystem::path &output_dir, const Nu &nu,
       const std::string shift_timer_name(kept_pole_timer_name + ".shift");
       Timer &shift_timer(timers.add_and_start(shift_timer_name));
 
-      std::vector<Single_Spin>
-        shifted_blocks(shift_blocks(blocks, nu, kept_pole_order, num_threads,
-                                    shift_timer_name + ".", timers));
+      std::vector<Single_Spin> shifted_blocks(
+        shift_blocks(blocks, nu, kept_pole_order, user_poles, num_threads,
+                     shift_timer_name + ".", timers));
       shift_timer.stop();
 
       std::list<std::thread> threads;
@@ -85,8 +88,8 @@ void write_zzb(const boost::filesystem::path &output_dir, const Nu &nu,
             std::cref(Delta_12_string), std::cref(Delta_34_string),
             spins.first, std::cref(Delta_12), std::cref(Delta_34), n_max,
             output_ab, kept_pole_order, order, std::cref(shifted_blocks),
-            output_poles, num_threads, thread_rank, debug,
-            std::ref(thread_timer));
+            std::cref(user_poles), output_poles, num_threads, thread_rank,
+            debug, std::ref(thread_timer));
         }
       for(auto &thread : threads)
         {

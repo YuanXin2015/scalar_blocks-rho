@@ -110,15 +110,16 @@ std::vector<Delta_Fraction> restore_r_delta(
           // need to make sure not to access an empty element.
           double_residues.emplace_back(
             partial_double_residues[pole].first,
-            std::make_pair(
-              double_pole_products[pole][deriv_element].second.first.size()
-                  == 0
-                ? Bigfloat(0)
-                : double_pole_products[pole][deriv_element].second.first[0],
-              double_pole_products[pole][deriv_element].second.second.size()
-                  == 0
-                ? Bigfloat(0)
-                : double_pole_products[pole][deriv_element].second.second[0]));
+            boost::math::tools::polynomial<Bigfloat>(
+              {double_pole_products[pole][deriv_element].second.first.size()
+                   == 0
+                 ? Bigfloat(0)
+                 : double_pole_products[pole][deriv_element].second.first[0],
+               double_pole_products[pole][deriv_element].second.second.size()
+                   == 0
+                 ? Bigfloat(0)
+                 : double_pole_products[pole][deriv_element]
+                     .second.second[0]}));
         }
     }
   return result;

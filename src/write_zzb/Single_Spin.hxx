@@ -10,6 +10,5 @@
 struct Single_Spin
 {
   std::vector<boost::math::tools::polynomial<Bigfloat>> numerator;
-  std::vector<Bigfloat> denominator1;
-  std::vector<Bigfloat> denominator2;
+  std::vector<std::vector<Bigfloat>> denominators;
 };

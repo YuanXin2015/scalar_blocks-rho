@@ -1,3 +1,4 @@
+#include "../cb_poles.hxx"
 #include "../Delta_Fraction.hxx"
 #include "../Single_Spin.hxx"
 #include "../../Timers.hxx"
@@ -7,37 +8,38 @@
 #include <thread>
 #include <limits>
 
-inline bool
-is_protected(const Bigfloat &p, const int64_t &L, const Bigfloat &nu)
+namespace
 {
-  // 100 seems big enough to account for any rounding errors
-  return boost::multiprecision::abs(p - (L == 0 ? -nu : Bigfloat(0)))
-         <= std::numeric_limits<Bigfloat>::epsilon() * 100;
+  inline bool
+  is_protected(const Bigfloat &p, const int64_t &L, const Bigfloat &nu)
+  {
+    // 100 seems big enough to account for any rounding errors
+    return boost::multiprecision::abs(p - (L == 0 ? -nu : Bigfloat(0)))
+           <= std::numeric_limits<Bigfloat>::epsilon() * 100;
+  }
 }
-
-std::pair<std::vector<Bigfloat>, std::vector<Bigfloat>>
-cb_poles(const Nu &nu, const int64_t &L, const int64_t &order);
 
 Delta_Fraction
 shift_fraction(const Delta_Fraction &fraction, const Bigfloat &offset);
 
-std::pair<std::vector<std::pair<Bigfloat, Bigfloat>>,
-          std::vector<std::pair<Bigfloat, std::pair<Bigfloat, Bigfloat>>>>
+std::vector<
+  std::vector<std::pair<Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
 shift_poles(
-  const std::vector<std::pair<Bigfloat, Bigfloat>> &unprotected_poles,
-  const std::vector<std::pair<Bigfloat, std::pair<Bigfloat, Bigfloat>>>
-    &unprotected_double_poles,
-  const std::vector<Bigfloat> &keep, const std::vector<Bigfloat> &keep_double);
+  const std::vector<
+    std::vector<std::pair<Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
+    &unprotected_poles,
+  const std::vector<std::vector<Bigfloat>> &keep);
 
 boost::math::tools::polynomial<Bigfloat> together_with_factors(
-  const std::vector<std::pair<Bigfloat, Bigfloat>> &all_kept_poles,
-  const std::vector<std::pair<Bigfloat, std::pair<Bigfloat, Bigfloat>>>
-    &all_kept_double_poles,
+  const std::vector<
+    std::vector<std::pair<Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
+    &all_kept_poles,
   const boost::math::tools::polynomial<Bigfloat> &polynomial);
 
 std::vector<Single_Spin>
 shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
              const Nu &nu, const int64_t &kept_pole_order,
+             const std::vector<std::vector<std::vector<Bigfloat>>> &user_poles,
              const size_t &num_threads, const std::string &timer_prefix,
              Timers &timers)
 {
@@ -53,78 +55,70 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
         [&](const size_t &thread_rank, Timer &timer) {
           for(size_t L = thread_rank; L < blocks.size(); L += num_threads)
             {
-              std::vector<Bigfloat> keep, keep_double, cb_poles_single,
-                cb_poles_double;
-              std::tie(cb_poles_single, cb_poles_double)
-                = cb_poles(nu, L, kept_pole_order);
-              for(auto &pole : cb_poles_single)
+              const std::vector<std::vector<Bigfloat>> poles(
+                user_poles.empty()
+                  ? cb_poles(nu, L, kept_pole_order)
+                  : (user_poles.size() > L
+                       ? user_poles.at(L)
+                       : std::vector<std::vector<Bigfloat>>()));
+              result[L].denominators.resize(poles.size());
+              std::vector<std::vector<Bigfloat>> keep(poles.size());
+              for(size_t index(0); index != poles.size(); ++index)
                 {
-                  Bigfloat pole_to_keep(pole - (L + 2 * nu_Bigfloat));
-                  result[L].denominator1.push_back(pole_to_keep);
-                  if(!is_protected(pole_to_keep, L, nu_Bigfloat))
+                  for(auto &pole : poles[index])
                     {
-                      keep.push_back(pole_to_keep);
-                    }
-                }
-              for(auto &pole : cb_poles_double)
-                {
-                  Bigfloat pole_to_keep(pole - (L + 2 * nu_Bigfloat));
-                  result[L].denominator2.push_back(pole_to_keep);
-                  if(!is_protected(pole_to_keep, L, nu_Bigfloat))
-                    {
-                      keep_double.push_back(pole_to_keep);
+                      Bigfloat pole_to_keep(pole - (L + 2 * nu_Bigfloat));
+                      result[L].denominators[index].push_back(pole_to_keep);
+                      if(!is_protected(pole_to_keep, L, nu_Bigfloat))
+                        {
+                          keep[index].push_back(pole_to_keep);
+                        }
                     }
                 }
               for(auto &fraction : blocks[L])
                 {
                   const Delta_Fraction shifted(
                     shift_fraction(fraction, L + 2 * nu_Bigfloat));
-                  std::vector<std::pair<Bigfloat, Bigfloat>> all_kept_poles,
-                    unprotected_poles;
-                  std::vector<std::pair<Bigfloat, std::pair<Bigfloat, Bigfloat>>>
-                    all_kept_double_poles, unprotected_double_poles;
+                  std::vector<std::vector<std::pair<
+                    Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
+                    all_kept_poles(poles.size()),
+                    unprotected_poles(poles.size());
 
                   for(auto &residue : shifted.residues)
                     {
                       if(is_protected(residue.first, L, nu_Bigfloat))
                         {
-                          all_kept_poles.push_back(residue);
+                          all_kept_poles.at(0).push_back(residue);
                         }
                       else
                         {
-                          unprotected_poles.push_back(residue);
+                          unprotected_poles.at(0).push_back(residue);
                         }
                     }
                   for(auto &residue : shifted.double_residues)
                     {
                       if(is_protected(residue.first, L, nu_Bigfloat))
                         {
-                          all_kept_double_poles.push_back(residue);
+                          all_kept_poles.at(1).push_back(residue);
                         }
                       else
                         {
-                          unprotected_double_poles.push_back(residue);
+                          unprotected_poles.at(1).push_back(residue);
                         }
                     }
+                  std::vector<std::vector<std::pair<
+                    Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
+                    shifted_poles(shift_poles(unprotected_poles, keep));
 
-                  std::vector<std::pair<Bigfloat, Bigfloat>> shifted_poles;
-                  std::vector<std::pair<Bigfloat, std::pair<Bigfloat, Bigfloat>>>
-                    shifted_double_poles;
-
-                  std::tie(shifted_poles, shifted_double_poles)
-                    = shift_poles(unprotected_poles, unprotected_double_poles,
-                                  keep, keep_double);
-                  for(auto &pole : shifted_poles)
+                  for(size_t index(0); index != shifted_poles.size(); ++index)
                     {
-                      all_kept_poles.push_back(pole);
+                      for(auto &pole : shifted_poles[index])
+                        {
+                          all_kept_poles[index].push_back(pole);
+                        }
                     }
-                  for(auto &pole : shifted_double_poles)
-                    {
-                      all_kept_double_poles.push_back(pole);
-                    }
-                  result[L].numerator.push_back(together_with_factors(
-                    all_kept_poles, all_kept_double_poles,
-                    shifted.polynomial));
+                  result[L].numerator.push_back(
+                    together_with_factors(all_kept_poles, shifted.polynomial));
                 }
               timer.stop();
             }

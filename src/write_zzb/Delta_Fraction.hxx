@@ -10,7 +10,8 @@
 struct Delta_Fraction
 {
   boost::math::tools::polynomial<Bigfloat> polynomial;
-  std::vector<std::pair<Bigfloat, Bigfloat>> residues;
-  std::vector<std::pair<Bigfloat, std::pair<Bigfloat, Bigfloat>>>
+  std::vector<std::pair<Bigfloat, boost::math::tools::polynomial<Bigfloat>>>
+    residues;
+  std::vector<std::pair<Bigfloat, boost::math::tools::polynomial<Bigfloat>>>
     double_residues;
 };

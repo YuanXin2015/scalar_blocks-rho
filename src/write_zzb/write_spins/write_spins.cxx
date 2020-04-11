@@ -1,6 +1,7 @@
+#include "../cb_poles.hxx"
+#include "../Single_Spin.hxx"
 #include "../../Timer.hxx"
 #include "../../Nu.hxx"
-#include "../Single_Spin.hxx"
 
 #include <boost/filesystem.hpp>
 #include <boost/math/tools/polynomial.hpp>
@@ -22,9 +23,6 @@ compute_zzb_derivs(
     &ab_derivs,
   const int64_t &n_max);
 
-std::pair<std::vector<Bigfloat>, std::vector<Bigfloat>>
-cb_poles(const Nu &nu, const int64_t &L, const int64_t &order);
-
 void write_spins(
   const boost::filesystem::path &nmax_dir, const Nu &nu,
   const std::string &dim, const std::string &Delta_12_string,
@@ -32,8 +30,9 @@ void write_spins(
   const Bigfloat &Delta_12, const Bigfloat &Delta_34, const int64_t &n_max,
   const bool &output_ab, const int64_t &kept_pole_order, const int64_t &order,
   const std::vector<Single_Spin> &shifted_blocks,
-  const bool &output_poles, const size_t &num_threads, const size_t &thread_rank,
-  const bool &debug, Timer &thread_timer)
+  const std::vector<std::vector<std::vector<Bigfloat>>> &user_poles,
+  const bool &output_poles, const size_t &num_threads,
+  const size_t &thread_rank, const bool &debug, Timer &thread_timer)
 {
   const Bigfloat nu_Bigfloat(nu.to_Bigfloat());
   auto spin(spins.begin());
@@ -68,19 +67,17 @@ void write_spins(
           boost::math::tools::polynomial<Bigfloat> &a_deriv(a_derivs.at(n));
           for(size_t r_deriv = 0; r_deriv < coefficients.size(); ++r_deriv)
             {
-              a_deriv
-                += shifted_blocks.at(L).numerator.at(r_deriv) * coefficients.at(r_deriv);
+              a_deriv += shifted_blocks.at(L).numerator.at(r_deriv)
+                         * coefficients.at(r_deriv);
             }
         }
-
       const boost::math::tools::polynomial<Bigfloat> x({0, 1});
       const boost::math::tools::polynomial<Bigfloat> lambda(
-        L * (2 * nu_Bigfloat + L)
-        + (-2 + L + x) * (2 * nu_Bigfloat + L + x));
+        L * (2 * nu_Bigfloat + L) + (-2 + L + x) * (2 * nu_Bigfloat + L + x));
 
       std::vector<std::vector<boost::math::tools::polynomial<Bigfloat>>>
-        ab_derivs(
-          compute_ab_derivs(nu_Bigfloat, Delta_12, Delta_34, n_max, lambda, a_derivs));
+        ab_derivs(compute_ab_derivs(nu_Bigfloat, Delta_12, Delta_34, n_max,
+                                    lambda, a_derivs));
 
       if(!output_ab)
         {
@@ -136,8 +133,25 @@ void write_spins(
           //
           // Maybe we should clean these powers up at the stage where we
           // compute them...
-          auto poles = cb_poles(nu, L, kept_pole_order);
-          int64_t max_degree = poles.first.size() + 2 * poles.second.size();
+          const int64_t max_degree([&]() {
+            int64_t result(0);
+            if(user_poles.empty())
+              {
+                auto poles = cb_poles(nu, L, kept_pole_order);
+                for(size_t index(0); index != poles.size(); ++index)
+                  {
+                    result += (index + 1) * poles[index].size();
+                  }
+              }
+            else
+              {
+                for(size_t index(0); index != user_poles.size(); ++index)
+                  {
+                    result += (index + 1) * user_poles[index].size();
+                  }
+              }
+            return result;
+          }());
 
           for(size_t b = 0; b < ab_derivs.size(); ++b)
             {
@@ -177,25 +191,28 @@ void write_spins(
         }
       if(output_poles)
         {
-          outfile << "singlePoles -> {";
-          for(size_t pole=0; pole<shifted_blocks.at(L).denominator1.size(); ++pole)
+          outfile << "poles -> {";
+          for(size_t degree(0);
+              degree != shifted_blocks.at(L).denominators.size(); ++degree)
             {
-              outfile << shifted_blocks.at(L).denominator1.at(pole);
-              if(pole+1 != shifted_blocks.at(L).denominator1.size())
+              if(degree != 0)
                 {
-                  outfile << ",\n                 ";
+                  outfile << ",\n          ";
                 }
-            }
-          outfile << "},\n doublePoles -> {";
-          for(size_t pole=0; pole<shifted_blocks.at(L).denominator2.size(); ++pole)
-            {
-              outfile << shifted_blocks.at(L).denominator2.at(pole);
-              if(pole+1 != shifted_blocks.at(L).denominator2.size())
+              outfile << "{";
+              for(size_t pole = 0;
+                  pole < shifted_blocks.at(L).denominators[degree].size();
+                  ++pole)
                 {
-                  outfile << ",\n                 ";
+                  if(pole != 0)
+                    {
+                      outfile << ",\n           ";
+                    }
+                  outfile << shifted_blocks.at(L).denominators[degree][pole];
                 }
+              outfile << "}";
             }
-          outfile << "}}\n";
+          outfile << "}\n";
         }
       for(size_t n = 0; n < num_threads && spin != spins.end(); ++n)
         {
