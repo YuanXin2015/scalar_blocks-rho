@@ -21,8 +21,19 @@ boost::math::tools::polynomial<Bigfloat> together_with_factors(
     for(size_t index(0); index < all_kept_poles[pole_degree_index].size();
         ++index)
       {
-        boost::math::tools::polynomial<Bigfloat> complement(
-          all_kept_poles[pole_degree_index][index].second);
+        boost::math::tools::polynomial<Bigfloat> complement;
+        for(size_t degree(0);
+            degree != all_kept_poles[pole_degree_index][index].second.size();
+            ++degree)
+          {
+            complement
+              += all_kept_poles[pole_degree_index][index].second[degree]
+                 * pow(boost::math::tools::polynomial<Bigfloat>(
+                         {-all_kept_poles[pole_degree_index][index].first, 1}),
+                       all_kept_poles[pole_degree_index][index].second.size()
+                         - degree - 1);
+          }
+
         for(size_t complement_pole_degree_index(0);
             complement_pole_degree_index != all_kept_poles.size();
             ++complement_pole_degree_index)
