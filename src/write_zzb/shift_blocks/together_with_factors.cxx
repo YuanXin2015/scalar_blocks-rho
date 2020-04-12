@@ -1,8 +1,7 @@
 #include "../Delta_Fraction.hxx"
 
 boost::math::tools::polynomial<Bigfloat> together_with_factors(
-  const std::vector<
-    std::vector<std::pair<Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
+  const std::vector<std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>>>
     &all_kept_poles,
   const boost::math::tools::polynomial<Bigfloat> &polynomial)
 {
@@ -30,8 +29,7 @@ boost::math::tools::polynomial<Bigfloat> together_with_factors(
               += all_kept_poles[pole_degree_index][index].second[degree]
                  * pow(boost::math::tools::polynomial<Bigfloat>(
                          {-all_kept_poles[pole_degree_index][index].first, 1}),
-                       all_kept_poles[pole_degree_index][index].second.size()
-                         - degree - 1);
+                       degree);
           }
 
         for(size_t complement_pole_degree_index(0);

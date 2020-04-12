@@ -99,9 +99,10 @@ std::vector<Delta_Fraction> restore_r_delta(
           // need to make sure not to access an empty element.
           residues.emplace_back(
             partial_residues[pole].first,
-            pole_products[pole][deriv_element].second.size() == 0
-              ? Bigfloat(0)
-              : pole_products[pole][deriv_element].second[0]);
+            std::vector<Bigfloat>(
+              {pole_products[pole][deriv_element].second.size() == 0
+                 ? Bigfloat(0)
+                 : pole_products[pole][deriv_element].second[0]}));
         }
       auto &double_residues(result.back().double_residues);
       for(size_t pole(0); pole < double_pole_products.size(); ++pole)
@@ -110,16 +111,15 @@ std::vector<Delta_Fraction> restore_r_delta(
           // need to make sure not to access an empty element.
           double_residues.emplace_back(
             partial_double_residues[pole].first,
-            boost::math::tools::polynomial<Bigfloat>(
-              {double_pole_products[pole][deriv_element].second.first.size()
+            std::vector<Bigfloat>(
+              {double_pole_products[pole][deriv_element].second.second.size()
                    == 0
                  ? Bigfloat(0)
-                 : double_pole_products[pole][deriv_element].second.first[0],
-               double_pole_products[pole][deriv_element].second.second.size()
+                 : double_pole_products[pole][deriv_element].second.second[0],
+               double_pole_products[pole][deriv_element].second.first.size()
                    == 0
                  ? Bigfloat(0)
-                 : double_pole_products[pole][deriv_element]
-                     .second.second[0]}));
+                 : double_pole_products[pole][deriv_element].second.first[0]}));
         }
     }
   return result;

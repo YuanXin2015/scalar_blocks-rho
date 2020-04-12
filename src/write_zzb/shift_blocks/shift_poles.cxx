@@ -1,15 +1,13 @@
 #include "../../Bigfloat.hxx"
 
 #include <Eigen/LU>
-#include <boost/math/tools/polynomial.hpp>
 
 #include <vector>
 
 std::vector<
-  std::vector<std::pair<Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
+  std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>>>
 shift_poles(
-  const std::vector<
-    std::vector<std::pair<Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
+  const std::vector<std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>>>
     &unprotected_poles,
   const std::vector<std::vector<Bigfloat>> &keep)
 {
@@ -63,17 +61,18 @@ shift_poles(
               for(int64_t offset(0); offset != int64_t(pole.second.size());
                   ++offset)
                 {
-                  b(row) += prefactor * pole.second[offset]
-                            * pow(pole.first, m - offset);
+                  b(row)
+                    += prefactor
+                       * pole.second[int64_t(pole.second.size()) - offset - 1]
+                       * pow(pole.first, m - offset);
                   prefactor *= (m - offset);
                 }
             }
         }
     }
 
-  std::vector<
-    std::vector<std::pair<Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
-    result(keep.size());
+  std::vector<std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>>> result(
+    keep.size());
 
   if(size > 0)
     {
@@ -87,16 +86,14 @@ shift_poles(
               kept_index < int64_t(keep[pole_degree_index].size());
               ++kept_index)
             {
-              std::vector<Bigfloat> poly;
+              std::vector<Bigfloat> terms(pole_degree_index + 1);
               for(size_t index(0); index < pole_degree_index + 1; ++index)
                 {
-                  poly.emplace_back(x(row));
+                  terms[pole_degree_index - index] = x(row);
                   ++row;
                 }
               result[pole_degree_index].emplace_back(
-                keep[pole_degree_index][kept_index],
-                boost::math::tools::polynomial<Bigfloat>(poly.begin(),
-                                                         poly.end()));
+                keep[pole_degree_index][kept_index], terms);
             }
         }
     }

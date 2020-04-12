@@ -24,16 +24,16 @@ Delta_Fraction
 shift_fraction(const Delta_Fraction &fraction, const Bigfloat &offset);
 
 std::vector<
-  std::vector<std::pair<Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
+  std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>>>
 shift_poles(
   const std::vector<
-    std::vector<std::pair<Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
+    std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>>>
     &unprotected_poles,
   const std::vector<std::vector<Bigfloat>> &keep);
 
 boost::math::tools::polynomial<Bigfloat> together_with_factors(
   const std::vector<
-    std::vector<std::pair<Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
+    std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>>>
     &all_kept_poles,
   const boost::math::tools::polynomial<Bigfloat> &polynomial);
 
@@ -81,9 +81,9 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
                   const Delta_Fraction shifted(
                     shift_fraction(fraction, L + 2 * nu_Bigfloat));
                   std::vector<std::vector<std::pair<
-                    Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
-                    all_kept_poles(std::max(size_t(2),poles.size())),
-                    unprotected_poles(std::max(size_t(2),poles.size()));
+                    Bigfloat, std::vector<Bigfloat>>>>
+                    all_kept_poles(std::max(size_t(2), poles.size())),
+                    unprotected_poles(std::max(size_t(2), poles.size()));
 
                   for(auto &residue : shifted.residues)
                     {
@@ -107,8 +107,8 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
                           unprotected_poles.at(1).push_back(residue);
                         }
                     }
-                  std::vector<std::vector<std::pair<
-                    Bigfloat, boost::math::tools::polynomial<Bigfloat>>>>
+                  std::vector<
+                    std::vector<std::pair<Bigfloat, std::vector<Bigfloat>>>>
                     shifted_poles(shift_poles(unprotected_poles, keep));
 
                   for(size_t index(0); index != shifted_poles.size(); ++index)
