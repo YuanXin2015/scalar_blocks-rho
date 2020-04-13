@@ -70,7 +70,8 @@ int main(int argc, char *argv[])
         "Array of arrays of arrays of user provided poles with dimensions "
         "[spin (L), degree (single, double, triple, etc.), pole index].  For "
         "example, the input [[[0,-1],[-2.5,-3.5]]] will use single poles for "
-        "L=0 at 0 and 1, and double poles at 2 and 3.  [[],[[],[],[4.5,5.5]]] "
+        "L=0 at 0 and 1, and double poles at -2.5 and -3.5.  "
+        "[[],[[],[],[4.5,5.5]]] "
         "will use no poles for L=0 and triple poles for L=1 at 4.5 and 5.5.");
 
       options.add_options()("output-poles", po::bool_switch(&output_poles),
