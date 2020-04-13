@@ -1,4 +1,4 @@
-#include "../../Nu.hxx"
+#include "../../../Nu.hxx"
 
 #include <boost/math/tools/polynomial.hpp>
 

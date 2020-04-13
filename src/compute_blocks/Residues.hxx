@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../../Nu.hxx"
-#include "../../Timers.hxx"
+#include "../Nu.hxx"
+#include "../Timers.hxx"
 
 #include <vector>
 

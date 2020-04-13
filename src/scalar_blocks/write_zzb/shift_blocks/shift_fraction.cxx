@@ -1,4 +1,4 @@
-#include "../Delta_Fraction.hxx"
+#include "../../../Delta_Fraction.hxx"
 
 Delta_Fraction
 shift_fraction(const Delta_Fraction &fraction, const Bigfloat &offset)

@@ -1,7 +1,7 @@
 #include "../cb_poles.hxx"
 #include "../Single_Spin.hxx"
-#include "../../Timer.hxx"
-#include "../../Nu.hxx"
+#include "../../../Timer.hxx"
+#include "../../../Nu.hxx"
 
 #include <boost/filesystem.hpp>
 #include <boost/math/tools/polynomial.hpp>

@@ -2,8 +2,8 @@
 #include "Matrix.hxx"
 #include "dot.hxx"
 #include "../Delta_Fraction.hxx"
-#include "../../Timers.hxx"
-#include "../../Nu.hxx"
+#include "../Timers.hxx"
+#include "../Nu.hxx"
 
 #include <list>
 #include <thread>

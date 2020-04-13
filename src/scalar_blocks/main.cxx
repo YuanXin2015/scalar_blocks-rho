@@ -1,5 +1,6 @@
-#include "Timers.hxx"
-#include "Nu.hxx"
+#include "../Timers.hxx"
+#include "../Nu.hxx"
+#include "../parse_spin_ranges.hxx"
 
 #include <boost/filesystem.hpp>
 #include <boost/program_options.hpp>
@@ -7,9 +8,6 @@
 #include <vector>
 
 namespace po = boost::program_options;
-
-std::pair<std::set<int64_t>, int64_t>
-parse_spin_ranges(const std::string &spin_ranges_string);
 
 std::vector<std::vector<std::vector<Bigfloat>>>
 parse_user_poles(const std::string &user_poles_string);

@@ -1,21 +1,12 @@
-#include "Delta_Fraction.hxx"
 #include "Single_Spin.hxx"
-#include "../mn_deriv_set.hxx"
-#include "../Timers.hxx"
-#include "../Nu.hxx"
+#include "../../mn_deriv_set.hxx"
+#include "../../compute_blocks.hxx"
 
 #include <boost/filesystem.hpp>
 
 #include <list>
 #include <set>
 #include <thread>
-
-std::vector<std::vector<Delta_Fraction>>
-compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
-               const int64_t &L_max, const Nu &nu, const Bigfloat &Delta_12,
-               const Bigfloat &Delta_34, const int64_t &n_max,
-               const int64_t &order, const size_t &num_threads,
-               const std::string &timer_prefix, Timers &timers);
 
 std::vector<Single_Spin>
 shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
