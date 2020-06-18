@@ -11,3 +11,8 @@
   It is thus not guaranteed (although may be true) that the output for `--dim=3.9999`
   will be close to the output for `--dim=4`.
 - The code may not work properly for dimensions less than 2 (fractional and integer alike).
+- The code performs "pole-shifting" as discussed in appendix A of 
+  [arXiv:1307.6856](https://arxiv.org/abs/1307.6856). The poles at the unitarity
+  bound are unaffected by this. If pole-shifting is not desired, one may set
+  `poles` and `order` to be the same number, in which case no pole-shifting will
+  be performed, e.g. `--poles=90 --order=90`.
