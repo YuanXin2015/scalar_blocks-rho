@@ -54,14 +54,3 @@ def build(bld):
                 cxxflags=default_flags,
                 use=use_packages + ['blocks']
     )
-
-    # unshifted_blocks
-    bld.program(source=['src/unshifted_blocks/main.cxx',
-                        'src/unshifted_blocks/write_blocks/write_blocks.cxx',
-                        'src/unshifted_blocks/write_blocks/write_header.cxx',
-                        'src/unshifted_blocks/write_blocks/write_residues.cxx'],
-                target='unshifted_blocks',
-                cxxflags=default_flags,
-                use=use_packages + ['blocks']
-    )
-    
