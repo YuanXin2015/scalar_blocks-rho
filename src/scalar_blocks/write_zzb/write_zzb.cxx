@@ -31,7 +31,7 @@ void write_zzb(
   const std::string &dim, const std::string &Delta_12_string,
   const std::string &Delta_34_string,
   const std::pair<std::set<int64_t>, int64_t> &spins, const int64_t &n_max,
-  const std::vector<int64_t> &kept_pole_orders, const int64_t &order,
+  const int64_t &kept_pole_order, const int64_t &order,
   const std::vector<std::vector<std::vector<Bigfloat>>> &user_poles,
   const bool &output_ab, const bool &output_poles, const size_t &num_threads,
   const bool &debug, Timers &timers)
@@ -55,13 +55,10 @@ void write_zzb(
     std::stringstream ss;
     ss << 1;
   }
-  for(auto &kept_pole_order : kept_pole_orders)
-    {
-      const std::string kept_pole_timer_name(
-        "kept_pole_" + std::to_string(kept_pole_order));
-      Timer &kept_pole_timer(timers.add_and_start(kept_pole_timer_name));
 
-      const std::string shift_timer_name(kept_pole_timer_name + ".shift");
+  {
+    {
+      const std::string shift_timer_name("write_zzb.shift");
       Timer &shift_timer(timers.add_and_start(shift_timer_name));
 
       const bool need_to_shift_poles(!user_poles.empty()
@@ -75,7 +72,7 @@ void write_zzb(
       for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
         {
           Timer &thread_timer(timers.add_and_start(
-            kept_pole_timer_name + ".thread_" + std::to_string(thread_rank)));
+            "write_spins.thread_" + std::to_string(thread_rank)));
           threads.emplace_back(
             write_spins, std::cref(output_dir), nu, std::cref(dim),
             std::cref(Delta_12_string), std::cref(Delta_34_string),
@@ -88,6 +85,6 @@ void write_zzb(
         {
           thread.join();
         }
-      kept_pole_timer.stop();
     }
+  }
 }

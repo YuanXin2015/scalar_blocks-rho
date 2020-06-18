@@ -17,7 +17,7 @@ void write_zzb(
   const std::string &dim, const std::string &Delta_12_string,
   const std::string &Delta_34_string,
   const std::pair<std::set<int64_t>, int64_t> &spins, const int64_t &n_max,
-  const std::vector<int64_t> &kept_pole_orders, const int64_t &order,
+  const int64_t &kept_pole_order, const int64_t &order,
   const std::vector<std::vector<std::vector<Bigfloat>>> &user_poles,
   const bool &output_ab, const bool &output_poles, const size_t &num_threads,
   const bool &debug, Timers &timers);
@@ -31,10 +31,9 @@ int main(int argc, char *argv[])
       int64_t order, n_max;
       std::string spin_ranges_string;
       size_t num_threads;
-      std::string Delta_12, Delta_34, dim, user_poles_string;
+      std::string Delta_12, Delta_34, dim, poles_string;
       size_t precision_base_2;
       boost::filesystem::path output_directory;
-      std::vector<int64_t> kept_pole_orders;
       bool debug(false);
       bool output_ab(false);
       bool output_poles(false);
@@ -55,17 +54,14 @@ int main(int argc, char *argv[])
         "Comma separated list of ranges of spins to compute "
         "(e.g. 12-16,22,37-49)");
       options.add_options()(
-        "poles",
-        po::value<std::vector<int64_t>>(&kept_pole_orders)->required(),
-        "Pole order to keep.  This option can be repeated to keep multiple "
-        "poles.");
-      options.add_options()(
         "delta-12", po::value<std::string>(&Delta_12)->required(), "Δ₁₂");
       options.add_options()(
         "delta-34", po::value<std::string>(&Delta_34)->required(), "Δ₃₄");
       options.add_options()(
-        "user-poles", po::value<std::string>(&user_poles_string),
-        "Array of arrays of arrays of user provided poles with dimensions "
+        "poles", po::value<std::string>(&poles_string)->required(),
+        "Either a single number indicating the pole order to keep, or a set "
+        "of user specified poles.  User specified poles are an array of "
+        "arrays of arrays with dimensions "
         "[spin (L), degree (single, double, triple, etc.), pole index].  For "
         "example, the input [[[0,-1],[-2.5,-3.5]]] will use single poles for "
         "L=0 at 0 and 1, and double poles at -2.5 and -3.5.  "
@@ -118,11 +114,22 @@ int main(int argc, char *argv[])
 
       Timers timers(debug);
       Timer &total_timer(timers.add_and_start("Total"));
+      int64_t kept_pole_order([&]() -> int64_t {
+        try
+          {
+            return std::stoi(poles_string);
+          }
+        catch(...)
+          {}
+        return std::numeric_limits<int64_t>::max();
+      }());
       std::vector<std::vector<std::vector<Bigfloat>>> user_poles(
-        parse_user_poles(user_poles_string));
+        parse_user_poles(kept_pole_order != std::numeric_limits<int64_t>::max()
+                           ? std::string()
+                           : poles_string));
 
       write_zzb(output_directory, nu, dim, Delta_12, Delta_34, spins, n_max,
-                kept_pole_orders, order, user_poles, output_ab, output_poles,
+                kept_pole_order, order, user_poles, output_ab, output_poles,
                 num_threads, debug, timers);
       total_timer.stop();
       if(debug)
