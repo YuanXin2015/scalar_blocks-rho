@@ -12,9 +12,8 @@ std::vector<Single_Spin>
 shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
              const Nu &nu, const int64_t &kept_pole_order,
              const std::vector<std::vector<std::vector<Bigfloat>>> &user_poles,
-             const bool &need_to_shift_poles,
-             const size_t &num_threads, const std::string &timer_prefix,
-             Timers &timers);
+             const bool &need_to_shift_poles, const size_t &num_threads,
+             const std::string &timer_prefix, Timers &timers);
 
 void write_spins(
   const boost::filesystem::path &output_dir, const Nu &nu,
@@ -65,7 +64,8 @@ void write_zzb(
       const std::string shift_timer_name(kept_pole_timer_name + ".shift");
       Timer &shift_timer(timers.add_and_start(shift_timer_name));
 
-      const bool need_to_shift_poles(kept_pole_order != order);
+      const bool need_to_shift_poles(!user_poles.empty()
+                                     || kept_pole_order != order);
       std::vector<Single_Spin> shifted_blocks(shift_blocks(
         blocks, nu, kept_pole_order, user_poles, need_to_shift_poles,
         num_threads, shift_timer_name + ".", timers));
