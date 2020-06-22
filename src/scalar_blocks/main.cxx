@@ -39,6 +39,7 @@ int main(int argc, char *argv[])
       bool output_poles(false);
 
       options.add_options()("help,h", "Show this helpful message.");
+      options.add_options()("version,v", "Show version info.");
       options.add_options()("dim", po::value<std::string>(&dim)->required(),
                             "Dimension");
       options.add_options()("order", po::value<int64_t>(&order)->required(),
@@ -91,6 +92,11 @@ int main(int argc, char *argv[])
       if(variables_map.count("help"))
         {
           std::cout << options << '\n';
+          return 0;
+        }
+      if(variables_map.count("version"))
+        {
+          std::cout << "Scalar Blocks " << SCALAR_BLOCKS_VERSION_STRING << '\n';
           return 0;
         }
       po::notify(variables_map);

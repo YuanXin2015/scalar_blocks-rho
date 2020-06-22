@@ -1,4 +1,4 @@
-import os
+import os, subprocess
 
 def options(opt):
     opt.load(['compiler_cxx','gnu_dirs','cxx14','boost','gmp','trilinos','eigen','threads'])
@@ -6,9 +6,11 @@ def options(opt):
 def configure(conf):
     conf.load(['compiler_cxx','gnu_dirs','cxx14','boost','gmp','trilinos','eigen','threads'])
 
+    conf.env.git_version=subprocess.check_output('git describe --dirty', universal_newlines=True, shell=True).rstrip()
+
 def build(bld):
-    default_flags=['-Wall', '-Wextra', '-O3']
-    # default_flags=['-Wall', '-Wextra', '-g']
+    default_flags=['-Wall', '-Wextra', '-O3', '-D SCALAR_BLOCKS_VERSION_STRING="' + bld.env.git_version + '"']
+    # default_flags=['-Wall', '-Wextra', '-g', '-D SCALAR_BLOCKS_STRING="' + bld.env.git_version + '"']
     use_packages=['cxx14','boost','gmp','trilinos','eigen','threads']
     
     # libblocks
