@@ -6,7 +6,7 @@
 
 Scalar Blocks requires
 
-- A modern C++ compiler with C++ 14 support.  SDPB has been tested with
+- A modern C++ compiler with C++ 14 support.  Scalar Blocks has been tested with
   GCC 6.4.0, 7.1.0, 7.3.0 and 8.2.0.
 
 - [Boost C++ Libraries](http://www.boost.org/) Please be sure that the
@@ -77,7 +77,7 @@ On Debian Buster:
    If you are having problems, running `python ./waf --help` will give
    you a list of options.
    
-   On Yale's Grace cluster, a working commands is
+   On Yale's Grace cluster, a working command is
 
         ./waf configure --trilinos-dir=$HOME/project/trilinos_bin
 
