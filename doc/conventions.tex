@@ -61,7 +61,7 @@ Finally, $\kappa$ and $N$ are approximation parameters to be described below. Th
 The output files contain a list of entries of the form
 \begin{center}
 	\verb|{..., zzbDeriv[m,n] -> |$P^{\De_{12},\De_{34}}_{J,\kappa,N;m,n}(x)$\verb|, ...,| \\
-        \verb|singlePoles -> |$\Omega^1_{\kappa,J}$\verb|, doublePoles -> |$\Omega^2_{\kappa,J}$\verb|}|,
+        \verb|shiftedPoles -> {|$\Omega^1_{\kappa,J}$, $\Omega^2_{\kappa,J}$\verb|,...}}|,
 \end{center}
 where $m+n\leq \Lambda = 2 n_{max}-1$ and $m\geq n$. Here $n_{max}$ is the parameter supplied through \verb|--max-derivs|. The first condition is simply a cutoff on the number of computed derivatives, while the second condition is due to the symmetry
 \be
