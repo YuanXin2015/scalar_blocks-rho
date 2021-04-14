@@ -7,7 +7,8 @@ def configure(conf):
     conf.load(['compiler_cxx','gnu_dirs','cxx14','boost','gmp','trilinos','eigen','threads'])
 
     conf.env.git_version=subprocess.check_output('git describe --dirty', universal_newlines=True, shell=True).rstrip()
-
+    conf.load('clang_compilation_database')
+    
 def build(bld):
     default_flags=['-Wall', '-Wextra', '-O3', '-D SCALAR_BLOCKS_VERSION_STRING="' + bld.env.git_version + '"']
     # default_flags=['-Wall', '-Wextra', '-g', '-D SCALAR_BLOCKS_STRING="' + bld.env.git_version + '"']
