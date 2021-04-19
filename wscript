@@ -11,7 +11,7 @@ def configure(conf):
     
 def build(bld):
     default_flags=['-Wall', '-Wextra', '-O3', '-D SCALAR_BLOCKS_VERSION_STRING="' + bld.env.git_version + '"']
-    # default_flags=['-Wall', '-Wextra', '-g', '-D SCALAR_BLOCKS_STRING="' + bld.env.git_version + '"']
+    # default_flags=['-Wall', '-Wextra', '-g', '-D SCALAR_BLOCKS_VERSION_STRING="' + bld.env.git_version + '"']
     use_packages=['cxx14','boost','gmp','trilinos','eigen','threads']
     
     # libblocks
