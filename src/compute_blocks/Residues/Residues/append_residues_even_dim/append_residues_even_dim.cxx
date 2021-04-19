@@ -36,20 +36,40 @@ void append_residues_even_dim(
   uint64_t start_time(thread_rank * total_time),
     end_time((thread_rank + 1) * total_time);
 
-  uint64_t current_time(0);
   int64_t L_begin(L_iteration_max), L_end(L_iteration_max);
-  for(int64_t L = 0; L < L_iteration_max; ++L)
-    {
-      current_time += timings[L] * num_threads;
-      if(L_begin == L_iteration_max && current_time >= start_time)
-        {
-          L_begin = L;
-        }
-      if(L_end == L_iteration_max && current_time > end_time)
-        {
-          L_end = L;
-        }
-    }
+  {
+    uint64_t start_interval(0), end_interval(0);
+    for(int64_t L = 0; L < L_iteration_max; ++L)
+      {
+        end_interval += timings[L] * num_threads;
+        if(start_time >= start_interval && start_time < end_interval)
+          {
+            L_begin = L;
+          }
+
+        if(end_time >= start_interval && end_time < end_interval)
+          {
+            L_end = L;
+          }
+        start_interval = end_interval;
+      }
+  }
+
+// uint64_t current_time(0);
+  // for(int64_t L = 0; L < L_iteration_max; ++L)
+  //   {
+  //     current_time += timings[L] * num_threads;
+  //     if(L_begin == L_iteration_max && current_time >= start_time)
+  //       {
+  //         L_begin = L;
+  //       }
+  //     if(L_end == L_iteration_max && current_time >= end_time)
+  //       {
+  //         L_end = L;
+  //       }
+  //   }
+
+
 
   for(int64_t L = L_begin; L < L_end; ++L)
     {
