@@ -4,6 +4,9 @@
 #include "../../../Timers.hxx"
 #include "../../../Nu.hxx"
 
+#include <Eigen/Core>
+
+
 #include <list>
 #include <thread>
 #include <limits>
@@ -59,13 +62,16 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
   const Bigfloat nu_Bigfloat(nu.to_Bigfloat());
   std::vector<Single_Spin> result(blocks.size());
 
+  Eigen::initParallel();
   std::list<std::thread> threads;
   for(size_t thread_rank = 0; thread_rank < num_threads; ++thread_rank)
     {
       Timer &thread_timer(timers.add_and_start(timer_prefix + "thread_"
                                                + std::to_string(thread_rank)));
       threads.emplace_back(
-        [&](const size_t &thread_rank, Timer &timer) {
+        [&blocks, &num_threads, &user_poles, &nu, &nu_Bigfloat,
+         &kept_pole_order, &need_to_shift_poles,
+         &result](const size_t &thread_rank, Timer &timer) {
           for(size_t L = thread_rank; L < blocks.size(); L += num_threads)
             {
               const std::vector<std::vector<Bigfloat>> poles(
