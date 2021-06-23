@@ -25,7 +25,7 @@ done with the `-v` option
 
 The full command line then is
 
-    docker run -v $PWD:/usr/local/share/scalar_blocks wlandry/sdpb:2.4.0 scalar_blocks --dim 3 --order 5 --max-derivs 6 --spin-ranges 0-21 --poles 6 --delta-12 0.8791  --delta-34 0.8791 --num-threads=4 -o /usr/local/share/scalar_blocks/output --precision=665
+    docker run -v $PWD:/usr/local/share/scalar_blocks wlandry/sdpb:2.5.0 scalar_blocks --dim 3 --order 5 --max-derivs 6 --spin-ranges 0-21 --poles 6 --delta-12 0.8791  --delta-34 0.8791 --num-threads=4 -o /usr/local/share/scalar_blocks/output --precision=665
 
 which will write the output into `output`.  Note that the files may be
 owned by root.
