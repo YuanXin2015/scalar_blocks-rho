@@ -83,7 +83,7 @@ and instead of $\ptl_z^m\ptl_{\bar z}^n$ the code outputs $\ptl_a^m \ptl_b^n$ de
 The code computes the blocks using the following procedure. First, the $r$-expansion of the blocks on the diagonal $z=\bar z$ is computed, up to order $N$ which is supplied by the user through parameter \verb|--order|. This expansion is then used to determine
 the derivatives along the diagonal $z=\bar z$ near $z=\bar z=\half$, up to order $\Lambda=2n_{max}-1$, where $n_{max}$ is \verb|--max-derivs|. 
 
-Then the approximation is simplified by only keeping the poles in the Zamolodchikov recursion relation whose residues start with $r^{n}$ with $n\leq\kappa$. The list of truncation orders $\kappa$ is supplied through \verb|--orders|. The other poles are not discarded, but instead their contribution is approximated by adjusting the residues of the kept poles (``pole-shifting''). The poles at the unitarity bound are never discarded nor are their residues modified.
+Then the approximation is simplified by only keeping the poles in the Zamolodchikov recursion relation whose residues start with $r^{n}$ with $n\leq\kappa$. The orders $\kappa$ is supplied through the parameter \verb|--poles|. The other poles are not discarded, but instead their contribution is approximated by adjusting the residues of the kept poles (``pole-shifting''). It is possible to use the \verb|--poles| option to manually specify a list of poles to be used in this approximation (see \verb|--help|). In any event, the poles at the unitarity bound are never discarded nor are their residues modified.
 
 Finally, the off-diagonal derivatives are computed using the quadratic Casimir equation.
 
@@ -95,7 +95,7 @@ while in the latter case we have
 \be
 	Q_{\kappa,J}(\Delta)=\prod_{\De_*\in \Pi_{\kappa,J}^1}(\Delta-\Delta_*)\prod_{\De_*\in \Pi_{\kappa,J}^2}(\Delta-\Delta_*)^2.
 \ee
-The sets of poles $\Pi^i_{\kappa,J}$ are described below.
+The sets of poles $\Pi^i_{\kappa,J}$ are described below. If the user has specified a list of poles through \verb|--poles| option, the polynomials $Q_{\kappa,J}$ are constructed analogously, but may have higher-order zeroes, depending on the list supplied as \verb|--poles|.
 
 \subsection{Poles in generic number of dimensions}
 
