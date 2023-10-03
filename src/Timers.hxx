@@ -32,7 +32,7 @@ struct Timers : public std::list<std::pair<std::string, Timer>>
 
   void write_profile(const boost::filesystem::path &filename) const
   {
-    boost::filesystem::ofstream f(filename);
+    std::ofstream f(filename);
 
     f << "{" << '\n';
     for(auto it(begin()); it != end();)
