@@ -1,13 +1,15 @@
 import os, subprocess
 
 def options(opt):
-    opt.load(['compiler_cxx','gnu_dirs','cxx14','boost','gmp','trilinos','eigen','threads'])
+    opt.load(['compiler_cxx','gnu_dirs'])
+    opt.load(['cxx14','boost','gmp','trilinos','eigen','threads'], tooldir='./waf-tools')
 
 def configure(conf):
-    conf.load(['compiler_cxx','gnu_dirs','cxx14','boost','gmp','trilinos','eigen','threads'])
+    conf.load(['compiler_cxx','gnu_dirs'])
+    conf.load(['cxx14','boost','gmp','trilinos','eigen','threads'], tooldir='./waf-tools')
 
     conf.env.git_version=subprocess.check_output('git describe --dirty', universal_newlines=True, shell=True).rstrip()
-    conf.load('clang_compilation_database')
+    conf.load('clang_compilation_database', tooldir='./waf-tools')
     
 def build(bld):
     default_flags=['-Wall', '-Wextra', '-O3', '-D SCALAR_BLOCKS_VERSION_STRING="' + bld.env.git_version + '"']

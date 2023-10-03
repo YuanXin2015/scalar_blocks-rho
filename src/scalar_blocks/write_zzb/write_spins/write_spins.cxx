@@ -6,6 +6,7 @@
 #include <boost/filesystem.hpp>
 #include <boost/math/tools/polynomial.hpp>
 
+#include <fstream>
 #include <vector>
 #include <set>
 
@@ -49,7 +50,7 @@ void write_spins(
       ss << dim << "-delta12-" << Delta_12_string << "-delta34-"
          << Delta_34_string << "-L" << L << "-nmax" << n_max
          << "-keptPoleOrder" << kept_pole_order << "-order" << order << ".m";
-      boost::filesystem::ofstream outfile(nmax_dir / ss.str());
+      std::ofstream outfile(nmax_dir / ss.str());
       outfile << std::fixed;
       if(debug)
         {
