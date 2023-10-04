@@ -123,6 +123,9 @@ workflows:
               only: /.*/
 
       - deploy-master:
+          # bootstrapcollaboration-docker contains DOCKER_USERNAME and DOCKER_PASSWORD
+          # see https://circleci.com/docs/contexts/#create-and-use-a-context
+          context: bootstrapcollaboration-docker
           filters:
             branches:
               only: master
@@ -131,6 +134,7 @@ workflows:
             - test
 
       - deploy-tag:
+          context: bootstrapcollaboration-docker
           filters:
             tags:
               only: /.*/ # All tags
