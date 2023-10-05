@@ -1,8 +1,26 @@
+* [Using Docker](#Use-Docker)
+* [Compiling from sources](#Compiling-from-source)
 
-* [Requirements](#requirements)
-* [Installation](#installation)
+# Using Docker
 
-# Requirements
+The easiest way is to download the latest [Docker image](https://hub.docker.com/r/bootstrapcollaboration/scalar_blocks):
+
+    docker pull bootstrapcollaboration/scalar_blocks:master
+
+and run it as follows:
+
+    docker run -v $PWD:/usr/local/share/scalar_blocks bootstrapcollaboration/scalar_blocks:master scalar_blocks --dim 3 --order 5 --max-derivs 6 --spin-ranges 0-21 --poles 6 --delta-12 0.8791  --delta-34 0.8791 --num-threads=4 -o /usr/local/share/scalar_blocks/output --precision=665
+
+This command will [mount](https://docs.docker.com/storage/bind-mounts/) your current directory to `/usr/local/share/scalar_blocks` directory of the image and run `scalar_blocks` with the given arguments.
+
+You may also [build](https://docs.docker.com/engine/reference/commandline/build/) Docker image by yourself, using the included [Dockerfile](Dockerfile):
+
+    docker build . --tag scalar_blocks:my_tag
+    docker run scalar_blocks:my_tag scalar_blocks --help
+
+# Compiling from source
+
+## Requirements
 
 Scalar Blocks requires
 
@@ -46,7 +64,7 @@ On Debian Buster:
 
     apt-get install libeigen3-dev libtrilinos-sacado-dev libtrilinos-sacado-dev libtrilinos-kokkos-dev libtrilinos-teuchos-dev libboost-dev
 
-# Installation
+## Installation
 
 1. Download the latest release of Trilinos from git
 
