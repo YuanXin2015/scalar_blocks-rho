@@ -56,7 +56,7 @@ def configure(conf):
                            libpath=trilinos_libdir,
                            rpath=trilinos_libdir,
                            lib=trilinos_libs,
-                           use=['cxx14'])
+                           use=['cxx17'])
         except conf.errors.ConfigurationError:
             continue
         else:

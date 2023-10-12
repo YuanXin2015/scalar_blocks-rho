@@ -43,16 +43,22 @@ def configure(conf):
     if conf.options.boost_libs:
         boost_libs=conf.options.boost_libs.split()
     else:
-        boost_libs=['boost_system', 'boost_filesystem', 'boost_program_options']
+        boost_libs=['boost_system', 'boost_program_options']
 
     conf.check_cxx(msg="Checking for Boost",
-                   fragment="#include <boost/filesystem.hpp>\n#include <boost/program_options.hpp>\nint main()\n{\nboost::filesystem::path();\nboost::program_options::options_description();\n}\n",
+                   fragment='''
+                   #include <boost/program_options.hpp>
+                   int main()
+                   {
+                     boost::program_options::options_description();
+                   }
+                   ''',
                    includes=boost_incdir,
                    uselib_store='boost',
                    libpath=boost_libdir,
                    rpath=boost_libdir,
                    lib=boost_libs,
-                   use=['cxx14'])
+                   use=['cxx17'])
 
 def options(opt):
     boost=opt.add_option_group('Boost Options')

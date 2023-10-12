@@ -44,7 +44,6 @@ RUN ./waf configure --prefix=/usr/local && \
 # Take only scalar_blocks binaries + load necessary dynamic libraries
 FROM alpine:3.18 as install
 RUN apk add \
-    boost1.82-filesystem \
     boost1.82-program_options \
     boost1.82-system \
     eigen \

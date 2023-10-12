@@ -3,9 +3,9 @@
 #include "../../../Timer.hxx"
 #include "../../../Nu.hxx"
 
-#include <boost/filesystem.hpp>
 #include <boost/math/tools/polynomial.hpp>
 
+#include <filesystem>
 #include <fstream>
 #include <vector>
 #include <set>
@@ -25,11 +25,11 @@ compute_zzb_derivs(
   const int64_t &n_max);
 
 void write_spins(
-  const boost::filesystem::path &nmax_dir, const Nu &nu,
-  const std::string &dim, const std::string &Delta_12_string,
-  const std::string &Delta_34_string, const std::set<int64_t> &spins,
-  const Bigfloat &Delta_12, const Bigfloat &Delta_34, const int64_t &n_max,
-  const bool &output_ab, const int64_t &kept_pole_order, const int64_t &order,
+  const std::filesystem::path &nmax_dir, const Nu &nu, const std::string &dim,
+  const std::string &Delta_12_string, const std::string &Delta_34_string,
+  const std::set<int64_t> &spins, const Bigfloat &Delta_12,
+  const Bigfloat &Delta_34, const int64_t &n_max, const bool &output_ab,
+  const int64_t &kept_pole_order, const int64_t &order,
   const std::vector<Single_Spin> &shifted_blocks,
   const std::vector<std::vector<std::vector<Bigfloat>>> &user_poles,
   const bool &output_poles, const size_t &num_threads,
@@ -43,9 +43,9 @@ void write_spins(
       const int64_t L(*spin);
       std::stringstream ss;
       if(!output_ab)
-        ss << "/zzbDerivTable-d";
+        ss << "zzbDerivTable-d";
       else
-        ss << "/abDerivTable-d";
+        ss << "abDerivTable-d";
 
       ss << dim << "-delta12-" << Delta_12_string << "-delta34-"
          << Delta_34_string << "-L" << L << "-nmax" << n_max
