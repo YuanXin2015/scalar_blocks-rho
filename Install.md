@@ -20,17 +20,20 @@ You may also [build](https://docs.docker.com/engine/reference/commandline/build/
 
 # Compiling from source
 
+This is a general guide for building `scalar_blocks`.
+Site-specific notes for different HPC machines cna be found in [doc/site_installs](doc/site_installs) folder.
+
 ## Requirements
 
 Scalar Blocks requires
 
-- A modern C++ compiler with C++ 14 support.  Scalar Blocks has been tested with
-  GCC 6.4.0, 7.1.0, 7.3.0 and 8.2.0.
+- A modern C++ compiler with C++ 17 support.
+Scalar Blocks has been tested with GCC 9.2.0, 10.2.0, and 12.2.0.
 
 - [Boost C++ Libraries](http://www.boost.org/) Please be sure that the
   boost library is compiled with the same C++ compiler you are using.
-  Scalar Blocks has been tested with version 1.66, 1.67, and 1.68.
-  Newer versions, such as 1.70 and 1.72, have a bug which prevents
+  Scalar Blocks has been tested with version 1.66, 1.67, 1.68, 1.74, 1.81.
+  Versions 1.69-1.73 have a performance bug which prevents
   them from performing well with multiple cores.
 
 - [The GNU Multiprecision Library](https://gmplib.org/) This is used
@@ -56,10 +59,6 @@ manager.  On Yale's Grace cluster:
 
     module load Langs/GCC/7.3.0 Libs/Boost Tools/Cmake Libs/GMP Libs/Eigen
 
-On Caltech's central HPC cluster:
-
-    module load cmake/3.10.2 gcc/7.3.0 boost/1_68_0-gcc730 eigen/eigen
-
 On Debian Buster:
 
     apt-get install libeigen3-dev libtrilinos-sacado-dev libtrilinos-sacado-dev libtrilinos-kokkos-dev libtrilinos-teuchos-dev libboost-dev
@@ -68,7 +67,7 @@ On Debian Buster:
 
 1. Download the latest release of Trilinos from git
 
-        git clone --branch trilinos-release-12-12-branch https://github.com/trilinos/Trilinos.git
+        git clone --branch trilinos-release-14-4-branch https://github.com/trilinos/Trilinos.git
     
 2. Make the build directory and cd into it.
 
@@ -98,10 +97,6 @@ On Debian Buster:
    On Yale's Grace cluster, a working command is
 
         ./waf configure --trilinos-dir=$HOME/project/trilinos_bin
-
-    On Caltech's central HPC cluster:
-
-        ./waf configure --trilinos-dir=$HOME/scalar_blocks/trilinos_bin --eigen-incdir=/software/eigen-b3f3d4950030/
 
     and on Debian buster, it is
 
