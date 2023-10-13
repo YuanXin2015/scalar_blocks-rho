@@ -29,7 +29,6 @@ FROM vasdommes/trilinos-sacado:14.4.0 AS build
 RUN apk add \
     boost-dev \
     eigen-dev \
-    fmt-dev \
     g++ \
     git \
     gmp-dev \
@@ -47,7 +46,6 @@ RUN apk add \
     boost1.82-program_options \
     boost1.82-system \
     eigen \
-    fmt \
     gmp \
     libgmpxx \
     libstdc++
