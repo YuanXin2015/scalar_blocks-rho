@@ -29,7 +29,6 @@ FROM vasdommes/trilinos-sacado:14.4.0 AS build
 RUN apk add \
     boost-dev \
     eigen-dev \
-    fmt-dev \
     g++ \
     git \
     gmp-dev \
@@ -44,11 +43,9 @@ RUN ./waf configure --prefix=/usr/local && \
 # Take only scalar_blocks binaries + load necessary dynamic libraries
 FROM alpine:3.18 as install
 RUN apk add \
-    boost1.82-filesystem \
     boost1.82-program_options \
     boost1.82-system \
     eigen \
-    fmt \
     gmp \
     libgmpxx \
     libstdc++

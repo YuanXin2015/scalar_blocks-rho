@@ -2,8 +2,7 @@
 #include "../../mn_deriv_set.hxx"
 #include "../../compute_blocks.hxx"
 
-#include <boost/filesystem.hpp>
-
+#include <filesystem>
 #include <list>
 #include <set>
 #include <thread>
@@ -16,7 +15,7 @@ shift_blocks(const std::vector<std::vector<Delta_Fraction>> &blocks,
              const std::string &timer_prefix, Timers &timers);
 
 void write_spins(
-  const boost::filesystem::path &output_dir, const Nu &nu,
+  const std::filesystem::path &output_dir, const Nu &nu,
   const std::string &dim, const std::string &Delta_12_string,
   const std::string &Delta_34_string, const std::set<int64_t> &spins,
   const Bigfloat &Delta_12, const Bigfloat &Delta_34, const int64_t &n_max,
@@ -27,7 +26,7 @@ void write_spins(
   const size_t &thread_rank, const bool &debug, Timer &thread_timer);
 
 void write_zzb(
-  const boost::filesystem::path &output_dir, const Nu &nu,
+  const std::filesystem::path &output_dir, const Nu &nu,
   const std::string &dim, const std::string &Delta_12_string,
   const std::string &Delta_34_string,
   const std::pair<std::set<int64_t>, int64_t> &spins, const int64_t &n_max,

@@ -32,7 +32,7 @@ def configure(conf):
                    header_name=['Eigen/LU'],
                    includes=eigen_incdir,
                    uselib_store='eigen',
-                   use=['cxx14'])
+                   use=['cxx17'])
 
 def options(opt):
     eigen=opt.add_option_group('EIGEN Options')

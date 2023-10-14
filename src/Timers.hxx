@@ -9,8 +9,8 @@
 
 #include "Timer.hxx"
 
-#include <boost/filesystem/fstream.hpp>
-
+#include <filesystem>
+#include <fstream>
 #include <string>
 #include <list>
 #include <algorithm>
@@ -30,7 +30,7 @@ struct Timers : public std::list<std::pair<std::string, Timer>>
     return back().second;
   }
 
-  void write_profile(const boost::filesystem::path &filename) const
+  void write_profile(const std::filesystem::path &filename) const
   {
     std::ofstream f(filename);
 

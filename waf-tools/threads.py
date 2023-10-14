@@ -17,7 +17,7 @@ def configure(conf):
                            fragment=threads_fragment,
                            lib=threads_lib.split(),
                            uselib_store='threads',
-                           use=['cxx14'])
+                           use=['cxx17'])
         except conf.errors.ConfigurationError:
             continue
         else:

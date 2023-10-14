@@ -2,9 +2,8 @@
 #include "../Nu.hxx"
 #include "../parse_spin_ranges.hxx"
 
-#include <boost/filesystem.hpp>
 #include <boost/program_options.hpp>
-
+#include <filesystem>
 #include <vector>
 
 namespace po = boost::program_options;
@@ -13,7 +12,7 @@ std::vector<std::vector<std::vector<Bigfloat>>>
 parse_user_poles(const std::string &user_poles_string);
 
 void write_zzb(
-  const boost::filesystem::path &output_dir, const Nu &nu,
+  const std::filesystem::path &output_dir, const Nu &nu,
   const std::string &dim, const std::string &Delta_12_string,
   const std::string &Delta_34_string,
   const std::pair<std::set<int64_t>, int64_t> &spins, const int64_t &n_max,
@@ -33,7 +32,7 @@ int main(int argc, char *argv[])
       size_t num_threads;
       std::string Delta_12, Delta_34, dim, poles_string;
       size_t precision_base_2;
-      boost::filesystem::path output_directory;
+      std::filesystem::path output_directory;
       bool debug(false);
       bool output_ab(false);
       bool output_poles(false);
@@ -79,8 +78,7 @@ int main(int argc, char *argv[])
                             "The precision, in the number of bits, for "
                             "numbers in the computation.");
       options.add_options()(
-        ",o",
-        po::value<boost::filesystem::path>(&output_directory)->required(),
+        ",o", po::value<std::filesystem::path>(&output_directory)->required(),
         "Output directory");
       options.add_options()("debug",
                             po::value<bool>(&debug)->default_value(false),
