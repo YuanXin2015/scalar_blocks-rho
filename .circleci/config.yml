@@ -67,7 +67,7 @@ jobs:
     steps:
       - checkout
       - setup_remote_docker:
-          docker_layer_caching: true
+          docker_layer_caching: false # DLC doesn't help much, but costs lots of credits
       - run: docker build . --tag scalar_blocks
       - run: docker build . --tag scalar_blocks-test --target test
       - run:
