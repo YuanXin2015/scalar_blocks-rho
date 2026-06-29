@@ -1,15 +1,29 @@
 #include "../Timers.hxx"
 #include "../Nu.hxx"
 #include "../parse_spin_ranges.hxx"
+#include "eval_rho/rho_to_r_eta.hxx"
 
 #include <boost/program_options.hpp>
 #include <filesystem>
+#include <set>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
 namespace po = boost::program_options;
 
 std::vector<std::vector<std::vector<Bigfloat>>>
 parse_user_poles(const std::string &user_poles_string);
+
+void eval_rho(const std::filesystem::path &output_dir, const Nu &nu,
+              const std::string &dim, const std::string &Delta_12_string,
+              const std::string &Delta_34_string, const Bigfloat &Delta_12,
+              const Bigfloat &Delta_34, const std::set<int64_t> &spins,
+              const std::string &Delta_string, const Bigfloat &Delta,
+              const std::string &coord_mode, const std::string &coord1_string,
+              const std::string &coord2_string, const Bigfloat &r,
+              const Bigfloat &eta, const int64_t &order,
+              const size_t &num_threads, const bool &debug, Timers &timers);
 
 void write_zzb(
   const std::filesystem::path &output_dir, const Nu &nu,
@@ -36,6 +50,12 @@ int main(int argc, char *argv[])
       bool debug(false);
       bool output_ab(false);
       bool output_poles(false);
+
+      // --eval-rho mode: evaluate the block at a fixed point instead of
+      // producing z,zbar derivatives.  All poles are kept (no truncation).
+      bool eval_rho_mode(false);
+      std::string rho_string, rhobar_string, r_string, eta_string, z_string,
+        zbar_string, delta_string;
 
       options.add_options()("help,h", "Show this helpful message.");
       options.add_options()("version,v", "Show version info.");
@@ -83,6 +103,34 @@ int main(int argc, char *argv[])
       options.add_options()("debug",
                             po::value<bool>(&debug)->default_value(false),
                             "Write out debugging output.");
+
+      options.add_options()(
+        "eval-rho", po::bool_switch(&eval_rho_mode),
+        "Evaluate the block at a fixed point (rho,rhobar) instead of "
+        "producing z,zbar derivatives.  Requires --delta and exactly one "
+        "coordinate pair {--rho,--rhobar} | {--r,--eta} | {--z,--zbar}.  All "
+        "poles are kept (no truncation); --max-derivs and --poles are ignored "
+        "(the number of kept poles and the radial truncation are both set by "
+        "--order).");
+      options.add_options()(
+        "delta", po::value<std::string>(&delta_string)->default_value(""),
+        "Exchanged operator dimension Delta (required in --eval-rho mode).");
+      options.add_options()(
+        "rho", po::value<std::string>(&rho_string)->default_value(""), "rho");
+      options.add_options()(
+        "rhobar", po::value<std::string>(&rhobar_string)->default_value(""),
+        "rhobar");
+      options.add_options()(
+        "r", po::value<std::string>(&r_string)->default_value(""),
+        "radial coordinate r = sqrt(rho*rhobar)");
+      options.add_options()(
+        "eta", po::value<std::string>(&eta_string)->default_value(""),
+        "angular coordinate eta = (rho+rhobar)/(2 r) = cos(theta)");
+      options.add_options()(
+        "z", po::value<std::string>(&z_string)->default_value(""), "z");
+      options.add_options()(
+        "zbar", po::value<std::string>(&zbar_string)->default_value(""),
+        "zbar");
 
       po::variables_map variables_map;
 
@@ -132,9 +180,68 @@ int main(int argc, char *argv[])
                            ? std::string()
                            : poles_string));
 
-      write_zzb(output_directory, nu, dim, Delta_12, Delta_34, spins, n_max,
-                kept_pole_order, order, user_poles, output_ab, output_poles,
-                num_threads, debug, timers);
+      if(eval_rho_mode)
+        {
+          if(delta_string.empty())
+            throw std::runtime_error("--eval-rho requires --delta.");
+
+          // Exactly one coordinate pair, converted to (r, eta).
+          const bool have_rho(!rho_string.empty() || !rhobar_string.empty());
+          const bool have_reta(!r_string.empty() || !eta_string.empty());
+          const bool have_z(!z_string.empty() || !zbar_string.empty());
+          if(have_rho + have_reta + have_z != 1)
+            throw std::runtime_error(
+              "--eval-rho requires exactly one coordinate pair: "
+              "{--rho,--rhobar} | {--r,--eta} | {--z,--zbar}.");
+
+          Bigfloat r, eta;
+          std::string coord_mode, coord1, coord2;
+          if(have_rho)
+            {
+              if(rho_string.empty() || rhobar_string.empty())
+                throw std::runtime_error("Need both --rho and --rhobar.");
+              const std::pair<Bigfloat, Bigfloat> re(
+                r_eta_from_rho(Bigfloat(rho_string), Bigfloat(rhobar_string)));
+              r = re.first;
+              eta = re.second;
+              coord_mode = "rho";
+              coord1 = rho_string;
+              coord2 = rhobar_string;
+            }
+          else if(have_reta)
+            {
+              if(r_string.empty() || eta_string.empty())
+                throw std::runtime_error("Need both --r and --eta.");
+              r = Bigfloat(r_string);
+              eta = Bigfloat(eta_string);
+              coord_mode = "reta";
+              coord1 = r_string;
+              coord2 = eta_string;
+            }
+          else
+            {
+              if(z_string.empty() || zbar_string.empty())
+                throw std::runtime_error("Need both --z and --zbar.");
+              const std::pair<Bigfloat, Bigfloat> re(r_eta_from_rho(
+                rho_of_z(Bigfloat(z_string)), rho_of_z(Bigfloat(zbar_string))));
+              r = re.first;
+              eta = re.second;
+              coord_mode = "zzbar";
+              coord1 = z_string;
+              coord2 = zbar_string;
+            }
+
+          eval_rho(output_directory, nu, dim, Delta_12, Delta_34,
+                   Bigfloat(Delta_12), Bigfloat(Delta_34), spins.first,
+                   delta_string, Bigfloat(delta_string), coord_mode, coord1,
+                   coord2, r, eta, order, num_threads, debug, timers);
+        }
+      else
+        {
+          write_zzb(output_directory, nu, dim, Delta_12, Delta_34, spins, n_max,
+                    kept_pole_order, order, user_poles, output_ab, output_poles,
+                    num_threads, debug, timers);
+        }
       total_timer.stop();
       if(debug)
         {

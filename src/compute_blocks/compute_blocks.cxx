@@ -50,9 +50,16 @@ compute_blocks(const std::vector<std::pair<int64_t, int64_t>> &derivs,
   Timer &residues_timer(timers.add_and_start(residues_timer_name));
   std::vector<Bigfloat> h_infinity(
     compute_h_infinity(nu.to_Bigfloat(), Delta_12, Delta_34, order));
+  // The recursion now consumes a per-spin seed h_infinity[L][m].  On the
+  // diagonal (eta=1, used by the legacy zzb path) the seed is spin-independent
+  // (G_L(1)=1), so broadcasting the single vector to all spins keeps the
+  // legacy output bit-for-bit identical.  (The off-diagonal, spin-dependent
+  // seed is supplied by the --eval-rho path via compute_h_infinity_full.)
+  std::vector<std::vector<Bigfloat>> h_infinity_per_spin(L_max_recursion + 1,
+                                                         h_infinity);
   Residues &&residues
-    = Residues(h_infinity, L_max_recursion, order, nu, Delta_12, Delta_34,
-               num_threads, residues_timer_name + ".", timers);
+    = Residues(h_infinity_per_spin, L_max_recursion, order, nu, Delta_12,
+               Delta_34, num_threads, residues_timer_name + ".", timers);
   residues_timer.stop();
 
   Matrix<Bigfloat> derivs_around_rho(2 * n_max, order + 1);

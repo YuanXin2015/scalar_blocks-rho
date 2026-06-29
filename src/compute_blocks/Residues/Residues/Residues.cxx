@@ -3,7 +3,7 @@
 #include <list>
 #include <thread>
 
-void append_residues(const std::vector<Bigfloat> &h_infinity,
+void append_residues(const std::vector<std::vector<Bigfloat>> &h_infinity,
                      const int64_t &order, const Bigfloat &nu,
                      const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                      const int64_t &L_max_recursion,
@@ -13,14 +13,14 @@ void append_residues(const std::vector<Bigfloat> &h_infinity,
                      std::vector<uint64_t> &new_timings, Timer &thread_timer);
 
 void append_residues_even_dim(
-  const std::vector<Bigfloat> &h_infinity, const int64_t &order,
+  const std::vector<std::vector<Bigfloat>> &h_infinity, const int64_t &order,
   const int64_t &nu, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
   const int64_t &L_max_recursion, const int64_t &recursion_level,
   const size_t &num_threads, const size_t &thread_rank,
   const std::vector<uint64_t> &timings, Residues &residues,
   std::vector<uint64_t> &new_timings, Timer &thread_timer);
 
-Residues::Residues(std::vector<Bigfloat> &h_infinity,
+Residues::Residues(std::vector<std::vector<Bigfloat>> &h_infinity,
                    const int64_t &L_max_recursion, const int64_t &order,
                    const Nu &nu, const Bigfloat &Delta_12,
                    const Bigfloat &Delta_34, const size_t &num_threads,

@@ -38,11 +38,12 @@ namespace
 }
 
 Bigfloat
-h_dot(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
-      const Bigfloat &nu, const int64_t &recursion_level, const int64_t &rL,
-      const Bigfloat &rDelta, const int64_t &rShift);
+h_dot(const std::vector<std::vector<Bigfloat>> &h_infinity,
+      const Residues &residues, const Bigfloat &nu,
+      const int64_t &recursion_level, const int64_t &rL, const Bigfloat &rDelta,
+      const int64_t &rShift);
 
-void append_residues(const std::vector<Bigfloat> &h_infinity,
+void append_residues(const std::vector<std::vector<Bigfloat>> &h_infinity,
                      const int64_t &order, const Bigfloat &nu,
                      const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                      const int64_t &L_max_recursion,

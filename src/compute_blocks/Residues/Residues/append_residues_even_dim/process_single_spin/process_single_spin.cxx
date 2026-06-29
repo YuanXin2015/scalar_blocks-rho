@@ -90,20 +90,21 @@ namespace
 }
 
 Bigfloat
-h_value(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
-        const int64_t &nu, const int64_t &recursion_level, const int64_t &rL,
+h_value(const std::vector<std::vector<Bigfloat>> &h_infinity,
+        const Residues &residues, const int64_t &nu,
+        const int64_t &recursion_level, const int64_t &rL,
         const Bigfloat &rDelta, const int64_t &rShift);
 
 Bigfloat h_derivative(const Residues &residues, const int64_t &nu,
                       const int64_t &recursion_level, const int64_t &rL,
                       const Bigfloat &rDelta, const int64_t &rShift);
 
-Bigfloat h_regularized(const std::vector<Bigfloat> &h_infinity,
+Bigfloat h_regularized(const std::vector<std::vector<Bigfloat>> &h_infinity,
                        const Residues &residues, const int64_t &nu,
                        const int64_t &recursion_level, const int64_t &rL,
                        const int64_t &rDelta, const int64_t &rShift);
 
-void process_single_spin(const std::vector<Bigfloat> &h_infinity,
+void process_single_spin(const std::vector<std::vector<Bigfloat>> &h_infinity,
                          const int64_t &order, const int64_t &nu,
                          const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                          const int64_t &L_max_recursion,

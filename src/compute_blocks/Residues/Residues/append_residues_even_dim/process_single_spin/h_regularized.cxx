@@ -1,7 +1,7 @@
 #include "../../../../Residues.hxx"
 #include "../../../../dot.hxx"
 
-Bigfloat h_regularized(const std::vector<Bigfloat> &h_infinity,
+Bigfloat h_regularized(const std::vector<std::vector<Bigfloat>> &h_infinity,
                        const Residues &residues, const int64_t &nu,
                        const int64_t &recursion_level, const int64_t &rL,
                        const int64_t &rDeltaI, const int64_t &rShift)
@@ -57,7 +57,7 @@ Bigfloat h_regularized(const std::vector<Bigfloat> &h_infinity,
           gamma_delta[n] = 1 / (rDelta - (rL + 2 * nu + 1 - (n + 1)));
         }
     }
-  return h_infinity.at(recursion_level - rShift)
+  return h_infinity.at(rL).at(recursion_level - rShift)
          + dot(residues.alpha.at(rL).at(recursion_level - rShift), alpha_delta)
          + dot(residues.alpha2.at(rL).at(recursion_level - rShift),
                alpha2_delta)

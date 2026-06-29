@@ -2,9 +2,10 @@
 #include "../../../dot.hxx"
 
 Bigfloat
-h_dot(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
-      const Bigfloat &nu, const int64_t &recursion_level, const int64_t &rL,
-      const Bigfloat &rDelta, const int64_t &rShift)
+h_dot(const std::vector<std::vector<Bigfloat>> &h_infinity,
+      const Residues &residues, const Bigfloat &nu,
+      const int64_t &recursion_level, const int64_t &rL, const Bigfloat &rDelta,
+      const int64_t &rShift)
 {
   std::vector<Bigfloat> alpha_delta(
     residues.alpha.at(rL).at(recursion_level - rShift).size()),
@@ -23,7 +24,7 @@ h_dot(const std::vector<Bigfloat> &h_infinity, const Residues &residues,
     {
       gamma_delta[n] = 1 / (rDelta - (rL + 2 * nu + 1 - (n + 1)));
     }
-  return h_infinity.at(recursion_level - rShift)
+  return h_infinity.at(rL).at(recursion_level - rShift)
          + dot(residues.alpha.at(rL).at(recursion_level - rShift), alpha_delta)
          + dot(residues.beta.at(rL).at(recursion_level - rShift), beta_delta)
          + dot(residues.gamma.at(rL).at(recursion_level - rShift),

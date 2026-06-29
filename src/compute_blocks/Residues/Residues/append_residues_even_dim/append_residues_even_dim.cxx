@@ -2,7 +2,7 @@
 
 #include <numeric>
 
-void process_single_spin(const std::vector<Bigfloat> &h_infinity,
+void process_single_spin(const std::vector<std::vector<Bigfloat>> &h_infinity,
                          const int64_t &order, const int64_t &nu,
                          const Bigfloat &Delta_12, const Bigfloat &Delta_34,
                          const int64_t &L_max_recursion,
@@ -10,7 +10,7 @@ void process_single_spin(const std::vector<Bigfloat> &h_infinity,
                          const int64_t &L);
 
 void append_residues_even_dim(
-  const std::vector<Bigfloat> &h_infinity, const int64_t &order,
+  const std::vector<std::vector<Bigfloat>> &h_infinity, const int64_t &order,
   const int64_t &nu, const Bigfloat &Delta_12, const Bigfloat &Delta_34,
   const int64_t &L_max_recursion, const int64_t &recursion_level,
   const size_t &num_threads, const size_t &thread_rank,

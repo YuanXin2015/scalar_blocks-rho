@@ -26,6 +26,7 @@ def build(bld):
                      'src/compute_blocks/restore_r_delta.cxx',
                      'src/compute_blocks/r_delta_matrices.cxx',
                      'src/compute_blocks/compute_h_infinity.cxx',
+                     'src/compute_blocks/compute_h_infinity_full.cxx',
                      'src/compute_blocks/Residues/Residues/Residues.cxx',
                      'src/compute_blocks/Residues/Residues/append_residues/append_residues.cxx',
                      'src/compute_blocks/Residues/Residues/append_residues/h_dot.cxx',
@@ -43,6 +44,8 @@ def build(bld):
 
     # scalar_blocks
     bld.program(source=['src/scalar_blocks/main.cxx',
+                        'src/scalar_blocks/eval_rho/eval_rho.cxx',
+                        'src/scalar_blocks/eval_rho/eval_blocks_rho.cxx',
                         'src/scalar_blocks/parse_user_poles.cxx',
                         'src/scalar_blocks/write_zzb/write_zzb.cxx',
                         'src/scalar_blocks/write_zzb/cb_poles.cxx',
