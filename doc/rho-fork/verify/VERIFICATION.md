@@ -123,6 +123,28 @@ This closes the one combination not covered by a closed form: generic dimension
 coefficients are singular at `nu=0` — so d=2/d=4 are covered by the closed forms
 A/B instead.)
 
+## G. `--delta-list` and `--eval-rho-symbolic`
+
+Both new modes exploit that the residue recursion is Δ-independent, so they must
+reproduce the (already-verified) single-`--delta` numeric path exactly, and the
+exact closed forms to the truncation floor.
+
+- **`verify_features.wl`** (independent, closed forms): reconstruct `G(Δ)` from the
+  `--eval-rho-symbolic` output and compare the symbolic form AND the `--delta-list`
+  values to the exact d=2 / d=4 closed forms. d=2 (ν=0) and d=4 (ν=1, double poles),
+  off-diagonal, order 120: **max rel.diff 2.3e-127** (precision floor).
+- **`check_delta_list.py`** (mpmath): `--delta-list` vs three separate `--delta`
+  runs — `rel = 0.0` (exact, same algorithm) for d=2/3/4, diagonal + off-diagonal;
+  plus closed-form cross-checks (truncation-limited).
+- **`check_symbolic.py`** (mpmath): reconstruct `G(Δ)=r^Δ(A+Σ c1/(Δ-p)+c2/(Δ-p)²)`
+  and compare to `--eval-rho --delta Δ` — **~1e-140** (precision floor) across
+  d=2/3/4, diagonal + off-diagonal; plus closed-form cross-checks and a metadata-`r`
+  sanity check. Verified even-d double poles (`c2≠0`) and the even-d γ-pole exclusion.
+
+(The d=4 closed form via the Casimir raising operator is singular on the diagonal
+`z=zbar`, so its independent cross-check is applied off-diagonal only; the diagonal
+is covered by the exact same-algorithm checks.) All: **ALL PASS**.
+
 ## Reproduce
 
 ```

@@ -29,8 +29,8 @@ diagonal becomes spin-dependent through a Gegenbauer factor
 fork therefore (i) builds the per-spin, eta-aware seed
 (`compute_h_infinity_full`), (ii) runs the unchanged recursion, and (iii) sums
 the series at the target `(r, eta)`.  On the diagonal (`eta=1`) it reduces
-bit-for-bit to the legacy behavior.  See `design/DESIGN.md` and the verification
-in `design/verify/VERIFICATION.md`.
+bit-for-bit to the legacy behavior.  See [`doc/rho-fork/DESIGN.md`](doc/rho-fork/DESIGN.md)
+and the verification in [`doc/rho-fork/verify/VERIFICATION.md`](doc/rho-fork/verify/VERIFICATION.md).
 
 ## Usage
 
@@ -72,6 +72,69 @@ Inputs are exact base-10 (like all other parameters).
 * `--spin-ranges` — which spins L to evaluate (one value emitted per L).
 * `--max-derivs`, `--poles` — **ignored** in `--eval-rho` mode (kept for CLI
   compatibility; all poles are always kept, with count set by `--order`).
+
+## Summing over many operators
+
+The expensive residue recursion is **independent of the exchanged `Delta`** — it
+depends only on the point `(rho, rhobar)`, `(Delta_12, Delta_34, dim)` and
+`--order`.  So the block at a fixed point is a fixed rational function of `Delta`,
+
+```
+G_{Delta,L}(rho, rhobar) = r^Delta * ( A_L + sum_i ( c1_i/(Delta - p_i) + c2_i/(Delta - p_i)^2 ) )
+```
+
+with `Delta`-independent pole locations `p_i` (the unitarity/null-state poles;
+`c2_i != 0` only in even `d`).  Two modes exploit this so an OPE/spectrum sum
+`sum_a c_a^2 G_{Delta_a, L_a}` is cheap — build the recursion **once**, then each
+operator costs only `O(#poles)`.
+
+### `--delta-list "d1,d2,..."` — many `Delta`, one recursion build
+
+```
+build/scalar_blocks --eval-rho --dim 3 --delta-12 0 --delta-34 0 \
+   --delta-list "1.5,2.7,3.7" --spin-ranges 0-2 --z 0.5 --zbar 0.5 \
+   --order 80 --poles 80 --max-derivs 1 --num-threads 8 --precision 665 -o output
+```
+
+Output `output/blockValues-...-deltalist-...-order80.m`, keyed by
+`blockValue["<delta>", <L>]`:
+
+```
+{ metadata -> {dim->"3", ..., r->..., eta->...},
+  blockValue["1.5", 0] -> ..., blockValue["1.5", 2] -> ...,
+  blockValue["2.7", 0] -> ..., ... }
+```
+
+Each value is identical (to full precision) to the corresponding single `--delta`
+run; you just pay for the recursion once instead of per `Delta`.
+
+### `--eval-rho-symbolic` — the analytic-in-`Delta` form
+
+Emits `A_L` and the pole list per spin (no `Delta` substituted), so a downstream
+consumer can evaluate/sum at any `Delta` itself:
+
+```
+build/scalar_blocks --eval-rho-symbolic --dim 4 --delta-12 0 --delta-34 0 \
+   --spin-ranges 0-2 --z 0.3 --zbar 0.2 \
+   --order 80 --poles 80 --max-derivs 1 --num-threads 8 --precision 665 -o output
+```
+
+Output `output/blockValues-...-symbolic-...-order80.m`:
+
+```
+(* G[Delta,L] = r^Delta * ( blockConst[L]
+     + Sum over {p,c1,c2} in blockPoles[L] of c1/(Delta-p) + c2/(Delta-p)^2 ) *)
+{ metadata -> {..., r->..., eta->...},
+  blockConst[0] -> <A_0>,
+  blockPoles[0] -> { {<p>, <c1>, <c2>}, ... },
+  blockConst[2] -> ..., blockPoles[2] -> ... }
+```
+
+`c2 = 0` for single poles (always in generic `d`); even `d` carries genuine
+double poles.  Reconstructing `G(Delta)` from this reproduces the numeric
+`--eval-rho` (and the exact d=2/d=4 closed forms) to the precision floor.
+
+Exactly one of `--delta`, `--delta-list`, `--eval-rho-symbolic` may be given.
 
 ### Scope / notes
 

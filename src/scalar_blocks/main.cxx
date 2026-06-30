@@ -6,6 +6,7 @@
 #include <boost/program_options.hpp>
 #include <filesystem>
 #include <set>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -24,6 +25,26 @@ void eval_rho(const std::filesystem::path &output_dir, const Nu &nu,
               const std::string &coord2_string, const Bigfloat &r,
               const Bigfloat &eta, const int64_t &order,
               const size_t &num_threads, const bool &debug, Timers &timers);
+
+void eval_rho_list(
+  const std::filesystem::path &output_dir, const Nu &nu, const std::string &dim,
+  const std::string &Delta_12_string, const std::string &Delta_34_string,
+  const Bigfloat &Delta_12, const Bigfloat &Delta_34,
+  const std::set<int64_t> &spins,
+  const std::vector<std::string> &delta_strings,
+  const std::vector<Bigfloat> &deltas, const std::string &coord_mode,
+  const std::string &coord1_string, const std::string &coord2_string,
+  const Bigfloat &r, const Bigfloat &eta, const int64_t &order,
+  const size_t &num_threads, const bool &debug, Timers &timers);
+
+void eval_rho_symbolic(
+  const std::filesystem::path &output_dir, const Nu &nu, const std::string &dim,
+  const std::string &Delta_12_string, const std::string &Delta_34_string,
+  const Bigfloat &Delta_12, const Bigfloat &Delta_34,
+  const std::set<int64_t> &spins, const std::string &coord_mode,
+  const std::string &coord1_string, const std::string &coord2_string,
+  const Bigfloat &r, const Bigfloat &eta, const int64_t &order,
+  const size_t &num_threads, const bool &debug, Timers &timers);
 
 void write_zzb(
   const std::filesystem::path &output_dir, const Nu &nu,
@@ -54,8 +75,9 @@ int main(int argc, char *argv[])
       // --eval-rho mode: evaluate the block at a fixed point instead of
       // producing z,zbar derivatives.  All poles are kept (no truncation).
       bool eval_rho_mode(false);
+      bool eval_rho_symbolic_mode(false);
       std::string rho_string, rhobar_string, r_string, eta_string, z_string,
-        zbar_string, delta_string;
+        zbar_string, delta_string, delta_list_string;
 
       options.add_options()("help,h", "Show this helpful message.");
       options.add_options()("version,v", "Show version info.");
@@ -115,6 +137,18 @@ int main(int argc, char *argv[])
       options.add_options()(
         "delta", po::value<std::string>(&delta_string)->default_value(""),
         "Exchanged operator dimension Delta (required in --eval-rho mode).");
+      options.add_options()(
+        "delta-list",
+        po::value<std::string>(&delta_list_string)->default_value(""),
+        "Comma-separated list of exchanged dimensions Delta to evaluate in a "
+        "single run (one recursion build).  Triggers evaluation mode on its "
+        "own; mutually exclusive with --delta and --eval-rho-symbolic.");
+      options.add_options()(
+        "eval-rho-symbolic", po::bool_switch(&eval_rho_symbolic_mode),
+        "Emit the analytic-in-Delta form of the block per spin "
+        "(blockConst[L], blockPoles[L] = {{pole,c1,c2},...}) instead of "
+        "substituting a numeric Delta.  Triggers evaluation mode on its own; "
+        "forbids --delta and --delta-list.");
       options.add_options()(
         "rho", po::value<std::string>(&rho_string)->default_value(""), "rho");
       options.add_options()(
@@ -180,10 +214,27 @@ int main(int argc, char *argv[])
                            ? std::string()
                            : poles_string));
 
-      if(eval_rho_mode)
+      // Evaluation mode is triggered by --eval-rho, --delta-list, or
+      // --eval-rho-symbolic.  Exactly one of {--delta, --delta-list,
+      // --eval-rho-symbolic} selects WHAT to evaluate.
+      const bool have_delta(!delta_string.empty());
+      const bool have_delta_list(!delta_list_string.empty());
+      const bool have_symbolic(eval_rho_symbolic_mode);
+      const bool eval_mode(eval_rho_mode || have_delta_list || have_symbolic);
+
+      if(eval_mode)
         {
-          if(delta_string.empty())
-            throw std::runtime_error("--eval-rho requires --delta.");
+          const int num_eval_modes(static_cast<int>(have_delta)
+                                   + static_cast<int>(have_delta_list)
+                                   + static_cast<int>(have_symbolic));
+          if(num_eval_modes == 0)
+            throw std::runtime_error(
+              "Evaluation mode requires exactly one of --delta, --delta-list, "
+              "or --eval-rho-symbolic.");
+          if(num_eval_modes > 1)
+            throw std::runtime_error(
+              "At most one of --delta, --delta-list, --eval-rho-symbolic may "
+              "be specified.");
 
           // Exactly one coordinate pair, converted to (r, eta).
           const bool have_rho(!rho_string.empty() || !rhobar_string.empty());
@@ -191,7 +242,7 @@ int main(int argc, char *argv[])
           const bool have_z(!z_string.empty() || !zbar_string.empty());
           if(have_rho + have_reta + have_z != 1)
             throw std::runtime_error(
-              "--eval-rho requires exactly one coordinate pair: "
+              "Evaluation mode requires exactly one coordinate pair: "
               "{--rho,--rhobar} | {--r,--eta} | {--z,--zbar}.");
 
           Bigfloat r, eta;
@@ -231,10 +282,48 @@ int main(int argc, char *argv[])
               coord2 = zbar_string;
             }
 
-          eval_rho(output_directory, nu, dim, Delta_12, Delta_34,
-                   Bigfloat(Delta_12), Bigfloat(Delta_34), spins.first,
-                   delta_string, Bigfloat(delta_string), coord_mode, coord1,
-                   coord2, r, eta, order, num_threads, debug, timers);
+          if(have_symbolic)
+            {
+              eval_rho_symbolic(output_directory, nu, dim, Delta_12, Delta_34,
+                                Bigfloat(Delta_12), Bigfloat(Delta_34),
+                                spins.first, coord_mode, coord1, coord2, r, eta,
+                                order, num_threads, debug, timers);
+            }
+          else if(have_delta_list)
+            {
+              // Parse the comma-separated list of base-10 Deltas, keeping the
+              // original token strings for the output keys.
+              std::vector<std::string> delta_strings;
+              std::vector<Bigfloat> deltas;
+              std::stringstream list_stream(delta_list_string);
+              std::string token;
+              while(std::getline(list_stream, token, ','))
+                {
+                  // Trim surrounding whitespace.
+                  const size_t begin(token.find_first_not_of(" \t\n\r"));
+                  if(begin == std::string::npos)
+                    continue;
+                  const size_t end(token.find_last_not_of(" \t\n\r"));
+                  const std::string trimmed(token.substr(begin, end - begin + 1));
+                  delta_strings.push_back(trimmed);
+                  deltas.push_back(Bigfloat(trimmed));
+                }
+              if(deltas.empty())
+                throw std::runtime_error(
+                  "--delta-list did not contain any values.");
+
+              eval_rho_list(output_directory, nu, dim, Delta_12, Delta_34,
+                            Bigfloat(Delta_12), Bigfloat(Delta_34), spins.first,
+                            delta_strings, deltas, coord_mode, coord1, coord2,
+                            r, eta, order, num_threads, debug, timers);
+            }
+          else
+            {
+              eval_rho(output_directory, nu, dim, Delta_12, Delta_34,
+                       Bigfloat(Delta_12), Bigfloat(Delta_34), spins.first,
+                       delta_string, Bigfloat(delta_string), coord_mode, coord1,
+                       coord2, r, eta, order, num_threads, debug, timers);
+            }
         }
       else
         {

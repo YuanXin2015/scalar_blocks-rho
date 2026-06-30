@@ -21,6 +21,12 @@ build/scalar_blocks --eval-rho --dim 3 --delta 1.5 --spin-ranges 0-4 \
 | Build from source (no root) | [`doc/rho-fork/BUILD.md`](doc/rho-fork/BUILD.md) |
 | Verification (6 independent checks, agreement to ~190 digits) | [`doc/rho-fork/verify/VERIFICATION.md`](doc/rho-fork/verify/VERIFICATION.md) |
 
+For summing over many exchanged operators at a fixed point, two extra modes reuse
+the (Δ‑independent) recursion: **`--delta-list "d1,d2,…"`** evaluates many Δ in one
+build, and **`--eval-rho-symbolic`** emits the analytic‑in‑Δ form
+`G = r^Δ(A_L + Σ c1ᵢ/(Δ−pᵢ) + c2ᵢ/(Δ−pᵢ)²)` per spin. See
+[`RHO_FORK_README.md`](RHO_FORK_README.md#summing-over-many-operators).
+
 The legacy `z,z̄`-derivative output is preserved bit-for-bit (verified against pristine upstream).
 Everything below is the original upstream README.
 

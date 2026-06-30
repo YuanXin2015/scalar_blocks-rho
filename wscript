@@ -46,6 +46,7 @@ def build(bld):
     bld.program(source=['src/scalar_blocks/main.cxx',
                         'src/scalar_blocks/eval_rho/eval_rho.cxx',
                         'src/scalar_blocks/eval_rho/eval_blocks_rho.cxx',
+                        'src/scalar_blocks/eval_rho/eval_blocks_rho_symbolic.cxx',
                         'src/scalar_blocks/parse_user_poles.cxx',
                         'src/scalar_blocks/write_zzb/write_zzb.cxx',
                         'src/scalar_blocks/write_zzb/cb_poles.cxx',
