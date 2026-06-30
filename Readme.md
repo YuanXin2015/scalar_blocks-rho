@@ -1,3 +1,33 @@
+# scalar_blocks — (ρ, ρ̄) evaluation fork
+
+This is a fork of [bootstrapcollaboration/scalar_blocks](https://gitlab.com/bootstrapcollaboration/scalar_blocks)
+that adds an **`--eval-rho`** mode: it **evaluates a conformal block at a chosen point**
+`(ρ, ρ̄)` — equivalently `(r, η)` or `(z, z̄)` — for a given exchanged dimension `Δ`, returning the
+number `G_{Δ,L}(ρ, ρ̄)` per spin, instead of the upstream's table of `z,z̄` derivatives at the
+crossing-symmetric point. **All `Δ`-poles are kept** (no truncation): the radial cutoff and the
+pole count are both set by `--order`, so the value is exact to arbitrary precision as `--order` grows
+(error `~ r^{order+1}`).
+
+```
+build/scalar_blocks --eval-rho --dim 3 --delta 1.5 --spin-ranges 0-4 \
+   --z 0.5 --zbar 0.5  --order 80 --poles 80 --max-derivs 1 \
+   --delta-12 0 --delta-34 0 --num-threads 8 --precision 665 -o output
+```
+
+| | |
+|---|---|
+| Usage & flags | [`RHO_FORK_README.md`](RHO_FORK_README.md) |
+| How it works / design | [`doc/rho-fork/DESIGN.md`](doc/rho-fork/DESIGN.md) |
+| Build from source (no root) | [`doc/rho-fork/BUILD.md`](doc/rho-fork/BUILD.md) |
+| Verification (6 independent checks, agreement to ~190 digits) | [`doc/rho-fork/verify/VERIFICATION.md`](doc/rho-fork/verify/VERIFICATION.md) |
+
+The legacy `z,z̄`-derivative output is preserved bit-for-bit (verified against pristine upstream).
+Everything below is the original upstream README.
+
+---
+
+## Upstream README
+
 C++ re-implementation of scalar blocks code.
 
 Installation instructions are detailed in [Install.md](Install.md).

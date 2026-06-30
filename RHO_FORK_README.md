@@ -84,7 +84,8 @@ Inputs are exact base-10 (like all other parameters).
 
 ## Build
 
-See `BUILD_NOTES.md` / `design/SKILL-build-scalar-blocks.md`.  Dependencies
+See [`doc/rho-fork/BUILD.md`](doc/rho-fork/BUILD.md) for the full from-source recipe (no root
+required).  Dependencies
 (gmp, mpfr, boost, eigen, cmake, GNU m4, Trilinos/Sacado) are built into a local
 prefix; configure with `./waf configure --boost-dir=$P --gmp-dir=$P
 --eigen-incdir=$P/include/eigen3 --trilinos-dir=$P` then `./waf build`.

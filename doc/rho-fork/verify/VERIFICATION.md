@@ -129,8 +129,9 @@ A/B instead.)
 PREFIX=/mnt/beegfs/project/yxin/eval-boot/scalar-blocks-mod/deps
 export LD_LIBRARY_PATH=$PREFIX/lib
 cd scalar_blocks
-# (runs that populate /mnt/beegfs/.../verify are in design/verify/run_*.sh)
-wolframscript -file design/verify/verify_d2.wl
+# Populate the verify dir by running build/scalar_blocks --eval-rho with the
+# (dim, L, Delta, Delta12, Delta34, z/zbar) of each case below, then:
+wolframscript -file doc/rho-fork/verify/verify_d2.wl
 wolframscript -file design/verify/verify_d4.wl
 wolframscript -file design/verify/verify_new_vs_old.wl
 ```
