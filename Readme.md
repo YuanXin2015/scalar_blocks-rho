@@ -18,7 +18,7 @@ build/scalar_blocks --eval-rho --dim 3 --delta 1.5 --spin-ranges 0-4 \
 |---|---|
 | Usage & flags | [`RHO_FORK_README.md`](RHO_FORK_README.md) |
 | How it works / design | [`doc/rho-fork/DESIGN.md`](doc/rho-fork/DESIGN.md) |
-| Build from source (no root) | [`doc/rho-fork/BUILD.md`](doc/rho-fork/BUILD.md) |
+| Install & build (Linux / macOS) | [`doc/rho-fork/INSTALL.md`](doc/rho-fork/INSTALL.md) |
 | Verification (6 independent checks, agreement to ~190 digits) | [`doc/rho-fork/verify/VERIFICATION.md`](doc/rho-fork/verify/VERIFICATION.md) |
 
 For summing over many exchanged operators at a fixed point, two extra modes reuse

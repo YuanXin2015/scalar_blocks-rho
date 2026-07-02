@@ -145,10 +145,13 @@ Exactly one of `--delta`, `--delta-list`, `--eval-rho-symbolic` may be given.
   `Delta = L+d-2` in even d) — the block genuinely diverges there; the code
   reports `Division by zero`.  Physical evaluations use generic `Delta`.
 
-## Build
+## Install & build
 
-See [`doc/rho-fork/BUILD.md`](doc/rho-fork/BUILD.md) for the full from-source recipe (no root
-required).  Dependencies
-(gmp, mpfr, boost, eigen, cmake, GNU m4, Trilinos/Sacado) are built into a local
-prefix; configure with `./waf configure --boost-dir=$P --gmp-dir=$P
---eigen-incdir=$P/include/eigen3 --trilinos-dir=$P` then `./waf build`.
+See [`doc/rho-fork/INSTALL.md`](doc/rho-fork/INSTALL.md) for cross-platform
+installation (macOS via Homebrew, Linux via apt, or Linux without root).
+Required: a C++17 compiler, Boost, GMP, Eigen, Trilinos/Sacado, and Python 3 (for
+the bundled `waf`); MPFR is not required.  The full no-root from-source recipe
+(build every dependency into a local prefix) is in
+[`doc/rho-fork/BUILD.md`](doc/rho-fork/BUILD.md).  In short:
+`python3 ./waf configure [--boost-dir/--gmp-dir/--eigen-incdir/--trilinos-dir ...]`
+then `python3 ./waf build`.
